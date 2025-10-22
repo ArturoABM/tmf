@@ -1,0 +1,517 @@
+name: Build
+
+on:
+  pull_request:
+    types:
+      [closed]
+    branches:
+      [E, A, F, PRODUCCION]
+    paths-ignore:
+      - '.github/workflows/**/*'
+      - '**/Readme.txt'
+  
+jobs:
+  Build:
+    runs-on: ATTDP12-OCI
+    environment: ${{github.ref_name}}
+    container:
+      image: ${{vars.DOCKER_IMAGE_JDK21_MVN39}}
+      options: --user root
+      credentials:
+        username: ${{vars.CONTAINER_REGISTRY_USR_M53686}}
+        password: ${{secrets.CONTAINER_REGISTRY_TOKEN_M53686}}
+    outputs:
+      jarName: ${{steps.sendVars.outputs.jarName}}
+      repoName: ${{steps.sendVars.outputs.repoName}}
+
+    steps:
+      - name: Checkout Branch
+        uses: actions/checkout@v4 
+        with:
+          path: SRC
+          fetch-depth: 1
+
+      - name: Get Repo Name
+        run: |
+          echo "REPO_NAME=${GITHUB_REPOSITORY#*/}" >> $GITHUB_ENV
+
+      # - name: Send Start Email
+      #   run: |
+      #     python3 - <<EOF
+      #     import smtplib
+      #     from email.mime.text import MIMEText
+      #     from email.mime.multipart import MIMEMultipart
+      #     TO_LIST = ['${{vars.CMIT_EMAIL}}', '${{vars.CV_EMAIL}}']
+      #     subject = "GitHub | ${{github.run_number}} | ${{github.ref_name}} | ${{env.REPO_NAME}} | Inicio | ${{github.ref_name}}"
+      #     msg = MIMEMultipart('alternative')
+      #     msg['Subject'] = subject 
+      #     msg['From'] = "${{vars.CMIT_EMAIL}}"
+      #     msg['To'] = ', '.join(TO_LIST)
+      #     html = """\
+      #     <html>
+      #     <style>
+      #     h1 {
+      #       font-size: 20px;
+      #       color: Black;
+      #     }
+      #     table, td {
+      #       border:1px solid black;
+      #     }
+      #     </style>
+      #     <body>
+      #     <h1>Ha iniciado el flujo de trabajo, el resultado será compartido vía correo electrónico.</h1>
+      #     <table style="width:100%">      
+      #       <tr>
+      #         <td>Branch</td>
+      #         <td>${{github.ref_name}}</td>
+      #       </tr>
+      #       <tr>
+      #         <td>Ambiente</td>
+      #         <td>${{github.ref_name}}</td>
+      #       </tr>
+      #       <tr>
+      #         <td>Ejecutor</td>
+      #         <td>${{github.actor}} ${{github.event.pusher.email}}</td>
+      #       </tr>
+      #       <tr>
+      #         <td>Fecha y Hora</td>
+      #         <td>$(date +'%d/%m/%Y   %H:%M:%S')</td>
+      #       </tr>
+      #     </table>
+      #     <p style="background-color:yellow">ESTE CORREO NO ES CONSIDERADO COMO EVIDENCIA DE DESPLIEGUE.<br><br></p>
+      #     <p>Detalles del flujo de trabajo en el siguiente enlace:<br>
+      #     ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
+      #     Para más información contactar a los equipos de:<br>
+      #     ${{vars.CMIT_EMAIL}}<br>
+      #     ${{vars.CV_EMAIL}}</p>
+      #     </body>
+      #     </html>
+      #     """
+      #     part2 = MIMEText(html, 'html')
+      #     msg.attach(part2)
+      #     with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
+      #         server.starttls()
+      #         server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
+      #     EOF
+
+      # - name: SonarQube Scan
+      #   uses: SonarSource/sonarqube-scan-action@v4
+      #   env:
+      #     SONAR_TOKEN: ${{secrets.SONAR_TOKEN_M59701}}
+      #     SONAR_HOST_URL: ${{vars.SONAR_HOST_URL}}
+      #     LC_ALL: "C.UTF-8"
+      #     LANG: "C.UTF-8"
+      #   with:
+      #       projectBaseDir: SRC/Source
+      #       args: >
+      #         -Dsonar.projectKey="${{vars.SONAR_PROJECT_KEY}}"
+      #         -Dsonar.att.motsid=${{vars.MXAPM}}
+      #         -Dsonar.sources=.
+      #         -Dsonar.java.binaries=.
+      #         -Dsonar.att.view.type=dev
+      #         -Dsonar.qualitygate.wait=false
+      #         -Dsonar.scanner.proxyHost=${{vars.PROXY_PROD_IP}}
+      #         -Dsonar.scanner.proxyPort=${{vars.PROXY_PROD_PORT}}
+      
+      # - name: Print Sonar Qube URL
+      #   if: always()
+      #   run: |
+      #     echo "SonarQube:"
+      #     echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}"
+      #     echo "SonarQube:" >> $GITHUB_STEP_SUMMARY
+      #     echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
+
+      - name: Create settings.xml
+        working-directory: SRC
+        run: |
+          cat > settings.xml << EOF
+          <settings>
+              <mirrors>
+                  <mirror>
+                      <id>jfrog</id>
+                      <mirrorOf>*</mirrorOf>
+                      <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_ATT_PUBLIC_GROUP}}</url>
+                  </mirror>
+              </mirrors>
+                <proxies>
+                  <proxy>
+                    <active>true</active>
+                    <protocol>http</protocol>
+                    <host>${{vars.PROXY_PROD_IP}}</host>
+                    <port>${{vars.PROXY_PROD_PORT}}</port>
+                  </proxy>
+                  <proxy>
+                    <active>true</active>
+                    <protocol>https</protocol>
+                    <host>${{vars.PROXY_PROD_IP}}</host>
+                    <port>${{vars.PROXY_PROD_PORT}}</port>
+                  </proxy>
+                </proxies>
+
+              <profiles>
+                  <profile>
+                      <id>jfrog</id>
+                      <repositories>
+                          <repository>
+                              <id>jfrog</id>
+                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_ATT_PUBLIC_GROUP}}</url>
+                              <releases>
+                                  <enabled>true</enabled>
+                                  <updatePolicy>never</updatePolicy>
+                              </releases>
+                              <snapshots>
+                                  <enabled>true</enabled>
+                                  <updatePolicy>always</updatePolicy>
+                              </snapshots>
+                          </repository>
+                          <repository>
+                              <id>jfrog</id>
+                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_ATT_PUBLIC_GROUP}}</url>
+                              <releases>
+                                  <enabled>true</enabled>
+                                  <updatePolicy>never</updatePolicy>
+                              </releases>
+                              <snapshots>
+                                  <enabled>true</enabled>
+                                  <updatePolicy>always</updatePolicy>
+                              </snapshots>
+                          </repository>
+                      </repositories>
+                      <pluginRepositories>
+                          <pluginRepository>
+                              <id>jfrog</id>
+                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_RELEASES}}</url>
+                              <releases>
+                                  <enabled>true</enabled>
+                              </releases>
+                              <snapshots>
+                                  <enabled>true</enabled>
+                              </snapshots>
+                          </pluginRepository>
+                          <pluginRepository>
+                              <id>jfrog</id>
+                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_SNAPSHOTS}}</url>
+                              <releases>
+                                  <enabled>true</enabled>
+                              </releases>
+                              <snapshots>
+                                  <enabled>true</enabled>
+                              </snapshots>
+                          </pluginRepository>
+                      </pluginRepositories>
+                  </profile>
+              </profiles>
+              <activeProfiles>
+                  <activeProfile>jfrog</activeProfile>
+              </activeProfiles>
+
+              <pluginGroups>
+                  <pluginGroup>org.sonatype.plugins</pluginGroup>
+              </pluginGroups>
+              <servers>
+                  <server>
+                      <id>jfrog</id>
+                          <username>${{vars.M59701_MAIL}}</username>
+                          <password>${{secrets.JF_TOKEN_M59701}}</password>
+                  </server>
+              </servers>
+          </settings>
+          EOF
+          cat settings.xml
+
+      - name: Copy settings.xml to /opt/apps/middleware/mvn3.9.10/conf
+        working-directory: SRC
+        run: |
+          cp settings.xml /opt/apps/middleware/mvn3.9.10/conf/settings.xml
+
+      - name: Build with Maven
+        working-directory: SRC/${{vars.POM_PATH}}
+        run: |
+          mvn clean package -DskipTests
+
+      - name: Artifacts
+        working-directory: SRC/${{vars.POM_PATH}}/boot/target
+        run: |
+          pwd
+          ls -la
+
+      # - name: Delete Sandbox Veracode
+      #   env:
+      #     VERACODE_API_ID: ${{secrets.VERACODE_VID_M59701}}
+      #     VERACODE_API_SECRET: ${{secrets.VERACODE_VKEY_M59701}}
+      #   uses: veracode/veracode-sandboxes-helper@v1.0.0
+      #   with:
+      #     activity: "remove-sandbox"
+      #     app-name: ${{vars.VERACODE_APPNAME}}
+      #     clean-amount: "1"
+      #     sandbox-name: ${{github.ref_name}}
+
+      # - name: Veracode Upload And Scan
+      #   uses: veracode/veracode-uploadandscan-action@0.2.6
+      #   with:
+      #     appname: "${{vars.VERACODE_APPNAME}}"
+      #     createprofile: false
+      #     filepath: SRC/${{vars.POM_PATH}}/boot/target/*.jar
+      #     vid: ${{secrets.VERACODE_VID_M59701}}
+      #     vkey: ${{secrets.VERACODE_VKEY_M59701}}
+      #     createsandbox: true
+      #     sandboxname: ${{github.ref_name}}
+      #     include: '*.jar'
+      #     criticality: VeryHigh
+
+      # - name: Print Veracode URL
+      #   if: always()
+      #   run: |
+      #     echo "Veracode:"
+      #     echo "${{vars.VERACODE_APPNAME}}"
+      #     echo "${{vars.VERACODE_URL}}"
+      #     echo "Veracode:" >> $GITHUB_STEP_SUMMARY
+      #     echo "${{vars.VERACODE_APPNAME}}" >> $GITHUB_STEP_SUMMARY
+      #     echo "${{vars.VERACODE_URL}}" >> $GITHUB_STEP_SUMMARY
+
+      - name: get JAR Name
+        run: |
+          echo "JAR_NAME=$(echo "${{env.REPO_NAME}}" | cut -d '-' -f 3-).jar" >> $GITHUB_ENV
+
+      - name: Share artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{env.JAR_NAME}}
+          path: SRC/${{vars.POM_PATH}}/boot/target/*.jar
+      
+      - name: Send Vars
+        if: always()
+        id: sendVars
+        run: |
+          echo "jarName=${{env.JAR_NAME}}" >> $GITHUB_OUTPUT
+          echo "repoName=${{env.REPO_NAME}}" >> $GITHUB_OUTPUT
+
+
+
+  PushImage:
+    needs: [ Build ]
+    if: always() && contains(needs.Build.result, 'success')
+    runs-on: ATTDP12-OCI
+    environment: ${{github.ref_name}}
+
+    steps:
+      - env:
+          jarName: ${{needs.Build.outputs.jarName}}
+          repoName: ${{needs.Build.outputs.repoName}}
+        run: |
+          echo "######VARS RECEIVED######"
+          echo "Componente compilado: $jarName"
+          echo "repositorio: $repoName"
+          echo "JAR_NAME=$jarName" >> $GITHUB_ENV
+          echo "REPO_NAME=$repoName" >> $GITHUB_ENV
+
+      - name: Checkout Branch
+        uses: actions/checkout@v4
+        with:
+          path: SRC
+          fetch-depth: 1
+
+      - name: Download a specific artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{env.JAR_NAME}}
+          path: SRC/Source/boot/target
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{secrets.M59702_AWS_ACCESS_KEY_ID}}
+          aws-secret-access-key: ${{secrets.M59702_AWS_SECRET_ACCESS_KEY}}
+          aws-region: ${{vars.AWS_REGION_MX_CENTRAL_1}}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Get Short SHA
+        run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> $GITHUB_ENV
+
+      - name: ENV_NAME Upper to Lower
+        run: |
+          echo "ENV_NAME_LOWER=$(echo "${{github.ref_name}}" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Get version from pom.xml
+        working-directory: SRC/${{vars.POM_PATH}}
+        run: |
+          echo "VERSION_POM=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
+      
+      - name: Get Short SHA
+        run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> $GITHUB_ENV
+
+      - name: Create REGISTRY, REPO & TAG
+        run: |
+          echo "REGISTRY_ECR=${{vars.AWS_CUENTA}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZONWS_COM}}" >> $GITHUB_ENV
+          echo "REPO_ECR=${{env.ENV_NAME_LOWER}}/${{env.REPO_NAME}}" >> $GITHUB_ENV
+          echo "TAG=$VERSION_POM-$SHORT_SHA.${{github.run_number}}" >> $GITHUB_ENV
+          
+      - name: Print REGISTRY, REPO & TAG
+        run: |
+          echo "$REGISTRY_ECR/$REPO_ECR:$TAG"
+
+      - name: Docker Build & Tag
+        working-directory: SRC/${{vars.POM_PATH}}
+        run: |
+          docker build -t $REGISTRY_ECR/$REPO_ECR:$TAG .
+          echo "Imagen:" >> $GITHUB_STEP_SUMMARY
+          echo "$REGISTRY_ECR/$REPO_ECR:$TAG" >> $GITHUB_STEP_SUMMARY
+
+      - name: Docker Push
+        run: |
+          docker push $REGISTRY_ECR/$REPO_ECR:$TAG
+
+      - name: Delete Image
+        if: always()
+        run: |
+          docker rmi $REGISTRY_ECR/$REPO_ECR:$TAG
+
+      - name: Clone Repo gitOps
+        uses: actions/checkout@v4
+        with:
+          repository: ${{vars.GH_REPO_GITOPS}}
+          path: GITOPS
+          ref: refs/heads/feature/main
+          token: ${{secrets.GH_TOKEN_M59701}}
+          fetch-depth: 1
+
+      - name: Update values-${{github.ref_name}}.yaml
+        working-directory: GITOPS/projects-src/${{vars.MXAPM}}/services/${{env.REPO_NAME}}
+        run: |
+          echo "============values-${{github.ref_name}}.yaml ORIGINAL============"
+          cat values-${{github.ref_name}}.yaml
+          sed -i 's/repository.*/repository:\ ${{vars.AWS_CUENTA}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZONWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
+          sed -i 's/tag.*/tag:\ \"${{env.TAG}}\"/g' "values-${{github.ref_name}}.yaml"
+          echo -e "\n============values-${{github.ref_name}}.yaml ACTUALIZADO============"
+          cat values-${{github.ref_name}}.yaml
+
+      - name: Upload values.yaml to GitHub
+        working-directory: GITOPS/projects-src/${{vars.MXAPM}}/services/${{env.REPO_NAME}}
+        run: |
+          git config user.name "${{vars.M59701_USR}}"
+          git config user.email "${{vars.M59701_MAIL}}"
+          git add "values-${{github.ref_name}}.yaml"
+          git commit -m "$REGISTRY_ECR/$REPO_ECR:$TAG"
+          git push origin HEAD
+
+
+# ========================Failure Mail
+  MailBuildDeployFailure:
+    needs: [ Build, PushImage ]
+    if: always() && !contains(needs.*.result, 'success')
+    runs-on: ATTDP12-OCI
+    environment: ${{github.ref_name}}
+    container:
+      image: ${{vars.DOCKER_IMAGE_JDK21_MVN39}}
+      options: --user root
+      credentials:
+        username: ${{vars.CONTAINER_REGISTRY_USR_M53686}}
+        password: ${{secrets.CONTAINER_REGISTRY_TOKEN_M53686}}
+    steps:
+      - name: Get Repo Name
+        run: |
+          echo "REPO_NAME=$(echo "${{github.repository}}" | cut -d '/' -f 2)" >> $GITHUB_ENV
+
+      # - name: Send Failure Build Deploy Email
+      #   run: |
+      #     python3 - <<EOF
+      #     import smtplib
+      #     from email.mime.text import MIMEText
+      #     from email.mime.multipart import MIMEMultipart
+      #     TO_LIST = ['${{vars.CMIT_EMAIL}}', '${{vars.CV_EMAIL}}']
+      #     subject = "GitHub | ${{github.run_number}} | ${{github.ref_name}} | $REPO_NAME | ${{needs.Build.result}} | ${{github.ref_name}}"
+      #     msg = MIMEMultipart('alternative')
+      #     msg['Subject'] = subject
+      #     msg['From'] = "${{vars.CMIT_EMAIL}}"
+      #     msg['To'] = ', '.join(TO_LIST)
+      #     html = """\
+      #     <html>
+      #     <style>
+      #     h1 {
+      #       font-size: 20px;
+      #       color: Red;
+      #     }
+      #     table, td {
+      #       border:1px solid black;
+      #     }
+      #     </style>
+      #     <body>
+      #     <h1>Ocurrió un error durante la ejecución del flujo de trabajo.</h1>
+      #     <table style="width:100%">
+      #       <tr>
+      #         <td>Branch</td>
+      #         <td>${{github.ref_name}}</td>
+      #       </tr>
+      #        <tr>
+      #         <td>Resultado</td>
+      #         <td>${{needs.Build.result}}</td>
+      #       </tr>
+      #       <tr>
+      #         <td>Ambiente</td>
+      #         <td>${{github.ref_name}}</td>
+      #       </tr>
+      #       <tr>
+      #         <td>Ejecutor</td>
+      #         <td>${{github.actor}} ${{github.event.pusher.email}}</td>
+      #       </tr>
+      #       <tr>
+      #         <td>Fecha y Hora</td>
+      #         <td>$(date +'%d/%m/%Y   %H:%M:%S')</td>
+      #       </tr>
+      #     </table>
+      #     <p>Detalles del flujo de trabajo en el siguiente enlace:<br>
+      #     ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
+      #     Para más información contactar a los equipos de:<br>
+      #     ${{vars.CMIT_EMAIL}}<br>
+      #     ${{vars.CV_EMAIL}}</p>
+      #     </body>
+      #     </html>
+      #     """
+      #     part2 = MIMEText(html, 'html')
+      #     msg.attach(part2)
+      #     with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
+      #         server.starttls()
+      #         server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
+      #     EOF
+
+
+
+
+#==========================CLEAN 
+  CleanBuildDeploy:
+    needs: [ PushImage ]
+    if: always()
+    runs-on: ATTDP12-OCI
+    environment: ${{github.ref_name}}
+    steps:
+      - name: WorkSpace
+        if: always()
+        run: |
+          echo echo -e "\n======DIRECTORIOS"
+          cd ../..
+          pwd
+          ls -la
+
+          echo -e "\n======IMAGENES"
+          docker image ls
+
+      - name: Clean
+        if: always()
+        run: |
+          echo -e "\n======BORRANDO IMAGENES"
+          docker rmi ${{vars.DOCKER_IMAGE_JDK21_MVN39}}
+        continue-on-error: true
+
+      - name: Validate
+        if: always()
+        run: |
+          echo -e "\n======DIRECTORIOS"
+          cd ../../
+          pwd
+          ls -la
+
+          echo -e "\n======IMAGENES"
+          docker image ls
