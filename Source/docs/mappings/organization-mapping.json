@@ -1,0 +1,488 @@
+[
+  {
+    "attribute": "id",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.customerId",
+    "matrixx": "customer-prepaid-connector.customer.customerId"
+  },
+  {
+    "attribute": "href",
+    "type": "String",
+    "amdocs": "Referencia a la TMF632 con el Id del cliente",
+    "matrixx": "Referencia a la TMF632 con el Id del cliente"
+  },
+  {
+    "attribute": "@type",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.type",
+    "matrixx": "customer-prepaid-connector.customer.type"
+  },
+  {
+    "attribute": "@baseType",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.baseType",
+    "matrixx": "customer-prepaid-connector.customer.baseType"
+  },
+  {
+    "attribute": "isLegalEntity",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "isHeadOffice",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organzationType",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.organization.industry",
+    "matrixx": ""
+  },
+  {
+    "attribute": "existsDuring",
+    "type": "Object",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "existsDuring.startDateTime",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.organization.establishDate",
+    "matrixx": ""
+  },
+  {
+    "attribute": "name",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.organization.name",
+    "matrixx": ""
+  },
+  {
+    "attribute": "tradingName",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.organization.alias",
+    "matrixx": ""
+  },
+  {
+    "attribute": "status",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.subscriptionStatus",
+    "matrixx": "customer-prepaid-connector.customer.subscriptionStatus"
+  },
+  {
+    "attribute": "partyCharacteristic",
+    "type": "Array",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "partyCharacteristic.name",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "partyCharacteristic.value",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "partyCharacteristic.valueType",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "partyCharacteristic.@type",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "individualIdentification",
+    "type": "Array",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "individualIdentification.@type",
+    "type": "String",
+    "amdocs": "IndividualIdentification",
+    "matrixx": "IndividualIdentification"
+  },
+  {
+    "attribute": "individualIdentification.identificationType",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.contacts.personalId.type",
+    "matrixx": "customer-prepaid-connector.customer.contacts.personalId.type"
+  },
+  {
+    "attribute": "individualIdentification.identificationId",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.contacts.personalId.value",
+    "matrixx": "customer-prepaid-connector.customer.contacts.personalId.value"
+  },
+  {
+    "attribute": "individualIdentification.Authority",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "individualIdentification.issuingDate",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "individualIdentification.validFor",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "individualIdentification.validFor.startDateTime",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "individualIdentification.validFor.endDateTime",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "taxExemptionCertificate",
+    "type": "Array",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "taxExemptionCertificate.@type",
+    "type": "String",
+    "amdocs": "TaxExemptionCertificate",
+    "matrixx": "TaxExemptionCertificate"
+  },
+  {
+    "attribute": "taxExemptionCertificate.id",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.rfc",
+    "matrixx": "customer-prepaid-connector.customer.rfc"
+  },
+  {
+    "attribute": "taxExemptionCertificate.validFor",
+    "type": "Object",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "taxExemptionCertificate.validFor.startDateTime",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "taxExemptionCertificate.certificationNumber",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.rfc",
+    "matrixx": "customer-prepaid-connector.customer.rfc"
+  },
+  {
+    "attribute": "taxExemptionCertificate.issuingJurisdiction",
+    "type": "String",
+    "amdocs": "MX",
+    "matrixx": "MX"
+  },
+  {
+    "attribute": "taxExemptionCertificate.taxtDefinition",
+    "type": "Array",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "taxExemptionCertificate.taxtDefinition.@type",
+    "type": "String",
+    "amdocs": "TaxDefinitionRef",
+    "matrixx": "TaxDefinitionRef"
+  },
+  {
+    "attribute": "taxExemptionCertificate.taxtDefinition.id",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.rfc",
+    "matrixx": "customer-prepaid-connector.customer.rfc"
+  },
+  {
+    "attribute": "taxExemptionCertificate.taxtDefinition.name",
+    "type": "String",
+    "amdocs": "RFC",
+    "matrixx": "RFC"
+  },
+  {
+    "attribute": "taxExemptionCertificate.taxtDefinition.taxtType",
+    "type": "String",
+    "amdocs": "RFC",
+    "matrixx": "RFC"
+  },
+  {
+    "attribute": "creditRaiting",
+    "type": "Array",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "creditRaiting.@type",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "creditRaiting.creditAgencyName",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "creditRaiting.creditAgencyType",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "creditRaiting.ratingReference",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "creditRaiting.ratingScore",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "creditRaiting.validFor",
+    "type": "Object",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "creditRaiting.validFor.startDateTime",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "relatedParty",
+    "type": "Array",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "relatedParty.role",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "relatedParty.@type",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "relatedParty.partyOrPartyRole",
+    "type": "Object",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "relatedParty.partyOrPartyRole.id",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "relatedParty.partyOrPartyRole.href",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "relatedParty.partyOrPartyRole.name",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "relatedParty.partyOrPartyRole.@type",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "relatedParty.partyOrPartyRole.@referredType",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "contactMedium",
+    "type": "Array",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "contactMedium.@type",
+    "type": "String",
+    "amdocs": "PhoneContactMedium/GeographicAddressContactMedium/EmailContactMedium",
+    "matrixx": "PhoneContactMedium/GeographicAddressContactMedium/EmailContactMedium"
+  },
+  {
+    "attribute": "contactMedium.preferred",
+    "type": "Boolena",
+    "amdocs": "true",
+    "matrixx": "true"
+  },
+  {
+    "attribute": "contactMedium.mediumType",
+    "type": "String",
+    "amdocs": "contactPhone/contactAdress/contactEmail",
+    "matrixx": "contactPhone/contactAdress/contactEmail"
+  },
+  {
+    "attribute": "contactMedium.validFor",
+    "type": "Object",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "contactMedium.validFor.startDateTime",
+    "type": "String",
+    "amdocs": "sysdate",
+    "matrixx": "sysdate"
+  },
+  {
+    "attribute": "contactMedium.validFor.endDateTime",
+    "type": "String",
+    "amdocs": "sysdate + 7300",
+    "matrixx": "sysdate + 7300"
+  },
+  {
+    "attribute": "contactMedium.phoneNumber",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.contacts.contactMedium.(type=phone).value",
+    "matrixx": "customer-prepaid-connector.customer.contacts.contactMedium.(type=phone).value"
+  },
+  {
+    "attribute": "contactMedium.city",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.address.(addressType=primaryAddress).city",
+    "matrixx": "customer-prepaid-connector.customer.address.(addressType=primaryAddress).city"
+  },
+  {
+    "attribute": "contactMedium.country",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.address.(addressType=primaryAddress).country",
+    "matrixx": "customer-prepaid-connector.customer.address.(addressType=primaryAddress).country"
+  },
+  {
+    "attribute": "contactMedium.postCode",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.address.(addressType=primaryAddress).zipCode",
+    "matrixx": "customer-prepaid-connector.customer.address.(addressType=primaryAddress).zipCode"
+  },
+  {
+    "attribute": "contactMedium.street1",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.address.(addressType=primaryAddress).street",
+    "matrixx": "customer-prepaid-connector.customer.address.(addressType=primaryAddress).street"
+  },
+  {
+    "attribute": "contactMedium.emailAddress",
+    "type": "String",
+    "amdocs": "customer-pospaid-connector.customer.contacts.contactMedium.(type=email).value",
+    "matrixx": "customer-prepaid-connector.customer.contacts.contactMedium.(type=email).value"
+  },
+  {
+    "attribute": "organizationParentRelationship",
+    "type": "Object",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationParentRelationship.@type",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationParentRelationship.relationshipType",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationParentRelationship.organization",
+    "type": "Object",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationParentRelationship.organization.@type",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationParentRelationship.organization.id",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationParentRelationship.organization.href",
+    "type": "String",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationChildRelationship",
+    "type": "Array",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationChildRelationship.@type",
+    "type": "",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationChildRelationship.organization",
+    "type": "Object",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationChildRelationship.organization.@type",
+    "type": "",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationChildRelationship.organization.id",
+    "type": "",
+    "amdocs": "",
+    "matrixx": ""
+  },
+  {
+    "attribute": "organizationChildRelationship.organization.href",
+    "type": "",
+    "amdocs": "",
+    "matrixx": ""
+  }
+]

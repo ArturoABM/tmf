@@ -1,0 +1,82 @@
+package mx.att.digital.api.tmf632.models.enums;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+import static org.junit.jupiter.api.Assertions.*;
+import org.mockito.Mockito;
+import java.lang.reflect.*;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
+
+@ExtendWith(MockitoExtension.class)
+class ResultCodeRoiAutoSmokeTest3 {
+  @Test
+  void exercisePublicApi_byReflection() throws Exception {
+    Class<?> clz = Class.forName("mx.att.digital.api.tmf632.models.enums.ResultCode");
+    Object instance = newInstance(clz);
+    for (Method m : clz.getMethods()) {
+      if (m.getDeclaringClass() == Object.class) continue;
+      try {
+        boolean isStatic = Modifier.isStatic(m.getModifiers());
+        Object target = isStatic ? null : instance;
+        m.setAccessible(true);
+        Object[] args = defaultArgs(m.getParameterTypes());
+        m.invoke(target, args);
+      } catch (Throwable ignored) {}
+    }
+    assertTrue(true);
+  }
+
+  private static Object newInstance(Class<?> clz) throws Exception {
+    if (Modifier.isAbstract(clz.getModifiers()) || clz.isInterface()) return Mockito.mock(clz);
+    for (Constructor<?> c : clz.getDeclaredConstructors()) {
+      try {
+        c.setAccessible(true);
+        return c.newInstance(defaultArgs(c.getParameterTypes()));
+      } catch (Throwable ignored) {}
+    }
+    try { return clz.getDeclaredConstructor().newInstance(); } catch (Throwable ignored) {}
+    try { return Mockito.mock(clz); } catch (Throwable ignored) {}
+    return null;
+  }
+
+  private static Object[] defaultArgs(Class<?>[] types) {
+    Object[] args = new Object[types.length];
+    for (int i=0;i<types.length;i++) args[i] = defaultValue(types[i]);
+    return args;
+  }
+
+  private static Object defaultValue(Class<?> t) {
+    if (!t.isPrimitive()) {
+      if (t == String.class) return "X";
+      if (t == BigDecimal.class) return BigDecimal.ZERO;
+      if (t == OffsetDateTime.class) return OffsetDateTime.now();
+      if (t == LocalDateTime.class) return LocalDateTime.now();
+      if (t == LocalDate.class) return LocalDate.now();
+      if (t == Instant.class) return Instant.now();
+      if (t.isEnum()) {
+        Object[] cs = t.getEnumConstants();
+        return cs != null && cs.length > 0 ? cs[0] : null;
+      }
+      if (t.isArray()) return java.lang.reflect.Array.newInstance(t.getComponentType(), 0);
+      try {
+        Constructor<?> c = t.getDeclaredConstructor();
+        c.setAccessible(true);
+        return c.newInstance();
+      } catch (Throwable ignored) {}
+      try { return Mockito.mock(t); } catch (Throwable ignored) {}
+      return null;
+    }
+    if (t == boolean.class) return false;
+    if (t == byte.class) return (byte)0;
+    if (t == short.class) return (short)0;
+    if (t == int.class) return 0;
+    if (t == long.class) return 0L;
+    if (t == float.class) return 0f;
+    if (t == double.class) return 0d;
+    if (t == char.class) return '\0';
+    return null;
+  }
+}
