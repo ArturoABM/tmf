@@ -1,0 +1,603 @@
+openapi: 3.0.3
+info:
+  title: TMF632 Party Management — Individual & Organization (GET)
+  version: 1.0.0
+servers:
+  - url: http://localhost:16632/tmf-api/partyManagement/v5
+tags:
+  - name: Party
+paths:
+  /individual/{id}:
+    get:
+      tags: [Party]
+      summary: Retrieve Individual by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: segment
+          schema:
+            type: string
+            enum: [prepaid, postpaid, both]
+            default: both
+      x-integrations:
+        connectors:
+          - name: customer-postpaid-connector
+            vendor: Amdocs
+            routeWhen: "segment == 'postpaid' || segment == 'both'"
+          - name: customer-prepaid-connector
+            vendor: Matrixx
+            routeWhen: "segment == 'prepaid' || segment == 'both'"
+      x-fieldMap:
+      - tmf: id
+        amdocs: "customer-pospaid-connector.customer.customerId"
+        matrixx: "customer-prepaid-connector.customer.customerId"
+      - tmf: href
+        amdocs: "Referencia a la TMF632 con el Id del cliente"
+        matrixx: "Referencia a la TMF632 con el Id del cliente"
+      - tmf: @type
+        amdocs: "customer-pospaid-connector.customer.type"
+        matrixx: "customer-prepaid-connector.customer.type"
+      - tmf: @baseType
+        amdocs: "customer-pospaid-connector.customer.baseType"
+        matrixx: "customer-prepaid-connector.customer.baseType"
+      - tmf: gender
+        amdocs: "customer-pospaid-connector.customer.gender"
+        matrixx: "customer-prepaid-connector.customer.gender"
+      - tmf: countryOfBirth
+        amdocs: "customer-pospaid-connector.customer.countryOfBirth"
+        matrixx: "customer-prepaid-connector.customer.countryOfBirth"
+      - tmf: nationality
+        amdocs: "customer-pospaid-connector.customer.nationality"
+        matrixx: "customer-pospaid-connector.customer.nationality"
+      - tmf: maritalStatus
+        amdocs: "customer-pospaid-connector.customer.maritalStatus"
+        matrixx: "customer-pospaid-connector.customer.maritalStatus"
+      - tmf: birthDate
+        amdocs: "customer-pospaid-connector.customer.birthdate"
+        matrixx: "customer-prepaid-connector.customer.birthdate"
+      - tmf: givenName
+        amdocs: "customer-pospaid-connector.customer.givenName"
+        matrixx: "customer-prepaid-connector.customer.givenName"
+      - tmf: preferredGivenName
+        amdocs: "customer-pospaid-connector.customer.preferredGivenName"
+        matrixx: "customer-prepaid-connector.customer.preferredGivenName"
+      - tmf: familyName
+        amdocs: "customer-pospaid-connector.customer.familyName"
+        matrixx: "customer-prepaid-connector.customer.familyName"
+      - tmf: legalName
+        amdocs: "customer-pospaid-connector.customer.legalName"
+        matrixx: "customer-prepaid-connector.customer.legalName"
+      - tmf: middleName
+        amdocs: "customer-pospaid-connector.customer.middleName"
+        matrixx: "customer-prepaid-connector.customer.middleName"
+      - tmf: fullName
+        amdocs: "customer-pospaid-connector.customer.fullName"
+        matrixx: "customer-prepaid-connector.customer.fullName"
+      - tmf: formattedName
+        amdocs: "customer-pospaid-connector.customer.formattedName"
+        matrixx: "customer-prepaid-connector.customer.formattedName"
+      - tmf: status
+        amdocs: "customer-pospaid-connector.customer.subscriptionStatus"
+        matrixx: "customer-prepaid-connector.customer.subscriptionStatus"
+      - tmf: partyCharacteristic
+        amdocs: ""
+        matrixx: ""
+      - tmf: partyCharacteristic.name
+        amdocs: ""
+        matrixx: ""
+      - tmf: partyCharacteristic.value
+        amdocs: ""
+        matrixx: ""
+      - tmf: partyCharacteristic.valueType
+        amdocs: ""
+        matrixx: ""
+      - tmf: partyCharacteristic.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.@type
+        amdocs: "IndividualIdentification"
+        matrixx: "IndividualIdentification"
+      - tmf: individualIdentification.identificationType
+        amdocs: "customer-pospaid-connector.customer.contacts.personalId.type"
+        matrixx: "customer-prepaid-connector.customer.contacts.personalId.type"
+      - tmf: individualIdentification.identificationId
+        amdocs: "customer-pospaid-connector.customer.contacts.personalId.value"
+        matrixx: "customer-prepaid-connector.customer.contacts.personalId.value"
+      - tmf: individualIdentification.Authority
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.issuingDate
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.validFor
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.validFor.startDateTime
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.validFor.endDateTime
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate.@type
+        amdocs: "TaxExemptionCertificate"
+        matrixx: "TaxExemptionCertificate"
+      - tmf: taxExemptionCertificate.id
+        amdocs: "customer-pospaid-connector.customer.rfc"
+        matrixx: "customer-prepaid-connector.customer.rfc"
+      - tmf: taxExemptionCertificate.validFor
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate.validFor.startDateTime
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate.certificationNumber
+        amdocs: "customer-pospaid-connector.customer.rfc"
+        matrixx: "customer-prepaid-connector.customer.rfc"
+      - tmf: taxExemptionCertificate.issuingJurisdiction
+        amdocs: "MX"
+        matrixx: "MX"
+      - tmf: taxExemptionCertificate.taxtDefinition
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate.taxtDefinition.@type
+        amdocs: "TaxDefinitionRef"
+        matrixx: "TaxDefinitionRef"
+      - tmf: taxExemptionCertificate.taxtDefinition.id
+        amdocs: "customer-pospaid-connector.customer.rfc"
+        matrixx: "customer-prepaid-connector.customer.rfc"
+      - tmf: taxExemptionCertificate.taxtDefinition.name
+        amdocs: "RFC"
+        matrixx: "RFC"
+      - tmf: taxExemptionCertificate.taxtDefinition.taxtType
+        amdocs: "RFC"
+        matrixx: "RFC"
+      - tmf: creditRaiting
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.creditAgencyName
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.creditAgencyType
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.ratingReference
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.ratingScore
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.validFor
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.validFor.startDateTime
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.role
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.id
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.href
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.name
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.@referredType
+        amdocs: ""
+        matrixx: ""
+      - tmf: contactMedium
+        amdocs: ""
+        matrixx: ""
+      - tmf: contactMedium.@type
+        amdocs: "PhoneContactMedium/GeographicAddressContactMedium/EmailContactMedium"
+        matrixx: "PhoneContactMedium/GeographicAddressContactMedium/EmailContactMedium"
+      - tmf: contactMedium.preferred
+        amdocs: "true"
+        matrixx: "true"
+      - tmf: contactMedium.mediumType
+        amdocs: "contactPhone/contactAdress/contactEmail"
+        matrixx: "contactPhone/contactAdress/contactEmail"
+      - tmf: contactMedium.validFor
+        amdocs: ""
+        matrixx: ""
+      - tmf: contactMedium.validFor.startDateTime
+        amdocs: "sysdate"
+        matrixx: "sysdate"
+      - tmf: contactMedium.validFor.endDateTime
+        amdocs: "sysdate + 7300"
+        matrixx: "sysdate + 7300"
+      - tmf: contactMedium.phoneNumber
+        amdocs: "customer-pospaid-connector.customer.contacts.contactMedium.(type=phone).value"
+        matrixx: "customer-prepaid-connector.customer.contacts.contactMedium.(type=phone).value"
+      - tmf: contactMedium.city
+        amdocs: "customer-pospaid-connector.customer.address.(addressType=primaryAddress).city"
+        matrixx: "customer-prepaid-connector.customer.address.(addressType=primaryAddress).city"
+      - tmf: contactMedium.country
+        amdocs: "customer-pospaid-connector.customer.address.(addressType=primaryAddress).country"
+        matrixx: "customer-prepaid-connector.customer.address.(addressType=primaryAddress).country"
+      - tmf: contactMedium.postCode
+        amdocs: "customer-pospaid-connector.customer.address.(addressType=primaryAddress).zipCode"
+        matrixx: "customer-prepaid-connector.customer.address.(addressType=primaryAddress).zipCode"
+      - tmf: contactMedium.street1
+        amdocs: "customer-pospaid-connector.customer.address.(addressType=primaryAddress).street"
+        matrixx: "customer-prepaid-connector.customer.address.(addressType=primaryAddress).street"
+      - tmf: contactMedium.emailAddress
+        amdocs: "customer-pospaid-connector.customer.contacts.contactMedium.(type=email).value"
+        matrixx: "customer-prepaid-connector.customer.contacts.contactMedium.(type=email).value"
+      - tmf: skill
+        amdocs: ""
+        matrixx: ""
+      - tmf: skill.skillCode
+        amdocs: ""
+        matrixx: ""
+      - tmf: skill.skillName
+        amdocs: ""
+        matrixx: ""
+      - tmf: skill.evaluatedLevel
+        amdocs: ""
+        matrixx: ""
+      - tmf: skill.comment
+        amdocs: ""
+        matrixx: ""
+      - tmf: skill.validFor
+        amdocs: ""
+        matrixx: ""
+      - tmf: skill.validFor.startDateTime
+        amdocs: ""
+        matrixx: ""
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json;charset=utf-8:
+              schema:
+                $ref: '#/components/schemas/Individual'
+        '404':
+          description: Not Found
+  /organization/{id}:
+    get:
+      tags: [Party]
+      summary: Retrieve Organization by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: segment
+          schema:
+            type: string
+            enum: [prepaid, postpaid, both]
+            default: both
+      x-integrations:
+        connectors:
+          - name: customer-postpaid-connector
+            vendor: Amdocs
+            routeWhen: "segment == 'postpaid' || segment == 'both'"
+          - name: customer-prepaid-connector
+            vendor: Matrixx
+            routeWhen: "segment == 'prepaid' || segment == 'both'"
+      x-fieldMap:
+      - tmf: id
+        amdocs: "customer-pospaid-connector.customer.customerId"
+        matrixx: "customer-prepaid-connector.customer.customerId"
+      - tmf: href
+        amdocs: "Referencia a la TMF632 con el Id del cliente"
+        matrixx: "Referencia a la TMF632 con el Id del cliente"
+      - tmf: @type
+        amdocs: "customer-pospaid-connector.customer.type"
+        matrixx: "customer-prepaid-connector.customer.type"
+      - tmf: @baseType
+        amdocs: "customer-pospaid-connector.customer.baseType"
+        matrixx: "customer-prepaid-connector.customer.baseType"
+      - tmf: isLegalEntity
+        amdocs: ""
+        matrixx: ""
+      - tmf: isHeadOffice
+        amdocs: ""
+        matrixx: ""
+      - tmf: organzationType
+        amdocs: "customer-pospaid-connector.customer.organization.industry"
+        matrixx: ""
+      - tmf: existsDuring
+        amdocs: ""
+        matrixx: ""
+      - tmf: existsDuring.startDateTime
+        amdocs: "customer-pospaid-connector.customer.organization.establishDate"
+        matrixx: ""
+      - tmf: name
+        amdocs: "customer-pospaid-connector.customer.organization.name"
+        matrixx: ""
+      - tmf: tradingName
+        amdocs: "customer-pospaid-connector.customer.organization.alias"
+        matrixx: ""
+      - tmf: status
+        amdocs: "customer-pospaid-connector.customer.subscriptionStatus"
+        matrixx: "customer-prepaid-connector.customer.subscriptionStatus"
+      - tmf: partyCharacteristic
+        amdocs: ""
+        matrixx: ""
+      - tmf: partyCharacteristic.name
+        amdocs: ""
+        matrixx: ""
+      - tmf: partyCharacteristic.value
+        amdocs: ""
+        matrixx: ""
+      - tmf: partyCharacteristic.valueType
+        amdocs: ""
+        matrixx: ""
+      - tmf: partyCharacteristic.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.@type
+        amdocs: "IndividualIdentification"
+        matrixx: "IndividualIdentification"
+      - tmf: individualIdentification.identificationType
+        amdocs: "customer-pospaid-connector.customer.contacts.personalId.type"
+        matrixx: "customer-prepaid-connector.customer.contacts.personalId.type"
+      - tmf: individualIdentification.identificationId
+        amdocs: "customer-pospaid-connector.customer.contacts.personalId.value"
+        matrixx: "customer-prepaid-connector.customer.contacts.personalId.value"
+      - tmf: individualIdentification.Authority
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.issuingDate
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.validFor
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.validFor.startDateTime
+        amdocs: ""
+        matrixx: ""
+      - tmf: individualIdentification.validFor.endDateTime
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate.@type
+        amdocs: "TaxExemptionCertificate"
+        matrixx: "TaxExemptionCertificate"
+      - tmf: taxExemptionCertificate.id
+        amdocs: "customer-pospaid-connector.customer.rfc"
+        matrixx: "customer-prepaid-connector.customer.rfc"
+      - tmf: taxExemptionCertificate.validFor
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate.validFor.startDateTime
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate.certificationNumber
+        amdocs: "customer-pospaid-connector.customer.rfc"
+        matrixx: "customer-prepaid-connector.customer.rfc"
+      - tmf: taxExemptionCertificate.issuingJurisdiction
+        amdocs: "MX"
+        matrixx: "MX"
+      - tmf: taxExemptionCertificate.taxtDefinition
+        amdocs: ""
+        matrixx: ""
+      - tmf: taxExemptionCertificate.taxtDefinition.@type
+        amdocs: "TaxDefinitionRef"
+        matrixx: "TaxDefinitionRef"
+      - tmf: taxExemptionCertificate.taxtDefinition.id
+        amdocs: "customer-pospaid-connector.customer.rfc"
+        matrixx: "customer-prepaid-connector.customer.rfc"
+      - tmf: taxExemptionCertificate.taxtDefinition.name
+        amdocs: "RFC"
+        matrixx: "RFC"
+      - tmf: taxExemptionCertificate.taxtDefinition.taxtType
+        amdocs: "RFC"
+        matrixx: "RFC"
+      - tmf: creditRaiting
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.creditAgencyName
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.creditAgencyType
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.ratingReference
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.ratingScore
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.validFor
+        amdocs: ""
+        matrixx: ""
+      - tmf: creditRaiting.validFor.startDateTime
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.role
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.id
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.href
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.name
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: relatedParty.partyOrPartyRole.@referredType
+        amdocs: ""
+        matrixx: ""
+      - tmf: contactMedium
+        amdocs: ""
+        matrixx: ""
+      - tmf: contactMedium.@type
+        amdocs: "PhoneContactMedium/GeographicAddressContactMedium/EmailContactMedium"
+        matrixx: "PhoneContactMedium/GeographicAddressContactMedium/EmailContactMedium"
+      - tmf: contactMedium.preferred
+        amdocs: "true"
+        matrixx: "true"
+      - tmf: contactMedium.mediumType
+        amdocs: "contactPhone/contactAdress/contactEmail"
+        matrixx: "contactPhone/contactAdress/contactEmail"
+      - tmf: contactMedium.validFor
+        amdocs: ""
+        matrixx: ""
+      - tmf: contactMedium.validFor.startDateTime
+        amdocs: "sysdate"
+        matrixx: "sysdate"
+      - tmf: contactMedium.validFor.endDateTime
+        amdocs: "sysdate + 7300"
+        matrixx: "sysdate + 7300"
+      - tmf: contactMedium.phoneNumber
+        amdocs: "customer-pospaid-connector.customer.contacts.contactMedium.(type=phone).value"
+        matrixx: "customer-prepaid-connector.customer.contacts.contactMedium.(type=phone).value"
+      - tmf: contactMedium.city
+        amdocs: "customer-pospaid-connector.customer.address.(addressType=primaryAddress).city"
+        matrixx: "customer-prepaid-connector.customer.address.(addressType=primaryAddress).city"
+      - tmf: contactMedium.country
+        amdocs: "customer-pospaid-connector.customer.address.(addressType=primaryAddress).country"
+        matrixx: "customer-prepaid-connector.customer.address.(addressType=primaryAddress).country"
+      - tmf: contactMedium.postCode
+        amdocs: "customer-pospaid-connector.customer.address.(addressType=primaryAddress).zipCode"
+        matrixx: "customer-prepaid-connector.customer.address.(addressType=primaryAddress).zipCode"
+      - tmf: contactMedium.street1
+        amdocs: "customer-pospaid-connector.customer.address.(addressType=primaryAddress).street"
+        matrixx: "customer-prepaid-connector.customer.address.(addressType=primaryAddress).street"
+      - tmf: contactMedium.emailAddress
+        amdocs: "customer-pospaid-connector.customer.contacts.contactMedium.(type=email).value"
+        matrixx: "customer-prepaid-connector.customer.contacts.contactMedium.(type=email).value"
+      - tmf: organizationParentRelationship
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationParentRelationship.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationParentRelationship.relationshipType
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationParentRelationship.organization
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationParentRelationship.organization.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationParentRelationship.organization.id
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationParentRelationship.organization.href
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationChildRelationship
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationChildRelationship.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationChildRelationship.organization
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationChildRelationship.organization.@type
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationChildRelationship.organization.id
+        amdocs: ""
+        matrixx: ""
+      - tmf: organizationChildRelationship.organization.href
+        amdocs: ""
+        matrixx: ""
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json;charset=utf-8:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        '404':
+          description: Not Found
+components:
+  schemas:
+    Individual:
+      type: object
+      properties:
+        id: { type: string }
+        "@type": { type: string, example: "Individual" }
+        "@baseType": { type: string, example: "Party" }
+        name: { type: string }
+        status: { type: string }
+        contactMedium:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        characteristic:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              value: { type: string }
+              valueType: { type: string }
+    Organization:
+      type: object
+      properties:
+        id: { type: string }
+        "@type": { type: string, example: "Organization" }
+        "@baseType": { type: string, example: "Party" }
+        name: { type: string }
+        status: { type: string }
+        isLegalEntity: { type: boolean }
+        contactMedium:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        characteristic:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              value: { type: string }
+              valueType: { type: string }
