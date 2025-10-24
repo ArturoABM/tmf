@@ -88,7 +88,7 @@
                 </plugins>
             </build>
 		</profile>
-		<profile>
+		<!-- <profile>
 			<id>tmforum</id>
 			<build>
 				<plugins>
@@ -145,7 +145,12 @@
 							</execution>
 						</executions>
 					</plugin>
-					<plugin>
+					
+				</plugins>
+			</build>
+		</profile> -->
+	</profiles>
+<build><plugins><plugin>
 						<groupId>org.jacoco</groupId>
 						<artifactId>jacoco-maven-plugin</artifactId>
 						<version>${jacoco-maven-plugin.version}</version>
@@ -181,24 +186,16 @@
 											<exclude>**/SwaggerConfig*</exclude>
 											<!-- Manejo genérico de errores / advice / infra -->
 											<exclude>**/advice/**</exclude>
-											<exclude>**/logging/**</exclude>
 											<!-- Modelos planos / mapeos / código generado -->
 											<exclude>**/contracts/**</exclude>
 											<exclude>**/generated/**</exclude>
-											<!-- Constantes / enums (si no llevan lógica) -->
+											<!-- Constantes  (si no llevan lógica) -->
 											<exclude>**/constants/**</exclude>
-											<!-- Controladores de prueba -->
-											<exclude>**/ExceptionThrowingTestController*</exclude>
 											</excludes>
 
 							</configuration>
 							</execution>
 						</executions>
-						</plugin>
-				</plugins>
-			</build>
-		</profile>
-	</profiles>
-
+						</plugin></plugins></build>
 
 </project>
