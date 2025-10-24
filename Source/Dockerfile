@@ -1,4 +1,4 @@
-FROM 402712822235.dkr.ecr.mx-central-1.amazonaws.com/repository/goldenimages/giattol9jdk21-slim:20251006211411
+FROM 402712822235.dkr.ecr.mx-central-1.amazonaws.com/repository/goldenimages/giattol9jdk21-slim:20251006211231
 USER root
 WORKDIR /opt/apps
 
