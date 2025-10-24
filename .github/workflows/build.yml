@@ -35,91 +35,91 @@ jobs:
         run: |
           echo "REPO_NAME=${GITHUB_REPOSITORY#*/}" >> $GITHUB_ENV
 
-      # - name: Send Start Email
-      #   run: |
-      #     python3 - <<EOF
-      #     import smtplib
-      #     from email.mime.text import MIMEText
-      #     from email.mime.multipart import MIMEMultipart
-      #     TO_LIST = ['${{vars.CMIT_EMAIL}}', '${{vars.CV_EMAIL}}']
-      #     subject = "GitHub | ${{github.run_number}} | ${{github.ref_name}} | ${{env.REPO_NAME}} | Inicio | ${{github.ref_name}}"
-      #     msg = MIMEMultipart('alternative')
-      #     msg['Subject'] = subject 
-      #     msg['From'] = "${{vars.CMIT_EMAIL}}"
-      #     msg['To'] = ', '.join(TO_LIST)
-      #     html = """\
-      #     <html>
-      #     <style>
-      #     h1 {
-      #       font-size: 20px;
-      #       color: Black;
-      #     }
-      #     table, td {
-      #       border:1px solid black;
-      #     }
-      #     </style>
-      #     <body>
-      #     <h1>Ha iniciado el flujo de trabajo, el resultado será compartido vía correo electrónico.</h1>
-      #     <table style="width:100%">      
-      #       <tr>
-      #         <td>Branch</td>
-      #         <td>${{github.ref_name}}</td>
-      #       </tr>
-      #       <tr>
-      #         <td>Ambiente</td>
-      #         <td>${{github.ref_name}}</td>
-      #       </tr>
-      #       <tr>
-      #         <td>Ejecutor</td>
-      #         <td>${{github.actor}} ${{github.event.pusher.email}}</td>
-      #       </tr>
-      #       <tr>
-      #         <td>Fecha y Hora</td>
-      #         <td>$(date +'%d/%m/%Y   %H:%M:%S')</td>
-      #       </tr>
-      #     </table>
-      #     <p style="background-color:yellow">ESTE CORREO NO ES CONSIDERADO COMO EVIDENCIA DE DESPLIEGUE.<br><br></p>
-      #     <p>Detalles del flujo de trabajo en el siguiente enlace:<br>
-      #     ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
-      #     Para más información contactar a los equipos de:<br>
-      #     ${{vars.CMIT_EMAIL}}<br>
-      #     ${{vars.CV_EMAIL}}</p>
-      #     </body>
-      #     </html>
-      #     """
-      #     part2 = MIMEText(html, 'html')
-      #     msg.attach(part2)
-      #     with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
-      #         server.starttls()
-      #         server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
-      #     EOF
+      - name: Send Start Email
+        run: |
+          python3 - <<EOF
+          import smtplib
+          from email.mime.text import MIMEText
+          from email.mime.multipart import MIMEMultipart
+          TO_LIST = ['${{vars.CMIT_EMAIL}}', '${{vars.CV_EMAIL}}', '${{vars.MEX_IT_DEV_EMAIL}}']
+          subject = "GitHub | ${{github.run_number}} | ${{github.ref_name}} | ${{env.REPO_NAME}} | Inicio | ${{github.ref_name}}"
+          msg = MIMEMultipart('alternative')
+          msg['Subject'] = subject 
+          msg['From'] = "${{vars.CMIT_EMAIL}}"
+          msg['To'] = ', '.join(TO_LIST)
+          html = """\
+          <html>
+          <style>
+          h1 {
+            font-size: 20px;
+            color: Black;
+          }
+          table, td {
+            border:1px solid black;
+          }
+          </style>
+          <body>
+          <h1>Ha iniciado el flujo de trabajo, el resultado será compartido vía correo electrónico.</h1>
+          <table style="width:100%">      
+            <tr>
+              <td>Branch</td>
+              <td>${{github.ref_name}}</td>
+            </tr>
+            <tr>
+              <td>Ambiente</td>
+              <td>${{github.ref_name}}</td>
+            </tr>
+            <tr>
+              <td>Ejecutor</td>
+              <td>${{github.actor}} ${{github.event.pusher.email}}</td>
+            </tr>
+            <tr>
+              <td>Fecha y Hora</td>
+              <td>$(date +'%d/%m/%Y   %H:%M:%S')</td>
+            </tr>
+          </table>
+          <p style="background-color:yellow">ESTE CORREO NO ES CONSIDERADO COMO EVIDENCIA DE DESPLIEGUE.<br><br></p>
+          <p>Detalles del flujo de trabajo en el siguiente enlace:<br>
+          ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
+          Para más información contactar a los equipos de:<br>
+          ${{vars.CMIT_EMAIL}}<br>
+          ${{vars.CV_EMAIL}}</p>
+          </body>
+          </html>
+          """
+          part2 = MIMEText(html, 'html')
+          msg.attach(part2)
+          with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
+              server.starttls()
+              server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
+          EOF
 
-      # - name: SonarQube Scan
-      #   uses: SonarSource/sonarqube-scan-action@v4
-      #   env:
-      #     SONAR_TOKEN: ${{secrets.SONAR_TOKEN_M59701}}
-      #     SONAR_HOST_URL: ${{vars.SONAR_HOST_URL}}
-      #     LC_ALL: "C.UTF-8"
-      #     LANG: "C.UTF-8"
-      #   with:
-      #       projectBaseDir: SRC/Source
-      #       args: >
-      #         -Dsonar.projectKey="${{vars.SONAR_PROJECT_KEY}}"
-      #         -Dsonar.att.motsid=${{vars.MXAPM}}
-      #         -Dsonar.sources=.
-      #         -Dsonar.java.binaries=.
-      #         -Dsonar.att.view.type=dev
-      #         -Dsonar.qualitygate.wait=false
-      #         -Dsonar.scanner.proxyHost=${{vars.PROXY_PROD_IP}}
-      #         -Dsonar.scanner.proxyPort=${{vars.PROXY_PROD_PORT}}
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v4
+        env:
+          SONAR_TOKEN: ${{secrets.SONAR_TOKEN_M59701}}
+          SONAR_HOST_URL: ${{vars.SONAR_HOST_URL}}
+          LC_ALL: "C.UTF-8"
+          LANG: "C.UTF-8"
+        with:
+            projectBaseDir: SRC/Source
+            args: >
+              -Dsonar.projectKey="${{vars.SONAR_PROJECT_KEY}}"
+              -Dsonar.att.motsid=${{vars.MXAPM}}
+              -Dsonar.sources=.
+              -Dsonar.java.binaries=.
+              -Dsonar.att.view.type=dev
+              -Dsonar.qualitygate.wait=false
+              -Dsonar.scanner.proxyHost=${{vars.PROXY_PROD_IP}}
+              -Dsonar.scanner.proxyPort=${{vars.PROXY_PROD_PORT}}
       
-      # - name: Print Sonar Qube URL
-      #   if: always()
-      #   run: |
-      #     echo "SonarQube:"
-      #     echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}"
-      #     echo "SonarQube:" >> $GITHUB_STEP_SUMMARY
-      #     echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
+      - name: Print Sonar Qube URL
+        if: always()
+        run: |
+          echo "SonarQube:"
+          echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}"
+          echo "SonarQube:" >> $GITHUB_STEP_SUMMARY
+          echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
 
       - name: Create settings.xml
         working-directory: SRC
@@ -246,28 +246,28 @@ jobs:
       #     clean-amount: "1"
       #     sandbox-name: ${{github.ref_name}}
 
-      # - name: Veracode Upload And Scan
-      #   uses: veracode/veracode-uploadandscan-action@0.2.6
-      #   with:
-      #     appname: "${{vars.VERACODE_APPNAME}}"
-      #     createprofile: false
-      #     filepath: SRC/${{vars.POM_PATH}}/boot/target/*.jar
-      #     vid: ${{secrets.VERACODE_VID_M59701}}
-      #     vkey: ${{secrets.VERACODE_VKEY_M59701}}
-      #     createsandbox: true
-      #     sandboxname: ${{github.ref_name}}
-      #     include: '*.jar'
-      #     criticality: VeryHigh
+      - name: Veracode Upload And Scan
+        uses: veracode/veracode-uploadandscan-action@0.2.6
+        with:
+          appname: "${{vars.VERACODE_APPNAME}}"
+          createprofile: false
+          filepath: SRC/${{vars.POM_PATH}}/boot/target/*.jar
+          vid: ${{secrets.VERACODE_VID_M59701}}
+          vkey: ${{secrets.VERACODE_VKEY_M59701}}
+          createsandbox: true
+          sandboxname: ${{github.ref_name}}
+          include: '*.jar'
+          criticality: VeryHigh
 
-      # - name: Print Veracode URL
-      #   if: always()
-      #   run: |
-      #     echo "Veracode:"
-      #     echo "${{vars.VERACODE_APPNAME}}"
-      #     echo "${{vars.VERACODE_URL}}"
-      #     echo "Veracode:" >> $GITHUB_STEP_SUMMARY
-      #     echo "${{vars.VERACODE_APPNAME}}" >> $GITHUB_STEP_SUMMARY
-      #     echo "${{vars.VERACODE_URL}}" >> $GITHUB_STEP_SUMMARY
+      - name: Print Veracode URL
+        if: always()
+        run: |
+          echo "Veracode:"
+          echo "${{vars.VERACODE_APPNAME}}"
+          echo "${{vars.VERACODE_URL}}"
+          echo "Veracode:" >> $GITHUB_STEP_SUMMARY
+          echo "${{vars.VERACODE_APPNAME}}" >> $GITHUB_STEP_SUMMARY
+          echo "${{vars.VERACODE_URL}}" >> $GITHUB_STEP_SUMMARY
 
       - name: get JAR Name
         run: |
@@ -383,8 +383,8 @@ jobs:
         run: |
           echo "============values-${{github.ref_name}}.yaml ORIGINAL============"
           cat values-${{github.ref_name}}.yaml
-          sed -i 's/repository.*/repository:\ ${{vars.AWS_CUENTA}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZONWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
-          sed -i 's/tag.*/tag:\ \"${{env.TAG}}\"/g' "values-${{github.ref_name}}.yaml"
+          sed -i 's/repository:.*/repository:\ ${{vars.AWS_CUENTA}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZONWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
+          sed -i 's/tag:.*/tag:\ \"${{env.TAG}}\"/g' "values-${{github.ref_name}}.yaml"
           echo -e "\n============values-${{github.ref_name}}.yaml ACTUALIZADO============"
           cat values-${{github.ref_name}}.yaml
 
@@ -415,67 +415,67 @@ jobs:
         run: |
           echo "REPO_NAME=$(echo "${{github.repository}}" | cut -d '/' -f 2)" >> $GITHUB_ENV
 
-      # - name: Send Failure Build Deploy Email
-      #   run: |
-      #     python3 - <<EOF
-      #     import smtplib
-      #     from email.mime.text import MIMEText
-      #     from email.mime.multipart import MIMEMultipart
-      #     TO_LIST = ['${{vars.CMIT_EMAIL}}', '${{vars.CV_EMAIL}}']
-      #     subject = "GitHub | ${{github.run_number}} | ${{github.ref_name}} | $REPO_NAME | ${{needs.Build.result}} | ${{github.ref_name}}"
-      #     msg = MIMEMultipart('alternative')
-      #     msg['Subject'] = subject
-      #     msg['From'] = "${{vars.CMIT_EMAIL}}"
-      #     msg['To'] = ', '.join(TO_LIST)
-      #     html = """\
-      #     <html>
-      #     <style>
-      #     h1 {
-      #       font-size: 20px;
-      #       color: Red;
-      #     }
-      #     table, td {
-      #       border:1px solid black;
-      #     }
-      #     </style>
-      #     <body>
-      #     <h1>Ocurrió un error durante la ejecución del flujo de trabajo.</h1>
-      #     <table style="width:100%">
-      #       <tr>
-      #         <td>Branch</td>
-      #         <td>${{github.ref_name}}</td>
-      #       </tr>
-      #        <tr>
-      #         <td>Resultado</td>
-      #         <td>${{needs.Build.result}}</td>
-      #       </tr>
-      #       <tr>
-      #         <td>Ambiente</td>
-      #         <td>${{github.ref_name}}</td>
-      #       </tr>
-      #       <tr>
-      #         <td>Ejecutor</td>
-      #         <td>${{github.actor}} ${{github.event.pusher.email}}</td>
-      #       </tr>
-      #       <tr>
-      #         <td>Fecha y Hora</td>
-      #         <td>$(date +'%d/%m/%Y   %H:%M:%S')</td>
-      #       </tr>
-      #     </table>
-      #     <p>Detalles del flujo de trabajo en el siguiente enlace:<br>
-      #     ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
-      #     Para más información contactar a los equipos de:<br>
-      #     ${{vars.CMIT_EMAIL}}<br>
-      #     ${{vars.CV_EMAIL}}</p>
-      #     </body>
-      #     </html>
-      #     """
-      #     part2 = MIMEText(html, 'html')
-      #     msg.attach(part2)
-      #     with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
-      #         server.starttls()
-      #         server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
-      #     EOF
+      - name: Send Failure Build Deploy Email
+        run: |
+          python3 - <<EOF
+          import smtplib
+          from email.mime.text import MIMEText
+          from email.mime.multipart import MIMEMultipart
+          TO_LIST = ['${{vars.CMIT_EMAIL}}', '${{vars.CV_EMAIL}}', '${{vars.MEX_IT_DEV_EMAIL}}']
+          subject = "GitHub | ${{github.run_number}} | ${{github.ref_name}} | $REPO_NAME | ${{needs.Build.result}} | ${{github.ref_name}}"
+          msg = MIMEMultipart('alternative')
+          msg['Subject'] = subject
+          msg['From'] = "${{vars.CMIT_EMAIL}}"
+          msg['To'] = ', '.join(TO_LIST)
+          html = """\
+          <html>
+          <style>
+          h1 {
+            font-size: 20px;
+            color: Red;
+          }
+          table, td {
+            border:1px solid black;
+          }
+          </style>
+          <body>
+          <h1>Ocurrió un error durante la ejecución del flujo de trabajo.</h1>
+          <table style="width:100%">
+            <tr>
+              <td>Branch</td>
+              <td>${{github.ref_name}}</td>
+            </tr>
+             <tr>
+              <td>Resultado</td>
+              <td>${{needs.Build.result}}</td>
+            </tr>
+            <tr>
+              <td>Ambiente</td>
+              <td>${{github.ref_name}}</td>
+            </tr>
+            <tr>
+              <td>Ejecutor</td>
+              <td>${{github.actor}} ${{github.event.pusher.email}}</td>
+            </tr>
+            <tr>
+              <td>Fecha y Hora</td>
+              <td>$(date +'%d/%m/%Y   %H:%M:%S')</td>
+            </tr>
+          </table>
+          <p>Detalles del flujo de trabajo en el siguiente enlace:<br>
+          ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
+          Para más información contactar a los equipos de:<br>
+          ${{vars.CMIT_EMAIL}}<br>
+          ${{vars.CV_EMAIL}}</p>
+          </body>
+          </html>
+          """
+          part2 = MIMEText(html, 'html')
+          msg.attach(part2)
+          with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
+              server.starttls()
+              server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
+          EOF
 
 
 
