@@ -1,0 +1,79 @@
+version: '3.8'
+# Nombre del proyecto/deployment
+name: MICRO-management-deploy
+
+services:
+  # Servicio principal de la aplicación
+  app:
+    build:
+      context: .  # Construye la imagen desde el Dockerfile en el directorio actual
+    container_name: MICRO-management-deploy  # Nombre del contenedor
+    depends_on:
+      - db  # Se asegura que la base de datos esté levantada antes de iniciar
+    environment:
+      # Zona horaria del contenedor
+      - TZ=${TMFXXX_TZ}
+
+      # Credenciales de Spring Security (usuario y contraseña bcrypt)
+      - spring.security.user.name=${TMFXXX_SPRING_SECURITY_USER_NAME}
+      - spring.security.user.password=${TMFXXX_SPRING_SECURITY_USER_PASSWORD}
+
+      # Configuración de la base de datos
+      - DATASOURCE_URL=${TMFXXX_DATASOURCE_URL}
+      - DATASOURCE_USERNAME=${TMFXXX_DATASOURCE_USERNAME}
+      - DATASOURCE_PASSWORD=${TMFXXX_DATASOURCE_PASSWORD}
+      - DATASOURCE_DRIVER=${TMFXXX_DATASOURCE_DRIVER}
+      - DATASOURCE_TIMEOUT=${TMFXXX_DATASOURCE_TIMEOUT}
+
+      # Puerto del servidor y URL de servicios externos
+      - SERVER_PORT=${TMFXXX_SERVER_PORT}
+      - TOPUP_SERVICE_URL=${TMFXXX_TOPUP_SERVICE_URL}
+    ports:
+      - "16600:16600"  # Mapea el puerto interno del contenedor al host
+    networks:
+      - backend  # Conexión a la red interna 'backend'
+    volumes:
+      - maven_cache:/root/.m2  # Persistencia de la caché de Maven
+
+  # Servicio de base de datos PostgreSQL
+  db:
+    image: postgres:17.5
+    container_name: postgresMICRO_db
+    environment:
+      TZ: America/Mexico_City
+      POSTGRES_DB: tmforumDominioServicioDB  # Nombre de la base de datos
+      POSTGRES_USER: usr_tmforumXXX          # Usuario de la DB
+      POSTGRES_PASSWORD: "V9p!zL#7tQ@eF2hWk3"  # Contraseña del usuario
+      POSTGRES_SCHEMA: dominioServicio       # Esquema inicial
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # Persistencia de datos
+    ports:
+      - "5432:5432"  # Puerto PostgreSQL
+    networks:
+      - backend
+
+  # Servicio mock para pruebas o endpoints simulados
+  mock:
+    container_name: mockMICROManagement
+    environment:
+      TZ: America/Mexico_City
+    volumes:
+      - type: bind
+        source: ./dev/MICRO.json  # Archivo JSON local
+        target: /data                 # Montaje dentro del contenedor
+    ports:
+      - 3000:3000  # Puerto expuesto para testing
+    image: mockoon/cli:latest  # Imagen de Mockoon CLI
+    command: -d data -p 3002   # Directorio de datos y puerto interno
+    networks:
+      - backend
+
+# Definición de volúmenes para persistencia
+volumes:
+  postgres_data:    # Persistencia de datos de PostgreSQL
+  maven_cache:      # Caché de dependencias Maven
+    driver: local
+
+# Definición de redes internas
+networks:
+  backend:  # Red compartida entre app, db y mock

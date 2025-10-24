@@ -193,9 +193,9 @@ mvn archetype:generate \
 
 Este comando permite la generación manual sin preguntas adicionales (modo no interactivo) 
 
-Este proyecto se compila con pruebas de cobertura y se levanta desde el modulo boot
+Este proyecto se compila sin pruebas y se levanta desde el modulo boot
 ```bash
-mvn -e clean verify site
+mvn -e clean verify
 java -jar boot\target\ms-api-tmf632-party-mgt.jar --server.port=16600
 ```
 
