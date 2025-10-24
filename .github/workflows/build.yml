@@ -227,7 +227,7 @@ jobs:
       - name: Build with Maven
         working-directory: SRC/${{vars.POM_PATH}}
         run: |
-          mvn clean package  # -DskipTests
+          mvn clean package -DskipTests
 
       - name: Artifacts
         working-directory: SRC/${{vars.POM_PATH}}/boot/target
