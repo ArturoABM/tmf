@@ -29,8 +29,9 @@ management:
           waitDuration: 2s
 
 spring:
-  application:
-    name: party-management
+  config:
+    import: "optional:file:.env"
+ 
 
   flyway:
     enabled: true
@@ -69,18 +70,7 @@ app:
     enabled: false
 
 # logging format
-logging:
-  file:
-    # Pon valores por defecto para que nunca truene
-    name: ${TMFXXX_LOG_FILE_NAME:logs/party-management.log}
-    path: ${TMFXXX_LOG_FILE_PATH:logs}
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level ${spring.application.name} %logger{35} [%thread] [traceID=%X{traceId:-}, spanID=%X{spanId:-}] --- %msg %n"
-  level:
-    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
-    org.hibernate.orm.connections.pooling: WARN
-    org.springframework.security: WARN
-    org.springframework.security.authentication: WARN
+# IMPORTANTE: no definimos logging.file.* para evitar intentos de escritura a disco.
 external:
   topUp:
     url: ${TMFXXX_TOPUP_SERVICE_URL}
