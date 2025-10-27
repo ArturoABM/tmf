@@ -1,68 +1,20 @@
 <configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <conversionRule conversionWord="crlf" class="org.owasp.security.logging.mask.CRLFConverter"/>
 
-	<!-- Importa configuración por defecto de Spring Boot -->
-	<include
-		resource="org/springframework/boot/logging/logback/defaults.xml" />
-	<springProperty name="LOG_FILE"
-		source="logging.file.name" />
-	<springProperty name="PATH_FILE"
-		source="logging.file.path" />
-	<springProperty name="SERVICE_NAME"
-		source="service.name" />
-	<springProperty name="SERVICE_VERSION"
-		source="service.version" />
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdc>true</includeMdc>
+            <includeKeyValuePairs>true</includeKeyValuePairs>
+        </encoder>
+    </appender>
 
-	<conversionRule conversionWord="crlf"
-		class="org.owasp.security.logging.mask.CRLFConverter" />
+    <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">
+        <appender-ref ref="CONSOLE"/>
+    </appender>
 
-	<appender name="ASYNC"
-		class="ch.qos.logback.classic.AsyncAppender">
-		<appender-ref ref="FILE" />
-		<queueSize>5000</queueSize>
-		<discardingThreshold>0</discardingThreshold>
-	</appender>
-
-
-	<!-- Appender para consola -->
-	<appender name="CONSOLE"
-		class="ch.qos.logback.core.ConsoleAppender">
-		<encoder class="net.logstash.logback.encoder.LogstashEncoder">
-			<includeKeyValuePairs>true</includeKeyValuePairs>
-			<includeMdc>true</includeMdc>
-		</encoder>
-	</appender>
-
-	<appender name="FILE"
-		class="ch.qos.logback.core.rolling.RollingFileAppender">
-		<file>${LOG_FILE}</file>
-		<encoder class="net.logstash.logback.encoder.LogstashEncoder">
-
-			<includeMdc>true</includeMdc>
-			<includeKeyValuePairs>true</includeKeyValuePairs>
-
-		</encoder>
-
-		<rollingPolicy
-			class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-			<fileNamePattern>${PATH_FILE}/${SERVICE_NAME}-%d{yyyy-MM-dd}.%i.log.json</fileNamePattern>
-			<maxFileSize>10MB</maxFileSize>
-			<maxHistory>30</maxHistory>
-			<totalSizeCap>5GB</totalSizeCap>
-		</rollingPolicy>
-	</appender>
-
-	<springProfile name="!dev">
-		<root level="INFO">
-			<appender-ref ref="ASYNC" />
-			<appender-ref ref="CONSOLE" />
-			<appender-ref ref="FILE" />
-		</root>
-	</springProfile>
-	<springProfile name="dev">
-		<root level="INFO">
-			<appender-ref ref="ASYNC" />
-			<appender-ref ref="CONSOLE" />
-		</root>
-	</springProfile>
-
+    <root level="INFO">
+        <appender-ref ref="ASYNC"/>
+        <appender-ref ref="CONSOLE"/>
+    </root>
 </configuration>
