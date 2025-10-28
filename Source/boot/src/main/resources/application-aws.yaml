@@ -1,0 +1,12 @@
+spring:
+  profiles: aws
+
+# Puerto fijo para AWS
+server:
+  port: 16600
+
+# Aseguramos que nadie intente escribir a archivos de log
+logging:
+  file:
+    name:
+    path:
