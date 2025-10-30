@@ -7,19 +7,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.core.Ordered;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
 
-/**
- * Rewrites the short form "/v5/**" into the canonical TMF path "/partyManagement/v5/**".
- * Ensure this package is under the application's component-scan base package.
- */
 @Configuration
 public class ApiPathRewriteFilterConfig {
-  private static final String TARGET_PREFIX = "/partyManagement";
+  private static final String MGMT_PREFIX = "/partyManagement";
 
   @Bean
   public FilterRegistrationBean<OncePerRequestFilter> apiPathRewriteFilter() {
@@ -28,12 +24,22 @@ public class ApiPathRewriteFilterConfig {
       @Override
       protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
           throws ServletException, IOException {
-        final String uri = request.getRequestURI(); // e.g. "/v5/individual/123"
-        if (uri != null && uri.startsWith("/v5/")) {
-          final String target = TARGET_PREFIX + uri;
+        final String uri = request.getRequestURI();
+        if (uri == null) { chain.doFilter(request, response); return; }
+
+        if (uri.startsWith(MGMT_PREFIX + "/v5/")) {
+          chain.doFilter(request, response);
+          return;
+        }
+
+        final int idx = uri.indexOf("/v5/");
+        if (idx >= 0) {
+          final String normalized = uri.substring(idx);
+          final String target = MGMT_PREFIX + normalized;
           request.getRequestDispatcher(target).forward(request, response);
           return;
         }
+
         chain.doFilter(request, response);
       }
     });
