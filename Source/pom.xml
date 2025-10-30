@@ -55,7 +55,7 @@
         <artifactId>logging-core</artifactId>
         <version>${att.logger.version}</version>
       </dependency>
-      <!-- Resilience4j BOM para armonizar versiones -->
+      <!-- Resilience4j BOM para armonizar versiones  -->
       <dependency>
         <groupId>io.github.resilience4j</groupId>
         <artifactId>resilience4j-bom</artifactId>

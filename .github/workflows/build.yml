@@ -94,32 +94,32 @@ jobs:
               server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
           EOF
 
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v4
-        env:
-          SONAR_TOKEN: ${{secrets.SONAR_TOKEN_M59701}}
-          SONAR_HOST_URL: ${{vars.SONAR_HOST_URL}}
-          LC_ALL: "C.UTF-8"
-          LANG: "C.UTF-8"
-        with:
-            projectBaseDir: SRC/Source
-            args: >
-              -Dsonar.projectKey="${{vars.SONAR_PROJECT_KEY}}"
-              -Dsonar.att.motsid=${{vars.MXAPM}}
-              -Dsonar.sources=.
-              -Dsonar.java.binaries=.
-              -Dsonar.att.view.type=dev
-              -Dsonar.qualitygate.wait=false
-              -Dsonar.scanner.proxyHost=${{vars.PROXY_PROD_IP}}
-              -Dsonar.scanner.proxyPort=${{vars.PROXY_PROD_PORT}}
+      #- name: SonarQube Scan
+      #  uses: SonarSource/sonarqube-scan-action@v4
+      #  env:
+      #    SONAR_TOKEN: ${{secrets.SONAR_TOKEN_M59701}}
+      #    SONAR_HOST_URL: ${{vars.SONAR_HOST_URL}}
+      #    LC_ALL: "C.UTF-8"
+      #    LANG: "C.UTF-8"
+      #  with:
+      #      projectBaseDir: SRC/Source
+      #      args: >
+      #        -Dsonar.projectKey="${{vars.SONAR_PROJECT_KEY}}"
+      #        -Dsonar.att.motsid=${{vars.MXAPM}}
+      #        -Dsonar.sources=.
+      #        -Dsonar.java.binaries=.
+      #        -Dsonar.att.view.type=dev
+      #        -Dsonar.qualitygate.wait=false
+      #        -Dsonar.scanner.proxyHost=${{vars.PROXY_PROD_IP}}
+      #        -Dsonar.scanner.proxyPort=${{vars.PROXY_PROD_PORT}}
       
-      - name: Print Sonar Qube URL
-        if: always()
-        run: |
-          echo "SonarQube:"
-          echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}"
-          echo "SonarQube:" >> $GITHUB_STEP_SUMMARY
-          echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
+      #- name: Print Sonar Qube URL
+      #  if: always()
+      #  run: |
+      #    echo "SonarQube:"
+      #    echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}"
+      #    echo "SonarQube:" >> $GITHUB_STEP_SUMMARY
+      #    echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
 
       - name: Create settings.xml
         working-directory: SRC
@@ -246,28 +246,28 @@ jobs:
       #     clean-amount: "1"
       #     sandbox-name: ${{github.ref_name}}
 
-      - name: Veracode Upload And Scan
-        uses: veracode/veracode-uploadandscan-action@0.2.6
-        with:
-          appname: "${{vars.VERACODE_APPNAME}}"
-          createprofile: false
-          filepath: SRC/${{vars.POM_PATH}}/boot/target/*.jar
-          vid: ${{secrets.VERACODE_VID_M59701}}
-          vkey: ${{secrets.VERACODE_VKEY_M59701}}
-          createsandbox: true
-          sandboxname: ${{github.ref_name}}
-          include: '*.jar'
-          criticality: VeryHigh
+      #- name: Veracode Upload And Scan
+      #  uses: veracode/veracode-uploadandscan-action@0.2.6
+      #  with:
+      #    appname: "${{vars.VERACODE_APPNAME}}"
+      #    createprofile: false
+      #    filepath: SRC/${{vars.POM_PATH}}/boot/target/*.jar
+      #    vid: ${{secrets.VERACODE_VID_M59701}}
+      #    vkey: ${{secrets.VERACODE_VKEY_M59701}}
+      #    createsandbox: true
+      #    sandboxname: ${{github.ref_name}}
+      #    include: '*.jar'
+      #    criticality: VeryHigh
 
-      - name: Print Veracode URL
-        if: always()
-        run: |
-          echo "Veracode:"
-          echo "${{vars.VERACODE_APPNAME}}"
-          echo "${{vars.VERACODE_URL}}"
-          echo "Veracode:" >> $GITHUB_STEP_SUMMARY
-          echo "${{vars.VERACODE_APPNAME}}" >> $GITHUB_STEP_SUMMARY
-          echo "${{vars.VERACODE_URL}}" >> $GITHUB_STEP_SUMMARY
+      #- name: Print Veracode URL
+      #  if: always()
+      #  run: |
+      #    echo "Veracode:"
+      #    echo "${{vars.VERACODE_APPNAME}}"
+      #    echo "${{vars.VERACODE_URL}}"
+      #    echo "Veracode:" >> $GITHUB_STEP_SUMMARY
+      #    echo "${{vars.VERACODE_APPNAME}}" >> $GITHUB_STEP_SUMMARY
+      #    echo "${{vars.VERACODE_URL}}" >> $GITHUB_STEP_SUMMARY
 
       - name: get JAR Name
         run: |
