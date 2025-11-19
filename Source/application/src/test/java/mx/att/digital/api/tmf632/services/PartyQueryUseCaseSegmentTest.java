@@ -23,7 +23,7 @@ class PartyQueryUseCaseSegmentTest {
   // --- Variantes POSTPAID ---
   @Test
   void segment_postpaid_lowercase() {
-    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null));
+    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", "postpaid");
     assertNotNull(out);
     verify(postpaid).retrieveIndividual("ID");
@@ -32,7 +32,7 @@ class PartyQueryUseCaseSegmentTest {
 
   @Test
   void segment_postpaid_uppercase() {
-    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null));
+    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", "POSTPAID");
     assertNotNull(out);
     verify(postpaid).retrieveIndividual("ID");
@@ -41,7 +41,7 @@ class PartyQueryUseCaseSegmentTest {
 
   @Test
   void segment_postpaid_with_spaces() {
-    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null));
+    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", " PostPaid ");
     assertNotNull(out);
     verify(postpaid).retrieveIndividual("ID");
@@ -52,7 +52,7 @@ class PartyQueryUseCaseSegmentTest {
 
   @Test
   void segment_default_both_invalid_value() {
-    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null));
+    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", "unknown");
     assertNotNull(out);
     verify(postpaid).retrieveIndividual("ID");
@@ -61,7 +61,7 @@ class PartyQueryUseCaseSegmentTest {
 
   @Test
   void segment_default_both_blank() {
-    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null));
+    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", " ");
     assertNotNull(out);
     verify(postpaid).retrieveIndividual("ID");
@@ -70,7 +70,7 @@ class PartyQueryUseCaseSegmentTest {
 
   @Test
   void segment_default_both_null() {
-    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null));
+    when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", null);
     assertNotNull(out);
     verify(postpaid).retrieveIndividual("ID");

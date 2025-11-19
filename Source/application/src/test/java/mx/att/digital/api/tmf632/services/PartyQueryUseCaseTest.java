@@ -24,7 +24,7 @@ class PartyQueryUseCaseTest {
 
   @Test
   void retrieveIndividual_postpaid_only() {
-    when(postpaid.retrieveIndividual("1")).thenReturn(new IndividualDomain("1", null, null, null, null, null));
+    when(postpaid.retrieveIndividual("1")).thenReturn(new IndividualDomain("1", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("1", "postpaid");
     assertNotNull(out);
     verify(postpaid).retrieveIndividual("1");
@@ -34,7 +34,7 @@ class PartyQueryUseCaseTest {
   @Test
   void retrieveIndividual_both_fallback_to_prepaid() {
     when(postpaid.retrieveIndividual("1")).thenReturn(null);
-    when(prepaid.retrieveIndividual("1")).thenReturn(new IndividualDomain("1", null, null, null, null, null));
+    when(prepaid.retrieveIndividual("1")).thenReturn(new IndividualDomain("1", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("1", "both");
     assertNotNull(out);
     verify(postpaid).retrieveIndividual("1");

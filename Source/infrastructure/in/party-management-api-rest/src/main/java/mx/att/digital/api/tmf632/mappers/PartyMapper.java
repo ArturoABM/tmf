@@ -11,4 +11,12 @@ public interface PartyMapper {
     IndividualDomain toDomain(Individual individual);
     Individual toApi(IndividualDomain individualDomain);
     IndividualDomain toDomainFromIndividualFVO(IndividualFVO individualFVO);
+
+    /**
+     * Método auxiliar para que MapStruct pueda convertir de Object a String.
+     * Se usará para id, name, etc., cuando el tipo origen sea Object.
+     */
+    default String map(Object value) {
+        return value != null ? value.toString() : null;
+    }
 }

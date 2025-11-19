@@ -14,6 +14,12 @@ app:
 server:
   port: 16600
 
+# SSL para clientes HTTPS (conectores TMF632)
+tmf632:
+  ssl:
+    trust-store: classpath:coremgmt-truststore.jks
+    trust-store-password: changeit
+    trust-store-type: JKS
 
 # Configuración de Springdoc para Swagger/OpenAPI
 springdoc:
