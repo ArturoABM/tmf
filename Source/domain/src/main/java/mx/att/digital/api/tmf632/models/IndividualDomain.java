@@ -22,17 +22,22 @@ import org.springframework.lang.Nullable;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class IndividualDomain {
 
-	/** The party type. */
-	@NotNull
-	  private String gender;
-	@NotNull
-	  private String placeOfBirth;
-	@NotNull
-	  private String countryOfBirth;
-	@NotNull
-	  private String nationality;
-	@NotNull
-	  private String maritalStatus;
-	@NotNull
-	private @Nullable IndividualStateTypeDomain status;
+    // Identificadores básicos usados por conectores y tests
+    private String id;
+    private String name;
+
+    /** The party type. */
+    @NotNull
+    private String gender;
+    @NotNull
+    private String placeOfBirth;
+    @NotNull
+    private String countryOfBirth;
+    @NotNull
+    private String nationality;
+    @NotNull
+    private String maritalStatus;
+
+    @NotNull
+    private @Nullable IndividualStateTypeDomain status;
 }

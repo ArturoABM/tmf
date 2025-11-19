@@ -43,7 +43,7 @@ class PartyQueryUseCaseAdditionalTest {
   @Test
   void retrieveIndividual_unknown_segment_behaves_as_both() {
     when(postpaid.retrieveIndividual("ID")).thenReturn(null);
-    IndividualDomain ind = new IndividualDomain("ID", null, null, null, null, null);
+    IndividualDomain ind = new IndividualDomain("ID", null, null, null, null, null, null, null);
     when(prepaid.retrieveIndividual("ID")).thenReturn(ind);
 
     IndividualDomain out = useCase.retrieveIndividual("ID", "unknown");
