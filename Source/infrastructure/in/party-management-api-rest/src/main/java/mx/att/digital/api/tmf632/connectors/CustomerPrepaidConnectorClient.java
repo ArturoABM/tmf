@@ -67,7 +67,11 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
    * Llama al conector prepaid usando RestTemplate + BasicAuth.
    */
   private JsonNode fetchCustomerNode(String id) {
-    String url = baseUrl + path + "?objectId=" + id;
+    // ✅ 1) Construimos el objectId en el formato que pide Matrixx
+    String objectId = buildObjectId(id);
+
+    // ✅ 2) Usamos objectId en la URL
+    String url = baseUrl + path + "?objectId=" + objectId;
 
     try {
       HttpHeaders headers = new HttpHeaders();
@@ -76,7 +80,9 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
 
       HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-      log.info("[PREPAID] Calling connector URL={} user={}", url, username);
+      // ✅ 3) Log con ambos valores: el original y el transformado
+      log.info("[PREPAID] Calling connector URL={} user={} originalId={} objectId={}",
+              url, username, id, objectId);
 
       ResponseEntity<JsonNode> response = restTemplate.exchange(
           url,
@@ -89,15 +95,15 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
       if (root == null) {
         return null;
       }
-      // Si el JSON viene con wrapper "customer", lo usamos; si no, root completo
       return root.path("customer").isMissingNode() ? root : root.path("customer");
 
     } catch (Exception ex) {
-      log.error("[PREPAID] Error calling connector for id={} url={}", id, url, ex);
+      log.error("[PREPAID] Error calling connector for id={} objectId={} url={}",
+              id, objectId, url, ex);
       String requestInfo = "GET " + url;
       throw new ConnectorRequestException("Error calling prepaid connector", requestInfo, ex);
     }
-  }
+}
 
   private static void setString(Object target, String fieldName, String value) {
     if (value == null) return;
@@ -120,4 +126,31 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
     if (name == null || name.isEmpty()) return name;
     return Character.toUpperCase(name.charAt(0)) + name.substring(1);
   }
+  private String buildObjectId(String id) {
+  if (id == null || id.isBlank()) {
+    return id;
+  }
+
+  // Si ya viene con "-" o ":" lo dejamos como está (ya está "formateado")
+  if (id.contains("-") || id.contains(":")) {
+    return id;
+  }
+
+  // Sólo aplicamos la regla a IDs totalmente numéricos
+  if (!id.chars().allMatch(Character::isDigit)) {
+    return id;
+  }
+
+  // Si es muy corto, no lo tocamos
+  if (id.length() < 4) {
+    return id;
+  }
+
+  // Regla que definiste: d1-d2-d3-resto
+  return id.charAt(0) + "-" +
+         id.charAt(1) + "-" +
+         id.charAt(2) + "-" +
+         id.substring(3);
+}
+
 }
