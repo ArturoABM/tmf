@@ -7,67 +7,83 @@ import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.ports.in.PartyQueryPort;
 import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
-import java.util.function.Supplier;
-
 @Slf4j
-@Service
+@Service("partyQueryUseCase")
+@Primary
 @RequiredArgsConstructor
 public class PartyQueryUseCase implements PartyQueryPort {
 
-  private final PostpaidConnectorPort postpaid;
-  private final PrepaidConnectorPort prepaid;
+    private final PostpaidConnectorPort postpaid;
+    private final PrepaidConnectorPort prepaid;
 
-  // --- Improvements: normalization + fallback helpers ---
-  private enum Segment { POSTPAID, PREPAID, BOTH }
+    @Override
+    public IndividualDomain retrieveIndividual(String id, String segment) {
+        log.info("[USE CASE] Looking for individual id={}, segment={}", id, segment);
 
-  private Segment normalize(String segment) {
-    if (segment == null || segment.isBlank()) return Segment.BOTH;
-    switch (segment.trim().toLowerCase()) {
-      case "postpaid": return Segment.POSTPAID;
-      case "prepaid":  return Segment.PREPAID;
-      default:         return Segment.BOTH;
+        if (id == null || id.isBlank()) {
+            log.warn("[USE CASE] Blank id -> returning null");
+            return null;
+        }
+
+        String seg = normalize(segment);
+
+        switch (seg) {
+            case "POSTPAID":
+                return safeGet(() -> postpaid.retrieveIndividual(id));
+            case "PREPAID":
+                return safeGet(() -> prepaid.retrieveIndividual(id));
+            default:
+                IndividualDomain p = safeGet(() -> postpaid.retrieveIndividual(id));
+                if (p != null) return p;
+                return safeGet(() -> prepaid.retrieveIndividual(id));
+        }
     }
-  }
 
-  private static <T> T safeGet(Supplier<T> s) {
-    try { return s.get(); } catch (RuntimeException ex) { return null; }
-  }
+    @Override
+    public OrganizationDomain retrieveOrganization(String id, String fields) {
+        log.info("[USE CASE] Looking for organization id={}, fields={}", id, fields);
 
-  private static <T> T firstNonNull(Supplier<T> primary, Supplier<T> fallback) {
-    T v = safeGet(primary);
-    return v != null ? v : safeGet(fallback);
-  }
-  // ------------------------------------------------------
+        if (id == null || id.isBlank()) {
+            log.warn("[USE CASE] Blank id -> returning null");
+            return null;
+        }
 
-  @Override
-  public IndividualDomain retrieveIndividual(String id, String segment) {
-    if (id == null || id.isBlank()) return null; // guard clause
-    switch (normalize(segment)) {
-      case POSTPAID:
-        return postpaid.retrieveIndividual(id);
-      case PREPAID:
-        return prepaid.retrieveIndividual(id);
-      case BOTH:
-      default:
-        return firstNonNull(() -> postpaid.retrieveIndividual(id),
-                            () -> prepaid.retrieveIndividual(id));
+        String seg = normalize(fields);
+
+        switch (seg) {
+            case "POSTPAID":
+                return safeGet(() -> postpaid.retrieveOrganization(id));
+            case "PREPAID":
+                return safeGet(() -> prepaid.retrieveOrganization(id));
+            default:
+                OrganizationDomain org = safeGet(() -> postpaid.retrieveOrganization(id));
+                if (org != null) return org;
+                return safeGet(() -> prepaid.retrieveOrganization(id));
+        }
     }
-  }
 
-  @Override
-  public OrganizationDomain retrieveOrganization(String id, String segment) {
-    if (id == null || id.isBlank()) return null; // guard clause
-    switch (normalize(segment)) {
-      case POSTPAID:
-        return postpaid.retrieveOrganization(id);
-      case PREPAID:
-        return prepaid.retrieveOrganization(id);
-      case BOTH:
-      default:
-        return firstNonNull(() -> postpaid.retrieveOrganization(id),
-                            () -> prepaid.retrieveOrganization(id));
+    private String normalize(String segment) {
+        if (segment == null) return "BOTH";
+        String s = segment.trim().toUpperCase();
+        if (s.isEmpty()) return "BOTH";
+        if (s.equals("POSTPAID") || s.equals("PREPAID")) return s;
+        return "BOTH";
     }
-  }
+
+    private <T> T safeGet(SupplierWithException<T> supplier) {
+        try {
+            return supplier.get();
+        } catch (Exception e) {
+            log.warn("[USE CASE] Downstream error: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    @FunctionalInterface
+    private interface SupplierWithException<T> {
+        T get() throws Exception;
+    }
 }

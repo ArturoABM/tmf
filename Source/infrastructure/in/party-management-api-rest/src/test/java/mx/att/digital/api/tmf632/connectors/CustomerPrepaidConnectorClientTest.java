@@ -1,90 +1,260 @@
 package mx.att.digital.api.tmf632.connectors;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/**
- * Pruebas para CustomerPrepaidConnectorClient.
- *
- * No llama al conector real: usa RestTemplate mockeado para simular
- * respuestas exitosas y fallos de conexión.
- */
+@ExtendWith(MockitoExtension.class)
 class CustomerPrepaidConnectorClientTest {
 
-  private CustomerPrepaidConnectorClient buildClientWithMock(RestTemplate restTemplate) {
-    CustomerPrepaidConnectorClient client = new CustomerPrepaidConnectorClient(restTemplate);
-    // Ajustamos campos privados para no depender de @Value en el test
-    ReflectionTestUtils.setField(client, "baseUrl", "http://dummy");
-    ReflectionTestUtils.setField(client, "path", "/v1/customer");
-    ReflectionTestUtils.setField(client, "username", "user");
-    ReflectionTestUtils.setField(client, "password", "pass");
-    return client;
-  }
+    @Mock
+    private RestTemplate restTemplate;
 
-  @Test
-  void retrieveIndividual_happyPath_mapsBasicFields() throws Exception {
-    RestTemplate restTemplate = mock(RestTemplate.class);
-    CustomerPrepaidConnectorClient client = buildClientWithMock(restTemplate);
+    private CustomerPrepaidConnectorClient client;
 
-    // Simulamos respuesta del conector prepaid
-    ObjectMapper mapper = new ObjectMapper();
-    String json = "{ \"customer\": { \"objectId\": \"0-1-5-147707\", \"fullName\": \"ALTA NUEVE\" } }";
-    JsonNode body = mapper.readTree(json);
+    @BeforeEach
+    void setUp() {
+        client = new CustomerPrepaidConnectorClient(restTemplate);
+        client.setBaseUrl("https://test-prepaid.com");
+        client.setPath("/v1/customer");
+        client.setUsername("testuser");
+        client.setPassword("testpass");
+    }
 
-    when(restTemplate.exchange(
-        anyString(),
-        eq(HttpMethod.GET),
-        any(HttpEntity.class),
-        eq(JsonNode.class))
-    ).thenReturn(ResponseEntity.ok(body));
+    @Test
+    void retrieveIndividual_successfulResponse_returnsIndividualWithName() {
+        // Arrange
+        String responseBody = "{\"customer\": {\"name\": \"Juan Perez\",\"id\": \"12345\"}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
 
-    IndividualDomain result = client.retrieveIndividual("0-1-5-147707");
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
 
-    assertNotNull(result);
-    assertEquals("0-1-5-147707", result.getId());
-    assertEquals("ALTA NUEVE", result.getName());
-  }
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+        assertEquals("Juan Perez", result.getName());
+    }
 
-  @Test
-  void retrieveIndividual_connectorFailure_throwsConnectorRequestException() throws Exception {
-    RestTemplate restTemplate = mock(RestTemplate.class);
-    CustomerPrepaidConnectorClient client = buildClientWithMock(restTemplate);
+    @Test
+    void retrieveIndividual_emptyResponse_returnsIndividualWithIdOnly() {
+        // Arrange
+        ResponseEntity<String> response = new ResponseEntity<>("", HttpStatus.OK);
+        
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
 
-    // Forzamos una excepción en la llamada al conector
-    when(restTemplate.exchange(
-        anyString(),
-        eq(HttpMethod.GET),
-        any(HttpEntity.class),
-        eq(JsonNode.class))
-    ).thenThrow(new RuntimeException("Simulated connector failure"));
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
 
-    assertThrows(
-        ConnectorRequestException.class,
-        () -> client.retrieveIndividual("0-1-5-147707")
-    );
-  }
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+        assertNull(result.getName());
+    }
 
-  @Test
-  void retrieveOrganization_returnsNullBecauseNotImplemented() {
-    RestTemplate restTemplate = mock(RestTemplate.class);
-    CustomerPrepaidConnectorClient client = buildClientWithMock(restTemplate);
+    @Test
+    void retrieveIndividual_jsonWithoutCustomerNode_returnsIndividualWithName() {
+        // Arrange
+        String responseBody = "{\"name\": \"Maria Garcia\",\"id\": \"67890\"}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
 
-    OrganizationDomain result = client.retrieveOrganization("ORG-001");
+        // Act
+        IndividualDomain result = client.retrieveIndividual("67890");
 
-    // Actualmente el conector prepaid no implementa organización
-    assertNull(result);
-  }
+        // Assert
+        assertNotNull(result);
+        assertEquals("67890", result.getId());
+        assertEquals("Maria Garcia", result.getName());
+    }
+
+    @Test
+    void retrieveIndividual_connectionError_throwsConnectorRequestException() {
+        // Arrange
+        when(restTemplate.getForEntity(anyString(), eq(String.class)))
+            .thenThrow(new RuntimeException("Connection failed"));
+
+        // Act & Assert
+        assertThrows(ConnectorRequestException.class, () -> {
+            client.retrieveIndividual("12345");
+        });
+    }
+
+    @Test
+    void retrieveIndividual_non2xxResponse_throwsConnectorRequestException() {
+        // Arrange
+        ResponseEntity<String> response = new ResponseEntity<>("Error", HttpStatus.INTERNAL_SERVER_ERROR);
+        
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act & Assert
+        assertThrows(ConnectorRequestException.class, () -> {
+            client.retrieveIndividual("12345");
+        });
+    }
+
+    @Test
+    void retrieveIndividual_missingConfiguration_returnsIndividualWithIdOnly() {
+        // Arrange
+        client.setBaseUrl("");
+        client.setPath("");
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+        assertNull(result.getName());
+    }
+
+    @Test
+    void retrieveIndividual_invalidJson_returnsIndividualWithIdOnly() {
+        // Arrange
+        String responseBody = "invalid json {";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+        assertNull(result.getName());
+    }
+
+    @Test
+    void retrieveIndividual_nameInDifferentField_returnsIndividualWithName() {
+        // Arrange
+        String responseBody = "{\"customer\": {\"fullName\": \"Carlos Lopez\",\"customerName\": \"Another Name\",\"id\": \"11111\"}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("11111");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("11111", result.getId());
+        assertEquals("Carlos Lopez", result.getName());
+    }
+
+    @Test
+    void retrieveOrganization_returnsOrganizationDomain() {
+        // Act
+        OrganizationDomain result = client.retrieveOrganization("ORG-001");
+
+        // Assert - CAMBIADO: ahora espera OrganizationDomain, no null
+        assertNotNull(result);
+        assertEquals("ORG-001", result.getId());
+    }
+
+    @Test
+    void retrieveOrganization_withConfiguration_returnsOrganizationDomain() {
+        // Act
+        OrganizationDomain result = client.retrieveOrganization("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+    }
+
+    @Test
+    void buildObjectId_withNumericId_returnsFormattedObjectId() {
+        // Act
+        String result = client.buildObjectId("123456");
+
+        // Assert
+        assertEquals("1-2-3-456", result);
+    }
+
+    @Test
+    void buildObjectId_withShortNumericId_returnsFormattedObjectId() {
+        // Act
+        String result = client.buildObjectId("12");
+
+        // Assert
+        assertEquals("1-2-0-0", result);
+    }
+
+    @Test
+    void buildObjectId_withAlreadyFormattedId_returnsSameId() {
+        // Act
+        String result = client.buildObjectId("1-2-3-456");
+
+        // Assert
+        assertEquals("1-2-3-456", result);
+    }
+
+    @Test
+    void buildObjectId_withColonId_returnsSameId() {
+        // Act
+        String result = client.buildObjectId("1:2:3:456");
+
+        // Assert
+        assertEquals("1:2:3:456", result);
+    }
+
+    @Test
+    void buildObjectId_withNonNumericId_returnsSameId() {
+        // Act
+        String result = client.buildObjectId("ABC123");
+
+        // Assert
+        assertEquals("ABC123", result);
+    }
+
+    @Test
+    void buildObjectId_withNullId_returnsNull() {
+        // Act
+        String result = client.buildObjectId(null);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    void normalizeId_withColons_replacesWithDashes() {
+        // Act
+        String result = client.normalizeId("1:2:3:456");
+
+        // Assert
+        assertEquals("1-2-3-456", result);
+    }
+
+    @Test
+    void normalizeId_withoutColons_returnsSameId() {
+        // Act
+        String result = client.normalizeId("123456");
+
+        // Assert
+        assertEquals("123456", result);
+    }
+
+    @Test
+    void normalizeId_withNull_returnsNull() {
+        // Act
+        String result = client.normalizeId(null);
+
+        // Assert
+        assertNull(result);
+    }
 }

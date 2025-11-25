@@ -1,7 +1,7 @@
 package mx.att.digital.api.tmf632.connectors;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import lombok.RequiredArgsConstructor;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
@@ -9,148 +9,264 @@ import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.List;
+import java.util.Iterator;
+import java.util.Map;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
 
-  // 🔐 RestTemplate ya configurado con truststore (RestTemplateConfig632)
-  @Qualifier("restTemplate632")
   private final RestTemplate restTemplate;
-
-  // ✅ Default: pre-prod, override por property o env var
-  @Value("${tmf632.customer-prepaid.base-url:${CUSTOMER_PREPAID_BASE_URL:https://coremgmtdev.pre-prod.mx.att.com/customer-prepaid-connector}}")
+  
+  @Value("${tmf632.customer-prepaid.base-url}")
   private String baseUrl;
 
-  @Value("${tmf632.customer-prepaid.path:/v1/customer}")
+  @Value("${tmf632.customer-prepaid.path}")
   private String path;
 
-  @Value("${tmf632.customer-prepaid.username:${CUSTOMER_PREPAID_USERNAME:admin}}")
+  @Value("${tmf632.customer-prepaid.username}")
   private String username;
 
-  @Value("${tmf632.customer-prepaid.password:${CUSTOMER_PREPAID_PASSWORD:admin123}}")
+  @Value("${tmf632.customer-prepaid.password}")
   private String password;
+
+  public CustomerPrepaidConnectorClient(@Qualifier("restTemplate632") RestTemplate restTemplate) {
+    this.restTemplate = restTemplate;
+    System.out.println("AWS_DEBUG - CustomerPrepaidConnectorClient initialized with RestTemplate: " + (restTemplate != null ? "OK" : "NULL"));
+  }
+
+  // Setters para tests
+  public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
+  public void setPath(String path) { this.path = path; }
+  public void setUsername(String username) { this.username = username; }
+  public void setPassword(String password) { this.password = password; }
+  public void setRestTemplate(RestTemplate restTemplate) { 
+    // Para tests
+  }
 
   @Override
   public IndividualDomain retrieveIndividual(String id) {
-    JsonNode customer = fetchCustomerNode(id);
-    if (customer == null) {
-      log.info("[PREPAID] No customer found for id={}", id);
-      return null;
+    System.out.println("AWS_DEBUG - PREPAID retrieveIndividual START - ID: " + id);
+    log.info("[PREPAID] Calling real prepaid connector for individual: {}", id);
+    
+    IndividualDomain out = new IndividualDomain();
+    trySet(out, "setId", String.class, id);
+
+    if (isBlank(baseUrl) || isBlank(path)) {
+      System.out.println("AWS_DEBUG - PREPAID Missing configuration - baseUrl: " + baseUrl + ", path: " + path);
+      log.warn("[PREPAID] Missing configuration - baseUrl: {}, path: {}", baseUrl, path);
+      return out;
     }
-    IndividualDomain ind = new IndividualDomain();
+
+    String objectId = buildObjectId(id);
+    String url = baseUrl + path + "?objectId=" + objectId;
+    System.out.println("AWS_DEBUG - PREPAID Calling URL: " + url);
+    log.info("[PREPAID] Calling URL: {}", url);
+
+    ResponseEntity<String> resp;
     try {
-      String objectId = customer.path("objectId").asText(id);
-      String fullName = customer.path("fullName")
-          .asText(customer.path("name").asText(objectId));
-      setString(ind, "id", objectId);
-      setString(ind, "name", fullName);
+      System.out.println("AWS_DEBUG - PREPAID Making HTTP call to: " + url);
+      resp = restTemplate.getForEntity(url, String.class);
+      System.out.println("AWS_DEBUG - PREPAID HTTP Response Status: " + (resp != null ? resp.getStatusCode() : "NULL"));
     } catch (Exception e) {
-      log.debug("[PREPAID] Error mapping IndividualDomain", e);
+      System.out.println("AWS_DEBUG - PREPAID HTTP Call FAILED - ID: " + id + " - Error: " + e.getMessage());
+      throw new ConnectorRequestException("CONNECTOR_ERROR", "Prepaid connector call failed", e);
     }
-    return ind;
+
+    if (resp == null || !resp.getStatusCode().is2xxSuccessful()) {
+      System.out.println("AWS_DEBUG - PREPAID Non-2xx Response - Status: " + (resp != null ? resp.getStatusCode() : "NULL"));
+      throw new ConnectorRequestException("CONNECTOR_ERROR", "Non-2xx from prepaid connector", null);
+    }
+
+    String body = resp.getBody();
+    if (body == null || body.isBlank()) {
+      System.out.println("AWS_DEBUG - PREPAID Empty response body for ID: " + id);
+      log.info("[PREPAID] Empty response body");
+      return out;
+    }
+
+    System.out.println("AWS_DEBUG - PREPAID Response body length: " + (body != null ? body.length() : 0));
+    
+    try {
+      ObjectMapper mapper = new ObjectMapper();
+      JsonNode root = mapper.readTree(body);
+      JsonNode node = root.path("customer").isMissingNode() ? root : root.path("customer");
+      
+      String name = pickNameByOrder(node);
+      if (!isBlank(name)) {
+        trySet(out, "setName", String.class, name);
+        System.out.println("AWS_DEBUG - PREPAID Found name: " + name + " for ID: " + id);
+        log.info("[PREPAID] Found name: {}", name);
+      } else {
+        System.out.println("AWS_DEBUG - PREPAID No name found in response for ID: " + id);
+      }
+      
+      System.out.println("AWS_DEBUG - PREPAID retrieveIndividual SUCCESS - ID: " + id);
+      return out;
+
+    } catch (Exception ex) {
+      System.out.println("AWS_DEBUG - PREPAID JSON parsing error for ID: " + id + " - Error: " + ex.getMessage());
+      log.info("[PREPAID] JSON parsing error, returning empty object");
+      return out;
+    }
   }
 
   @Override
   public OrganizationDomain retrieveOrganization(String id) {
-    log.info("[PREPAID] retrieveOrganization called for id={}, but prepaid connector has no organization payload", id);
+    System.out.println("AWS_DEBUG - PREPAID retrieveOrganization START - ID: " + id);
+    log.info("[PREPAID] Calling real prepaid connector for organization: {}", id);
+    
+    OrganizationDomain out = new OrganizationDomain();
+    trySet(out, "setId", String.class, id);
+
+    if (isBlank(baseUrl) || isBlank(path)) {
+      System.out.println("AWS_DEBUG - PREPAID Organization Missing configuration - baseUrl: " + baseUrl + ", path: " + path);
+      log.warn("[PREPAID] Missing configuration - baseUrl: {}, path: {}", baseUrl, path);
+      return out;
+    }
+
+    String objectId = buildObjectId(id);
+    String url = baseUrl + path + "?objectId=" + objectId;
+    System.out.println("AWS_DEBUG - PREPAID Organization Calling URL: " + url);
+    log.info("[PREPAID] Calling URL for organization: {}", url);
+
+    ResponseEntity<String> resp;
+    try {
+      System.out.println("AWS_DEBUG - PREPAID Organization Making HTTP call to: " + url);
+      resp = restTemplate.getForEntity(url, String.class);
+      System.out.println("AWS_DEBUG - PREPAID Organization HTTP Response Status: " + (resp != null ? resp.getStatusCode() : "NULL"));
+    } catch (Exception e) {
+      System.out.println("AWS_DEBUG - PREPAID Organization HTTP Call FAILED - ID: " + id + " - Error: " + e.getMessage());
+      log.error("[PREPAID] Error calling prepaid connector for organization id: {}", id, e);
+      return out;
+    }
+
+    if (resp == null || !resp.getStatusCode().is2xxSuccessful()) {
+      System.out.println("AWS_DEBUG - PREPAID Organization Non-2xx Response - Status: " + (resp != null ? resp.getStatusCode() : "NULL"));
+      log.warn("[PREPAID] Non-2xx response for organization: {}", resp != null ? resp.getStatusCode() : "null");
+      return out;
+    }
+
+    String body = resp.getBody();
+    if (body == null || body.isBlank()) {
+      System.out.println("AWS_DEBUG - PREPAID Organization Empty response body for ID: " + id);
+      log.info("[PREPAID] Empty response body for organization");
+      return out;
+    }
+
+    System.out.println("AWS_DEBUG - PREPAID Organization Response body length: " + (body != null ? body.length() : 0));
+    
+    try {
+      ObjectMapper mapper = new ObjectMapper();
+      JsonNode root = mapper.readTree(body);
+      JsonNode node = root.path("customer").isMissingNode() ? root : root.path("customer");
+      
+      // Para organizations, buscar campos específicos
+      String name = pickOrganizationName(node);
+      if (!isBlank(name)) {
+        trySet(out, "setName", String.class, name);
+        System.out.println("AWS_DEBUG - PREPAID Organization Found name: " + name + " for ID: " + id);
+        log.info("[PREPAID] Found organization name: {}", name);
+      } else {
+        System.out.println("AWS_DEBUG - PREPAID Organization No name found in response for ID: " + id);
+      }
+      
+      // Intentar establecer otros campos de organization si están disponibles
+      String status = pickFieldValue(node, "status", "estatus", "state");
+      if (!isBlank(status)) {
+        trySet(out, "setStatus", String.class, status);
+        System.out.println("AWS_DEBUG - PREPAID Organization Found status: " + status + " for ID: " + id);
+      }
+      
+      System.out.println("AWS_DEBUG - PREPAID retrieveOrganization SUCCESS - ID: " + id);
+      return out;
+
+    } catch (Exception ex) {
+      System.out.println("AWS_DEBUG - PREPAID Organization JSON parsing error for ID: " + id + " - Error: " + ex.getMessage());
+      log.info("[PREPAID] JSON parsing error for organization, returning empty object");
+      return out;
+    }
+  }
+
+  private String pickNameByOrder(JsonNode node) {
+    if (node == null || !node.isObject()) return null;
+    JsonNode exact = node.get("name");
+    if (exact != null && exact.isTextual() && !exact.asText().isBlank()) {
+      return exact.asText();
+    }
+    Iterator<Map.Entry<String, JsonNode>> it = node.fields();
+    while (it.hasNext()) {
+      Map.Entry<String, JsonNode> e = it.next();
+      String key = e.getKey();
+      JsonNode val = e.getValue();
+      if (key != null && key.toLowerCase().contains("name") && val != null && val.isTextual() && !val.asText().isBlank()) {
+        return val.asText();
+      }
+    }
     return null;
   }
 
-  /**
-   * Llama al conector prepaid usando RestTemplate + BasicAuth.
-   */
-  private JsonNode fetchCustomerNode(String id) {
-    // ✅ 1) Construimos el objectId en el formato que pide Matrixx
-    String objectId = buildObjectId(id);
-
-    // ✅ 2) Usamos objectId en la URL
-    String url = baseUrl + path + "?objectId=" + objectId;
-
-    try {
-      HttpHeaders headers = new HttpHeaders();
-      headers.setBasicAuth(username, password);
-      headers.setAccept(List.of(MediaType.APPLICATION_JSON));
-
-      HttpEntity<Void> entity = new HttpEntity<>(headers);
-
-      // ✅ 3) Log con ambos valores: el original y el transformado
-      log.info("[PREPAID] Calling connector URL={} user={} originalId={} objectId={}",
-              url, username, id, objectId);
-
-      ResponseEntity<JsonNode> response = restTemplate.exchange(
-          url,
-          HttpMethod.GET,
-          entity,
-          JsonNode.class
-      );
-
-      JsonNode root = response.getBody();
-      if (root == null) {
-        return null;
+  private String pickOrganizationName(JsonNode node) {
+    if (node == null || !node.isObject()) return null;
+    
+    // Prioridad de campos para organizations
+    String[] nameFields = {"legalName", "businessName", "companyName", "name", "organizationName", "enterpriseName"};
+    
+    for (String field : nameFields) {
+      JsonNode value = node.get(field);
+      if (value != null && value.isTextual() && !value.asText().isBlank()) {
+        return value.asText();
       }
-      return root.path("customer").isMissingNode() ? root : root.path("customer");
-
-    } catch (Exception ex) {
-      log.error("[PREPAID] Error calling connector for id={} objectId={} url={}",
-              id, objectId, url, ex);
-      String requestInfo = "GET " + url;
-      throw new ConnectorRequestException("Error calling prepaid connector", requestInfo, ex);
     }
-}
+    
+    // Fallback: buscar cualquier campo que contenga "name"
+    return pickNameByOrder(node);
+  }
 
-  private static void setString(Object target, String fieldName, String value) {
-    if (value == null) return;
-    try {
-      target.getClass()
-          .getMethod("set" + capitalize(fieldName), String.class)
-          .invoke(target, value);
-    } catch (NoSuchMethodException e) {
-      try {
-        java.lang.reflect.Field f = target.getClass().getDeclaredField(fieldName);
-        f.setAccessible(true);
-        f.set(target, value);
-      } catch (Exception ignored) {
+  private String pickFieldValue(JsonNode node, String... fieldNames) {
+    if (node == null || !node.isObject()) return null;
+    
+    for (String field : fieldNames) {
+      JsonNode value = node.get(field);
+      if (value != null && value.isTextual() && !value.asText().isBlank()) {
+        return value.asText();
       }
-    } catch (Exception ignored) {
     }
+    return null;
   }
 
-  private static String capitalize(String name) {
-    if (name == null || name.isEmpty()) return name;
-    return Character.toUpperCase(name.charAt(0)) + name.substring(1);
-  }
-  private String buildObjectId(String id) {
-  if (id == null || id.isBlank()) {
-    return id;
-  }
+  public String buildObjectId(String id) {
+    if (id == null) return null;
+    if (id.indexOf('-') >= 0 || id.indexOf(':') >= 0) return id;
 
-  // Si ya viene con "-" o ":" lo dejamos como está (ya está "formateado")
-  if (id.contains("-") || id.contains(":")) {
-    return id;
-  }
+    boolean digits = true;
+    for (int i = 0; i < id.length(); i++) {
+      if (!Character.isDigit(id.charAt(i))) { digits = false; break; }
+    }
+    if (!digits) return id;
 
-  // Sólo aplicamos la regla a IDs totalmente numéricos
-  if (!id.chars().allMatch(Character::isDigit)) {
-    return id;
+    char d1 = id.length() >= 1 ? id.charAt(0) : '0';
+    char d2 = id.length() >= 2 ? id.charAt(1) : '0';
+    char d3 = id.length() >= 3 ? id.charAt(2) : '0';
+    String rest = id.length() > 3 ? id.substring(3) : "0";
+    return d1 + "-" + d2 + "-" + d3 + "-" + rest;
   }
 
-  // Si es muy corto, no lo tocamos
-  if (id.length() < 4) {
-    return id;
+  public String normalizeId(String id) {
+    if (id == null) return null;
+    return id.replace(':', '-');
   }
 
-  // Regla que definiste: d1-d2-d3-resto
-  return id.charAt(0) + "-" +
-         id.charAt(1) + "-" +
-         id.charAt(2) + "-" +
-         id.substring(3);
-}
+  private static boolean isBlank(String s) { return s == null || s.trim().isEmpty(); }
 
+  private static void trySet(Object target, String method, Class<?> type, Object value) {
+    try {
+      var m = target.getClass().getMethod(method, type);
+      m.invoke(target, value);
+    } catch (Throwable ignore) { }
+  }
 }

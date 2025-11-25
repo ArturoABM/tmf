@@ -20,12 +20,29 @@ tmf632:
     trust-store: classpath:coremgmt-truststore.jks
     trust-store-password: changeit
     trust-store-type: JKS
+  
+  # Conector TMF632 Party (NUEVO)
+  party:
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/ms-api-tmf632-party-mgt
+  
+  # Conector Prepaid (ACTIVO)
+  customer-prepaid:
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/customer-prepaid-connector
+    path: /v1/customer
+    username: admin
+    password: admin123
+
+  # Conector Postpaid (NUEVO - CON CURL VERIFICADA)
+  customer-postpaid:
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/customer-pospaid-connector
+    path: /v1/customer
+    username: userCustomerPods
+    password: Pa55w0rd123
 
 # Configuración de Springdoc para Swagger/OpenAPI
 springdoc:
   api-docs:
     path: /v3/api-docs 
-    
   swagger-ui:
     path: /swagger-ui.html 
 
@@ -33,5 +50,3 @@ springdoc:
 service:
   name: party-management
   version: 0.0.2
-
-
