@@ -1,5 +1,8 @@
 package mx.att.digital.api.tmf632.connectors;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
@@ -9,8 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -38,6 +39,34 @@ public class CustomerPostpaidConnectorClient implements PostpaidConnectorPort {
     public CustomerPostpaidConnectorClient(@Qualifier("restTemplate632") RestTemplate restTemplate632) {
         this.restTemplate632 = restTemplate632;
         System.out.println("AWS_DEBUG - CustomerPostpaidConnectorClient initialized with RestTemplate: " + (restTemplate632 != null ? "OK" : "NULL"));
+        
+        // Log de credenciales para debug
+        String authString = username + ":" + password;
+        String base64Auth = Base64.getEncoder().encodeToString(authString.getBytes());
+        System.out.println("AWS_DEBUG - POSTPAID Credentials configured:");
+        System.out.println("AWS_DEBUG - POSTPAID Username: " + username);
+        System.out.println("AWS_DEBUG - POSTPAID Password: " + (password != null ? "***" + password.substring(Math.max(0, password.length() - 2)) : "NULL"));
+        System.out.println("AWS_DEBUG - POSTPAID Base64 Auth: " + base64Auth);
+        System.out.println("AWS_DEBUG - POSTPAID Full URL: " + baseUrl + path);
+    }
+
+    @PostConstruct
+    public void debugConfiguration() {
+        System.out.println("=== AWS DEBUG - POSTPAID CONNECTOR CONFIGURATION ===");
+        System.out.println("AWS_DEBUG - POSTPAID Base URL: " + baseUrl);
+        System.out.println("AWS_DEBUG - POSTPAID Path: " + path);
+        System.out.println("AWS_DEBUG - POSTPAID Username: " + username);
+        System.out.println("AWS_DEBUG - POSTPAID Password configured: " + (password != null ? "YES" : "NO"));
+        System.out.println("AWS_DEBUG - POSTPAID RestTemplate: " + (restTemplate632 != null ? "INJECTED" : "NULL"));
+        
+        // Verificar SSL
+        try {
+            System.out.println("AWS_DEBUG - POSTPAID TrustStore: " + System.getProperty("javax.net.ssl.trustStore"));
+            System.out.println("AWS_DEBUG - POSTPAID Java Version: " + System.getProperty("java.version"));
+        } catch (Exception e) {
+            System.out.println("AWS_DEBUG - POSTPAID SSL Info Error: " + e.getMessage());
+        }
+        System.out.println("====================================================");
     }
 
     // Setters para tests
@@ -57,7 +86,10 @@ public class CustomerPostpaidConnectorClient implements PostpaidConnectorPort {
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("Authorization", createBasicAuthHeader());
+            String authHeader = createBasicAuthHeader();
+            headers.set("Authorization", authHeader);
+            
+            System.out.println("AWS_DEBUG - POSTPAID Authorization Header: " + authHeader);
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
             System.out.println("AWS_DEBUG - POSTPAID Making HTTP call with Basic Auth");
@@ -127,7 +159,10 @@ public class CustomerPostpaidConnectorClient implements PostpaidConnectorPort {
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("Authorization", createBasicAuthHeader());
+            String authHeader = createBasicAuthHeader();
+            headers.set("Authorization", authHeader);
+            
+            System.out.println("AWS_DEBUG - POSTPAID Organization Authorization Header: " + authHeader);
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
             System.out.println("AWS_DEBUG - POSTPAID Organization Making HTTP call with Basic Auth");
@@ -191,7 +226,8 @@ public class CustomerPostpaidConnectorClient implements PostpaidConnectorPort {
     private String createBasicAuthHeader() {
         String auth = username + ":" + password;
         byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
-        return "Basic " + new String(encodedAuth);
+        String base64Auth = new String(encodedAuth);
+        return "Basic " + base64Auth;
     }
 
     private String firstText(JsonNode node, String... keys) {

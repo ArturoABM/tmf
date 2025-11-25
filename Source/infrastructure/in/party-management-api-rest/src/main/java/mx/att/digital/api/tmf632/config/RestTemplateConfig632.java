@@ -1,5 +1,6 @@
 package mx.att.digital.api.tmf632.config;
 
+import jakarta.annotation.PostConstruct;
 import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
@@ -29,6 +30,18 @@ public class RestTemplateConfig632 {
 
     @Value("${tmf632.ssl.trust-store-password}")
     private String trustStorePassword;
+
+    @PostConstruct
+    public void debugSSLConfiguration() {
+        System.out.println("=== AWS DEBUG - SSL CONFIGURATION ===");
+        System.out.println("AWS_DEBUG - SSL TrustStore: " + trustStore);
+        System.out.println("AWS_DEBUG - SSL TrustStore exists: " + (trustStore != null && trustStore.exists()));
+        System.out.println("AWS_DEBUG - Java Home: " + System.getProperty("java.home"));
+        System.out.println("AWS_DEBUG - SSL Properties:");
+        System.out.println("  - javax.net.ssl.trustStore: " + System.getProperty("javax.net.ssl.trustStore"));
+        System.out.println("  - javax.net.ssl.trustStorePassword: " + (System.getProperty("javax.net.ssl.trustStorePassword") != null ? "SET" : "NOT SET"));
+        System.out.println("======================================");
+    }
 
     @Bean(name = "restTemplate632")
     public RestTemplate restTemplate632() {

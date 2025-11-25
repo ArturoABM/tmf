@@ -2,6 +2,7 @@ package mx.att.digital.api.tmf632.connectors;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Base64;
 import java.util.Iterator;
 import java.util.Map;
 
@@ -37,6 +39,34 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
   public CustomerPrepaidConnectorClient(@Qualifier("restTemplate632") RestTemplate restTemplate) {
     this.restTemplate = restTemplate;
     System.out.println("AWS_DEBUG - CustomerPrepaidConnectorClient initialized with RestTemplate: " + (restTemplate != null ? "OK" : "NULL"));
+    
+    // Log de credenciales para debug
+    String authString = username + ":" + password;
+    String base64Auth = Base64.getEncoder().encodeToString(authString.getBytes());
+    System.out.println("AWS_DEBUG - PREPAID Credentials configured:");
+    System.out.println("AWS_DEBUG - PREPAID Username: " + username);
+    System.out.println("AWS_DEBUG - PREPAID Password: " + (password != null ? "***" + password.substring(Math.max(0, password.length() - 2)) : "NULL"));
+    System.out.println("AWS_DEBUG - PREPAID Base64 Auth: " + base64Auth);
+    System.out.println("AWS_DEBUG - PREPAID Full URL: " + baseUrl + path);
+  }
+
+  @PostConstruct
+  public void debugConfiguration() {
+      System.out.println("=== AWS DEBUG - PREPAID CONNECTOR CONFIGURATION ===");
+      System.out.println("AWS_DEBUG - PREPAID Base URL: " + baseUrl);
+      System.out.println("AWS_DEBUG - PREPAID Path: " + path);
+      System.out.println("AWS_DEBUG - PREPAID Username: " + username);
+      System.out.println("AWS_DEBUG - PREPAID Password configured: " + (password != null ? "YES" : "NO"));
+      System.out.println("AWS_DEBUG - PREPAID RestTemplate: " + (restTemplate != null ? "INJECTED" : "NULL"));
+      
+      // Verificar SSL
+      try {
+          System.out.println("AWS_DEBUG - PREPAID TrustStore: " + System.getProperty("javax.net.ssl.trustStore"));
+          System.out.println("AWS_DEBUG - PREPAID Java Version: " + System.getProperty("java.version"));
+      } catch (Exception e) {
+          System.out.println("AWS_DEBUG - PREPAID SSL Info Error: " + e.getMessage());
+      }
+      System.out.println("===================================================");
   }
 
   // Setters para tests
