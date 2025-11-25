@@ -190,6 +190,12 @@ mvn archetype:generate \
   -Dpackage=mx.att.digital.api.tmf632 \
   -DinteractiveMode=false
 ```
+//Variables para localhost
+$env:CUSTOMER_PREPAID_USERNAME="admin"
+$env:CUSTOMER_PREPAID_PASSWORD="admin123"
+$env:CUSTOMER_POSTPAID_USERNAME="ds"
+$env:CUSTOMER_POSTPAID_PASSWORD="Pa55w0rd123"
+
 
 Este comando permite la generación manual sin preguntas adicionales (modo no interactivo) 
 

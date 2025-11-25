@@ -10,7 +10,14 @@ import org.springframework.context.annotation.ComponentScan;
  */
 @SpringBootApplication
 @EntityScan("mx.att.digital.api.tmf632.models")
-@ComponentScan(basePackages = { "mx.att.digital.api.tmf632" })
+@ComponentScan(basePackages = { 
+    "mx.att.digital.api.tmf632",
+    "mx.att.digital.api.tmf632.connectors",
+    "mx.att.digital.api.tmf632.routing",
+    "mx.att.digital.api.tmf632.adapters",
+    "mx.att.digital.api.tmf632.services",
+    "mx.att.digital.api.tmf632.ports"
+})
 public class ManagementApplication {
 	
 	/**

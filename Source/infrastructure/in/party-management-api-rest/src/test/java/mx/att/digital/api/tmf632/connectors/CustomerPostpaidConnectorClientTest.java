@@ -1,107 +1,155 @@
 package mx.att.digital.api.tmf632.connectors;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
-import mx.att.digital.api.tmf632.models.IndividualDomain;
-import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
-
+import mx.att.digital.api.tmf632.models.IndividualDomain;
+import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/**
- * Pruebas para CustomerPostpaidConnectorClient.
- *
- * Usa RestTemplate mockeado para no depender del conector real.
- */
 class CustomerPostpaidConnectorClientTest {
 
-  private CustomerPostpaidConnectorClient buildClientWithMock(RestTemplate restTemplate) {
-    CustomerPostpaidConnectorClient client = new CustomerPostpaidConnectorClient(restTemplate);
-    ReflectionTestUtils.setField(client, "baseUrl", "http://dummy");
-    ReflectionTestUtils.setField(client, "path", "/v1/customer");
-    ReflectionTestUtils.setField(client, "username", "user");
-    ReflectionTestUtils.setField(client, "password", "pass");
-    return client;
-  }
+    private RestTemplate restTemplate632;
+    private CustomerPostpaidConnectorClient client;
 
-  @Test
-  void retrieveIndividual_andOrganization_happyPath_mapsBasicFields() throws Exception {
-    RestTemplate restTemplate = mock(RestTemplate.class);
-    CustomerPostpaidConnectorClient client = buildClientWithMock(restTemplate);
+    @BeforeEach
+    void setUp() {
+        restTemplate632 = mock(RestTemplate.class);
+        client = new CustomerPostpaidConnectorClient(restTemplate632);
+    }
 
-    // Simulamos respuesta del conector postpaid (similar a tu stub)
-    ObjectMapper mapper = new ObjectMapper();
-    String json = "{ \"customer\": { " +
-        "\"customerId\": \"186191396\", " +
-        "\"fullName\": \"Juan Pérez\", " +
-        "\"organization\": { \"organizationId\": \"ORG-001\", \"name\": \"Mi Empresa\" }" +
-        "} }";
+    @Test
+    void testRetrieveIndividual_Success() {
+        // Given
+        String customerId = "186191396";
+        String mockResponse = "{\"customer\":{\"customerId\":\"186191396\",\"type\":\"Individual\",\"fullName\":\"Test User\"},\"code\":\"0\",\"message\":\"SUCCESS\"}";
+        
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+        
+        when(restTemplate632.exchange(
+            anyString(), 
+            eq(HttpMethod.GET), 
+            any(HttpEntity.class), 
+            eq(String.class))
+        ).thenReturn(responseEntity);
 
-    JsonNode body = mapper.readTree(json);
+        // When
+        IndividualDomain result = client.retrieveIndividual(customerId);
 
-    when(restTemplate.exchange(
-        anyString(),
-        eq(HttpMethod.GET),
-        any(HttpEntity.class),
-        eq(JsonNode.class))
-    ).thenReturn(ResponseEntity.ok(body));
+        // Then
+        assertNotNull(result);
+        assertEquals(customerId, result.getId());
+        assertEquals("Test User", result.getName());
+    }
 
-    // Verificamos mapeo Individual
-    IndividualDomain ind = client.retrieveIndividual("186191396");
-    assertNotNull(ind);
-    assertEquals("186191396", ind.getId());
-    assertEquals("Juan Pérez", ind.getName());
+    @Test
+    void testRetrieveIndividual_NullResponse() {
+        // Given
+        String customerId = "186191396";
+        
+        when(restTemplate632.exchange(
+            anyString(), 
+            eq(HttpMethod.GET), 
+            any(HttpEntity.class), 
+            eq(String.class))
+        ).thenReturn(ResponseEntity.ok().build()); // Response sin body
 
-    // Verificamos mapeo Organization
-    OrganizationDomain org = client.retrieveOrganization("186191396");
-    assertNotNull(org);
-    assertEquals("ORG-001", org.getId());
-    assertEquals("Mi Empresa", org.getName());
-    assertEquals("active", org.getStatus());
-    assertTrue(org.isLegalEntity());
-  }
+        // When
+        IndividualDomain result = client.retrieveIndividual(customerId);
 
-  @Test
-  void retrieveIndividual_connectorFailure_throwsConnectorRequestException() {
-    RestTemplate restTemplate = mock(RestTemplate.class);
-    CustomerPostpaidConnectorClient client = buildClientWithMock(restTemplate);
+        // Then
+        assertNull(result);
+    }
 
-    when(restTemplate.exchange(
-        anyString(),
-        eq(HttpMethod.GET),
-        any(HttpEntity.class),
-        eq(JsonNode.class))
-    ).thenThrow(new RuntimeException("Simulated connector failure"));
+    @Test
+    void testRetrieveIndividual_NonIndividualType() {
+        // Given
+        String customerId = "186191396";
+        String mockResponse = "{\"customer\":{\"customerId\":\"186191396\",\"type\":\"Organization\",\"legalName\":\"Test Corp\"},\"code\":\"0\",\"message\":\"SUCCESS\"}";
+        
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+        
+        when(restTemplate632.exchange(
+            anyString(), 
+            eq(HttpMethod.GET), 
+            any(HttpEntity.class), 
+            eq(String.class))
+        ).thenReturn(responseEntity);
 
-    assertThrows(
-        ConnectorRequestException.class,
-        () -> client.retrieveIndividual("186191396")
-    );
-  }
+        // When
+        IndividualDomain result = client.retrieveIndividual(customerId);
 
-  @Test
-  void retrieveOrganization_connectorFailure_throwsConnectorRequestException() {
-    RestTemplate restTemplate = mock(RestTemplate.class);
-    CustomerPostpaidConnectorClient client = buildClientWithMock(restTemplate);
+        // Then
+        assertNull(result);
+    }
 
-    when(restTemplate.exchange(
-        anyString(),
-        eq(HttpMethod.GET),
-        any(HttpEntity.class),
-        eq(JsonNode.class))
-    ).thenThrow(new RuntimeException("Simulated connector failure"));
+    @Test
+    void testRetrieveIndividual_HttpError() {
+        // Given
+        String customerId = "186191396";
+        
+        when(restTemplate632.exchange(
+            anyString(), 
+            eq(HttpMethod.GET), 
+            any(HttpEntity.class), 
+            eq(String.class))
+        ).thenReturn(ResponseEntity.status(500).build());
 
-    assertThrows(
-        ConnectorRequestException.class,
-        () -> client.retrieveOrganization("186191396")
-    );
-  }
+        // When
+        IndividualDomain result = client.retrieveIndividual(customerId);
+
+        // Then
+        assertNull(result);
+    }
+
+    @Test
+    void testRetrieveOrganization_Success() {
+        // Given
+        String customerId = "186191396";
+        String mockResponse = "{\"customer\":{\"customerId\":\"186191396\",\"type\":\"Organization\",\"legalName\":\"Test Corp\"},\"code\":\"0\",\"message\":\"SUCCESS\"}";
+        
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+        
+        when(restTemplate632.exchange(
+            anyString(), 
+            eq(HttpMethod.GET), 
+            any(HttpEntity.class), 
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When
+        OrganizationDomain result = client.retrieveOrganization(customerId);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(customerId, result.getId());
+        assertEquals("Test Corp", result.getName());
+    }
+
+    @Test
+    void testRetrieveOrganization_NonOrganizationType() {
+        // Given
+        String customerId = "186191396";
+        String mockResponse = "{\"customer\":{\"customerId\":\"186191396\",\"type\":\"Individual\",\"fullName\":\"Test User\"},\"code\":\"0\",\"message\":\"SUCCESS\"}";
+        
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+        
+        when(restTemplate632.exchange(
+            anyString(), 
+            eq(HttpMethod.GET), 
+            any(HttpEntity.class), 
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When
+        OrganizationDomain result = client.retrieveOrganization(customerId);
+
+        // Then
+        assertNull(result);
+    }
 }

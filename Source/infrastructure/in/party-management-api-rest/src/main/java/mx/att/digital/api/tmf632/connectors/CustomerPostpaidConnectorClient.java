@@ -1,9 +1,6 @@
 package mx.att.digital.api.tmf632.connectors;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
@@ -12,134 +9,198 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-import java.util.List;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class CustomerPostpaidConnectorClient implements PostpaidConnectorPort {
 
-  // 🔐 Usamos el RestTemplate configurado con truststore (RestTemplateConfig632)
-  @Qualifier("restTemplate632")
-  private final RestTemplate restTemplate;
+    private RestTemplate restTemplate632;
 
-  // ✅ Defaults: pre-prod, sobrescribibles por properties o variables de entorno
-  @Value("${tmf632.customer-postpaid.base-url:${CUSTOMER_POSTPAID_BASE_URL:https://coremgmtdev.pre-prod.mx.att.com/customer-pospaid-connector}}")
-  private String baseUrl;
+    @Value("${tmf632.customer-postpaid.base-url}")
+    private String baseUrl;
 
-  @Value("${tmf632.customer-postpaid.path:/v1/customer}")
-  private String path;
+    @Value("${tmf632.customer-postpaid.path}")
+    private String path;
 
-  @Value("${tmf632.customer-postpaid.username:${CUSTOMER_POSTPAID_USERNAME:ds}}")
-  private String username;
+    @Value("${tmf632.customer-postpaid.username}")
+    private String username;
 
-  @Value("${tmf632.customer-postpaid.password:${CUSTOMER_POSTPAID_PASSWORD:Pa55w0rd123}}")
-  private String password;
+    @Value("${tmf632.customer-postpaid.password}")
+    private String password;
 
-  @Override
-  public IndividualDomain retrieveIndividual(String id) {
-    JsonNode customer = fetchCustomerNode(id);
-    if (customer == null) {
-      log.info("[POSTPAID] No customer found for id={}", id);
-      return null;
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    public CustomerPostpaidConnectorClient(@Qualifier("restTemplate632") RestTemplate restTemplate632) {
+        this.restTemplate632 = restTemplate632;
+        System.out.println("AWS_DEBUG - CustomerPostpaidConnectorClient initialized with RestTemplate: " + (restTemplate632 != null ? "OK" : "NULL"));
     }
-    IndividualDomain ind = new IndividualDomain();
-    try {
-      String customerId = customer.path("customerId").asText(id);
-      String fullName = customer.path("fullName")
-          .asText(customer.path("name").asText(customerId));
-      setString(ind, "id", customerId);
-      setString(ind, "name", fullName);
-    } catch (Exception e) {
-      log.debug("[POSTPAID] Error mapping IndividualDomain", e);
+
+    // Setters para tests
+    public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
+    public void setPath(String path) { this.path = path; }
+    public void setUsername(String username) { this.username = username; }
+    public void setPassword(String password) { this.password = password; }
+    public void setRestTemplate632(RestTemplate restTemplate632) { this.restTemplate632 = restTemplate632; }
+
+    @Override
+    public IndividualDomain retrieveIndividual(String customerId) {
+        System.out.println("AWS_DEBUG - POSTPAID retrieveIndividual START - ID: " + customerId);
+        String url = baseUrl + path + "?customerid=" + customerId;
+        System.out.println("AWS_DEBUG - POSTPAID Calling URL: " + url);
+        log.info("[POSTPAID] Calling real postpaid connector for individual URL={} customerId={}", url, customerId);
+        
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", createBasicAuthHeader());
+            HttpEntity<String> entity = new HttpEntity<>(headers);
+
+            System.out.println("AWS_DEBUG - POSTPAID Making HTTP call with Basic Auth");
+            ResponseEntity<String> resp = restTemplate632.exchange(url, HttpMethod.GET, entity, String.class);
+            System.out.println("AWS_DEBUG - POSTPAID HTTP Response Status: " + (resp != null && resp.getStatusCode() != null ? resp.getStatusCode() : "NULL"));
+            
+            if (resp == null || resp.getStatusCode() == null || !resp.getStatusCode().is2xxSuccessful()) {
+                System.out.println("AWS_DEBUG - POSTPAID Non-2xx response for ID: " + customerId);
+                log.warn("[POSTPAID] Non-2xx response url={} status={}", url, (resp != null ? resp.getStatusCode() : null));
+                return null;
+            }
+            
+            String body = resp.getBody();
+            if (body == null || body.isBlank()) {
+                System.out.println("AWS_DEBUG - POSTPAID Empty response body for ID: " + customerId);
+                return null;
+            }
+
+            System.out.println("AWS_DEBUG - POSTPAID Response body length: " + body.length());
+            JsonNode root = mapper.readTree(body);
+            JsonNode customer = root.path("customer");
+            
+            if (customer.isMissingNode()) {
+                System.out.println("AWS_DEBUG - POSTPAID No customer node found for ID: " + customerId);
+                log.info("[POSTPAID] No customer node found in response");
+                return null;
+            }
+            
+            String customerType = customer.path("type").asText(null);
+            System.out.println("AWS_DEBUG - POSTPAID Customer type: " + customerType);
+            
+            if (!"Individual".equals(customerType)) {
+                System.out.println("AWS_DEBUG - POSTPAID Customer type is not Individual: " + customerType);
+                log.info("[POSTPAID] Customer type is not Individual: {}", customerType);
+                return null;
+            }
+
+            IndividualDomain out = new IndividualDomain();
+            out.setId(customerId);
+            String name = firstText(customer, "fullName", "name", "formattedName", "legalName");
+            if (name != null) {
+                out.setName(name);
+                System.out.println("AWS_DEBUG - POSTPAID Found name: " + name + " for ID: " + customerId);
+                log.info("[POSTPAID] Found name: {}", name);
+            } else {
+                System.out.println("AWS_DEBUG - POSTPAID No name found for ID: " + customerId);
+                log.info("[POSTPAID] No name found in response");
+            }
+            
+            System.out.println("AWS_DEBUG - POSTPAID retrieveIndividual SUCCESS - ID: " + customerId);
+            return out;
+            
+        } catch (Exception e) {
+            System.out.println("AWS_DEBUG - POSTPAID Error calling connector for ID: " + customerId + " - Error: " + e.getMessage());
+            log.error("[POSTPAID] Error calling connector url={} id={}", url, customerId, e);
+            return null;
+        }
     }
-    return ind;
-  }
 
-  @Override
-  public OrganizationDomain retrieveOrganization(String id) {
-    JsonNode customer = fetchCustomerNode(id);
-    if (customer == null) {
-      log.info("[POSTPAID] No organization customer for id={}", id);
-      return null;
+    @Override
+    public OrganizationDomain retrieveOrganization(String customerId) {
+        System.out.println("AWS_DEBUG - POSTPAID retrieveOrganization START - ID: " + customerId);
+        String url = baseUrl + path + "?customerid=" + customerId;
+        System.out.println("AWS_DEBUG - POSTPAID Organization Calling URL: " + url);
+        log.info("[POSTPAID] Calling real postpaid connector for organization URL={} customerId={}", url, customerId);
+        
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", createBasicAuthHeader());
+            HttpEntity<String> entity = new HttpEntity<>(headers);
+
+            System.out.println("AWS_DEBUG - POSTPAID Organization Making HTTP call with Basic Auth");
+            ResponseEntity<String> resp = restTemplate632.exchange(url, HttpMethod.GET, entity, String.class);
+            System.out.println("AWS_DEBUG - POSTPAID Organization HTTP Response Status: " + (resp != null && resp.getStatusCode() != null ? resp.getStatusCode() : "NULL"));
+            
+            if (resp == null || resp.getStatusCode() == null || !resp.getStatusCode().is2xxSuccessful()) {
+                System.out.println("AWS_DEBUG - POSTPAID Organization Non-2xx response for ID: " + customerId);
+                log.warn("[POSTPAID] Non-2xx response url={} status={}", url, (resp != null ? resp.getStatusCode() : null));
+                return null;
+            }
+            
+            String body = resp.getBody();
+            if (body == null || body.isBlank()) {
+                System.out.println("AWS_DEBUG - POSTPAID Organization Empty response body for ID: " + customerId);
+                log.info("[POSTPAID] Empty response body");
+                return null;
+            }
+
+            System.out.println("AWS_DEBUG - POSTPAID Organization Response body length: " + body.length());
+            JsonNode root = mapper.readTree(body);
+            JsonNode customer = root.path("customer");
+            
+            if (customer.isMissingNode()) {
+                System.out.println("AWS_DEBUG - POSTPAID Organization No customer node found for ID: " + customerId);
+                log.info("[POSTPAID] No customer node found in response");
+                return null;
+            }
+            
+            String customerType = customer.path("type").asText(null);
+            System.out.println("AWS_DEBUG - POSTPAID Organization Customer type: " + customerType);
+            
+            if (!"Organization".equals(customerType)) {
+                System.out.println("AWS_DEBUG - POSTPAID Organization Customer type is not Organization: " + customerType);
+                log.info("[POSTPAID] Customer type is not Organization: {}", customerType);
+                return null;
+            }
+
+            OrganizationDomain out = new OrganizationDomain();
+            out.setId(customerId);
+            String name = firstText(customer, "legalName", "name", "formattedName", "fullName");
+            if (name != null) {
+                out.setName(name);
+                System.out.println("AWS_DEBUG - POSTPAID Organization Found name: " + name + " for ID: " + customerId);
+                log.info("[POSTPAID] Found name: {}", name);
+            } else {
+                System.out.println("AWS_DEBUG - POSTPAID Organization No name found for ID: " + customerId);
+                log.info("[POSTPAID] No name found in response");
+            }
+            
+            System.out.println("AWS_DEBUG - POSTPAID retrieveOrganization SUCCESS - ID: " + customerId);
+            return out;
+            
+        } catch (Exception e) {
+            System.out.println("AWS_DEBUG - POSTPAID Organization Error calling connector for ID: " + customerId + " - Error: " + e.getMessage());
+            log.error("[POSTPAID] Error calling connector for organization url={} id={}", url, customerId, e);
+            return null;
+        }
     }
-    JsonNode orgNode = customer.path("organization");
-    if (orgNode.isMissingNode() || orgNode.isNull()) {
-      log.info("[POSTPAID] Customer {} has no organization block", id);
-      return null;
+
+    private String createBasicAuthHeader() {
+        String auth = username + ":" + password;
+        byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
+        return "Basic " + new String(encodedAuth);
     }
-    OrganizationDomain org = new OrganizationDomain();
-    try {
-      String orgId = orgNode.path("organizationId").asText(id);
-      String name = orgNode.path("name").asText("N/A");
-      setString(org, "id", orgId);
-      setString(org, "name", name);
-      setString(org, "status", "active");
-      setBoolean(org, "isLegalEntity", true);
-    } catch (Exception e) {
-      log.debug("[POSTPAID] Error mapping OrganizationDomain", e);
-    }
-    return org;
-  }
 
-  private JsonNode fetchCustomerNode(String id) {
-    String url = baseUrl + path + "?customerid=" + id;
-    try {
-      HttpHeaders headers = new HttpHeaders();
-      headers.setBasicAuth(username, password);
-      headers.setAccept(List.of(MediaType.APPLICATION_JSON));
-
-      HttpEntity<Void> entity = new HttpEntity<>(headers);
-
-      log.info("[POSTPAID] Calling connector URL={} user={}", url, username);
-
-      ResponseEntity<JsonNode> response = restTemplate.exchange(
-          url,
-          HttpMethod.GET,
-          entity,
-          JsonNode.class
-      );
-
-      JsonNode root = response.getBody();
-      if (root == null) {
+    private String firstText(JsonNode node, String... keys) {
+        for (String k : keys) {
+            JsonNode v = node.path(k);
+            if (v != null && v.isTextual() && !v.asText().isBlank()) {
+                return v.asText();
+            }
+        }
         return null;
-      }
-      return root.path("customer").isMissingNode() ? root : root.path("customer");
-
-    } catch (Exception ex) {
-      log.error("[POSTPAID] Error calling connector for id={} url={}", id, url, ex);
-      String requestInfo = "GET " + url;
-      throw new ConnectorRequestException("Error calling postpaid connector", requestInfo, ex);
     }
-  }
-
-  private static void setString(Object target, String fieldName, String value) {
-    if (value == null) return;
-    try {
-      target.getClass().getMethod("set" + capitalize(fieldName), String.class).invoke(target, value);
-    } catch (NoSuchMethodException e) {
-      try {
-        java.lang.reflect.Field f = target.getClass().getDeclaredField(fieldName);
-        f.setAccessible(true);
-        f.set(target, value);
-      } catch (Exception ignored) {}
-    } catch (Exception ignored) {}
-  }
-
-  private static void setBoolean(Object target, String fieldName, boolean value) {
-    try {
-      target.getClass().getMethod("set" + capitalize(fieldName), boolean.class).invoke(target, value);
-    } catch (NoSuchMethodException e) {
-      try {
-        java.lang.reflect.Field f = target.getClass().getDeclaredField(fieldName);
-        f.setAccessible(true);
-        f.setBoolean(target, value);
-      } catch (Exception ignored) {}
-    } catch (Exception ignored) {}
-  }
-
-  private static String capitalize(String name) {
-    if (name == null || name.isEmpty()) return name;
-    return Character.toUpperCase(name.charAt(0)) + name.substring(1);
-  }
 }
