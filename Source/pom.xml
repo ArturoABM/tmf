@@ -213,7 +213,7 @@
                 <filtering>true</filtering>
             </resource>
         </resources>
-    </build>
+    </build> 
   <modules>
     <module>infrastructure/in/party-management-api-rest</module>
     <module>infrastructure/out/party-management-database</module>
