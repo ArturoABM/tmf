@@ -5,6 +5,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Represents an organization party in the TMF632 Party Management API.
+ * An organization is a legal entity that may have multiple characteristics,
+ * contact points, and external references. This model follows the TMF632
+ * specification for organization party representation.
+ */
 public class Organization {
     private String id;
 
@@ -29,6 +35,10 @@ public class Organization {
     private TimePeriod existsDuring;
     private List<ExternalReference> externalReference;
 
+    /**
+     * Represents a time period with start and end date/time.
+     * Used to specify when an organization exists or is valid.
+     */
     public static class TimePeriod {
         private String startDateTime;
         private String endDateTime;
@@ -75,5 +85,6 @@ public class Organization {
     public void setExistsDuring(TimePeriod existsDuring) { this.existsDuring = existsDuring; }
 
     public List<ExternalReference> getExternalReference() { return externalReference; }
-    public void setExternalReference(List<ExternalReference> externalReference) { this.externalReference = externalReference; }
+    public void setExternalReference(List<ExternalReference> externalReference)
+    { this.externalReference = externalReference; }
 }

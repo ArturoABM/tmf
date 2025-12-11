@@ -2,6 +2,7 @@ package mx.att.digital.api.tmf632.services;
 
 import lombok.*;
 import mx.att.digital.api.tmf632.models.ProductOrderDomain;
+
 import java.math.BigDecimal;
 
 /**
@@ -15,6 +16,9 @@ public final class ProductOrderMapper {
     private ProductOrderMapper() {}
 
     // ====== PREPAID ======
+    /**
+     * DTO representing the minimum payload from prepaid connector.
+     */
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
     public static class PrepaidPayload {
         private String transactionId;
@@ -25,6 +29,12 @@ public final class ProductOrderMapper {
         private String timestamp;  // e.g., 2025-11-25T09:00:00
     }
 
+    /**
+     * Converts a prepaid payload to ProductOrderDomain.
+     *
+     * @param p the prepaid payload
+     * @return the product order domain object, or null if invalid
+     */
     public static ProductOrderDomain fromPrepaid(PrepaidPayload p) {
         if (p == null || isBlank(p.getTransactionId())) return null;
 
@@ -41,7 +51,7 @@ public final class ProductOrderMapper {
             .id(p.getTransactionId())
             .product(product)
             .quantity(1)
-            .price(p.getAmount() != null || p.getCurrency() != null
+            .price((p.getAmount() != null || p.getCurrency() != null)
                     ? ProductOrderDomain.Price.builder()
                         .amount(p.getAmount())
                         .currency(p.getCurrency())
@@ -69,12 +79,17 @@ public final class ProductOrderMapper {
             .build();
 
         po.getOrderItem().add(item);
-        if (party != null) po.getParty().add(party);
+        if (party != null) {
+            po.getParty().add(party);
+        }
 
         return po;
     }
 
     // ====== POSTPAID ======
+    /**
+     * DTO representing the minimum payload from postpaid connector.
+     */
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
     public static class PostpaidPayload {
         private String orderId;
@@ -84,6 +99,12 @@ public final class ProductOrderMapper {
         private String timestamp;  // e.g., 2025-11-25T09:05:00
     }
 
+    /**
+     * Converts a postpaid payload to ProductOrderDomain.
+     *
+     * @param p the postpaid payload
+     * @return the product order domain object, or null if invalid
+     */
     public static ProductOrderDomain fromPostpaid(PostpaidPayload p) {
         if (p == null || isBlank(p.getOrderId())) return null;
 
@@ -122,7 +143,9 @@ public final class ProductOrderMapper {
             .build();
 
         po.getOrderItem().add(item);
-        if (party != null) po.getParty().add(party);
+        if (party != null) {
+            po.getParty().add(party);
+        }
 
         return po;
     }

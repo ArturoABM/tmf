@@ -8,8 +8,9 @@ import mx.att.digital.api.tmf632.models.IndividualDomain;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class PartyResponseAdapterIndividualTest {
 
@@ -25,8 +26,8 @@ void jackson_non_empty_serialization() throws Exception {
     Individual dto = adapter.toIndividualDto(domain, null);
 
     // DEBUG AVANZADO: Analizar el objeto DTO completamente
-    System.out.println("=== DEBUG AVANZADO: ANÁLISIS COMPLETO DEL DTO ===");
-    System.out.println("DTO.toString(): " + dto.toString());
+    //system.out.println("=== DEBUG AVANZADO: ANÁLISIS COMPLETO DEL DTO ===");
+    //system.out.println("DTO.toString(): " + dto.toString());
     
     // Verificar todos los campos usando reflection
     java.lang.reflect.Field[] fields = Individual.class.getDeclaredFields();
@@ -34,9 +35,9 @@ void jackson_non_empty_serialization() throws Exception {
         field.setAccessible(true);
         try {
             Object value = field.get(dto);
-            System.out.println("Campo '" + field.getName() + "': " + value + " (tipo: " + (value != null ? value.getClass().getSimpleName() : "null") + ")");
+            //system.out.println("Campo '" + field.getName() + "': " + value + " (tipo: " + (value != null ? value.getClass().getSimpleName() : "null") + ")");
         } catch (Exception e) {
-            System.out.println("Campo '" + field.getName() + "': ERROR - " + e.getMessage());
+            //system.out.println("Campo '" + field.getName() + "': ERROR - " + e.getMessage());
         }
     }
 
@@ -46,20 +47,20 @@ void jackson_non_empty_serialization() throws Exception {
 
     String json = mapper.writeValueAsString(dto);
     
-    System.out.println("=== ANÁLISIS DETALLADO DEL JSON ===");
-    System.out.println("JSON: " + json);
+    //system.out.println("=== ANÁLISIS DETALLADO DEL JSON ===");
+    //system.out.println("JSON: " + json);
     
     // Parsear el JSON para análisis preciso
     com.fasterxml.jackson.databind.JsonNode jsonNode = mapper.readTree(json);
-    System.out.println("Campos en nivel raíz:");
+    //system.out.println("Campos en nivel raíz:");
     jsonNode.fieldNames().forEachRemaining(fieldName -> {
-        System.out.println(" - " + fieldName + ": " + jsonNode.get(fieldName));
+        //system.out.println(" - " + fieldName + ": " + jsonNode.get(fieldName));
     });
     
     boolean hasNameField = jsonNode.has("name");
-    System.out.println("Tiene campo 'name' al nivel raíz: " + hasNameField);
+    //system.out.println("Tiene campo 'name' al nivel raíz: " + hasNameField);
     if (hasNameField) {
-        System.out.println("Valor del campo 'name': '" + jsonNode.get("name") + "'");
+        //system.out.println("Valor del campo 'name': '" + jsonNode.get("name") + "'");
     }
     
     // VERIFICACIÓN CORREGIDA

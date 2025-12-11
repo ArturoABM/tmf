@@ -15,6 +15,11 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 
+/**
+ * Client for connecting to TMF632-compliant Party Management endpoints.
+ * Implements the Tmf632ConnectorPort interface to retrieve individual party data
+ * from external TMF632 REST APIs.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -94,24 +99,31 @@ public class Tmf632PartyClient implements Tmf632ConnectorPort {
     }
 
     private static void setString(Object target, String fieldName, String value) {
-        if (value == null) return;
+        if (value == null) {
+            return;
+        }
         try {
             target.getClass()
                 .getMethod("set" + capitalize(fieldName), String.class)
                 .invoke(target, value);
         } catch (NoSuchMethodException e) {
+            log.debug("[TMF632] Setter method not found for {}, trying direct field access", fieldName, e);
             try {
                 java.lang.reflect.Field f = target.getClass().getDeclaredField(fieldName);
                 f.setAccessible(true);
                 f.set(target, value);
-            } catch (Exception ignored) {
+            } catch (Exception ex) {
+                log.debug("[TMF632] Could not set field {} on {}", fieldName, target.getClass().getSimpleName(), ex);
             }
-        } catch (Exception ignored) {
+        } catch (Exception ex) {
+            log.debug("[TMF632] Error setting field {} on {}", fieldName, target.getClass().getSimpleName(), ex);
         }
     }
 
     private static String capitalize(String name) {
-        if (name == null || name.isEmpty()) return name;
+        if (name == null || name.isEmpty()) {
+            return name;
+        }
         return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 }

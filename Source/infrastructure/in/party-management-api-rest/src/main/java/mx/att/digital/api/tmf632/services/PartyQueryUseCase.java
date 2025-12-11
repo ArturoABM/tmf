@@ -11,6 +11,11 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+/**
+ * Use case implementation for party query operations in the infrastructure layer.
+ * Orchestrates retrieval from prepaid and postpaid connectors with fallback logic.
+ * Prepaid connector takes priority when both return results.
+ */
 @Slf4j
 @Service("partyQueryUseCase")
 @Primary
@@ -37,9 +42,15 @@ public class PartyQueryUseCase implements PartyQueryPort {
     IndividualDomain pre = safeGet(() -> prepaid.retrieveIndividual(id));
     IndividualDomain pos = safeGet(() -> postpaid.retrieveIndividual(id));
 
-    if (pre != null && pos == null) return pre;
-    if (pre == null && pos != null) return pos;
-    if (pre != null && pos != null) return pre; // prepaid wins
+    if (pre != null && pos == null) {
+      return pre;
+    }
+    if (pre == null && pos != null) {
+      return pos;
+    }
+    if (pre != null && pos != null) {
+      return pre; // prepaid wins
+    }
     return null;
   }
 
@@ -60,23 +71,40 @@ public class PartyQueryUseCase implements PartyQueryPort {
     OrganizationDomain pre = safeGet(() -> prepaid.retrieveOrganization(id));
     OrganizationDomain pos = safeGet(() -> postpaid.retrieveOrganization(id));
 
-    if (pre != null && pos == null) return pre;
-    if (pre == null && pos != null) return pos;
-    if (pre != null && pos != null) return pre; // prepaid wins
+    if (pre != null && pos == null) {
+      return pre;
+    }
+    if (pre == null && pos != null) {
+      return pos;
+    }
+    if (pre != null && pos != null) {
+      return pre; // prepaid wins
+    }
     return null;
   }
 
   private <T> T safeGet(SupplierWithException<T> supplier) {
     try {
       return supplier.get();
-    } catch (Exception e) {
-      log.warn("[USE CASE] Downstream error: {}", e.getMessage());
+    } catch (RuntimeException e) {
+      log.error("[USE CASE] Downstream connector error", e);
       return null;
     }
   }
 
+  /**
+   * Functional interface for suppliers that may throw exceptions.
+   * Used to wrap connector calls in exception handling logic.
+   *
+   * @param <T> the type of result supplied
+   */
   @FunctionalInterface
   private interface SupplierWithException<T> {
-    T get() throws Exception;
+    /**
+     * Gets a result, potentially throwing a runtime exception.
+     *
+     * @return the supplied result
+     */
+    T get();
   }
 }

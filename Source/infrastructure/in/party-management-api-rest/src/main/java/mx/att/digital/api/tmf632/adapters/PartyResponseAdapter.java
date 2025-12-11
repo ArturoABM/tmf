@@ -1,12 +1,7 @@
 package mx.att.digital.api.tmf632.adapters;
 
 import lombok.extern.slf4j.Slf4j;
-import mx.att.digital.api.tmf632.models.ExternalReference;
-import mx.att.digital.api.tmf632.models.Individual;
-import mx.att.digital.api.tmf632.models.IndividualDomain;
-import mx.att.digital.api.tmf632.models.IndividualStateTypeDomain;
-import mx.att.digital.api.tmf632.models.Organization;
-import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import mx.att.digital.api.tmf632.models.*;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -14,6 +9,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Adapter for transforming domain models into TMF632 API response DTOs.
+ * Handles enrichment with TMF-compliant metadata, schemas, external references,
+ * and business logic for characteristic derivation.
+ */
 @Slf4j
 @Component
 public class PartyResponseAdapter {
@@ -21,6 +21,13 @@ public class PartyResponseAdapter {
   private static final String INDIVIDUAL_SCHEMA = "https://schemas.company.com/tmf632/Individual";
   private static final String ORGANIZATION_SCHEMA = "https://schemas.company.com/tmf632/Organization";
 
+  /**
+   * Converts an Individual domain model to TMF632 API DTO.
+   *
+   * @param domain the individual domain object
+   * @param segment the segment identifier (prepaid/postpaid)
+   * @return the individual API DTO, or null if domain is null
+   */
   public Individual toIndividualDto(IndividualDomain domain, String segment) {
     if (domain == null) return null;
     
@@ -66,6 +73,13 @@ public class PartyResponseAdapter {
     return dto;
   }
 
+  /**
+   * Converts an Organization domain model to TMF632 API DTO.
+   *
+   * @param domain the organization domain object
+   * @param segment the segment identifier (prepaid/postpaid)
+   * @return the organization API DTO, or null if domain is null
+   */
   public Organization toOrganizationDto(OrganizationDomain domain, String segment) {
     if (domain == null) return null;
     

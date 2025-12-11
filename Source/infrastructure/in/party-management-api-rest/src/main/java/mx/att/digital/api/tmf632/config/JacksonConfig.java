@@ -1,4 +1,3 @@
-
 package mx.att.digital.api.tmf632.config;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -8,6 +7,11 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Jackson configuration for JSON serialization/deserialization.
+ * Configures the ObjectMapper with custom settings including Java 8 date/time support,
+ * null value exclusion, and date formatting preferences.
+ */
 @Configuration
 public class JacksonConfig {
 

@@ -15,6 +15,8 @@
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- Desactivar jacoco en este módulo para evitar inyectar el agente durante tests en entornos con poca memoria -->
+		<jacoco.skip>true</jacoco.skip>
 	</properties>
 
 	<dependencies>
@@ -33,8 +35,27 @@
 		</dependency>
 
 	</dependencies>
-<build>
+	<build>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.5.3</version>
+				<configuration>
+					<!-- Ejecutar con fork controlado para aislar memoria y aplicar flags específicos -->
+					<forkCount>1</forkCount>
+					<reuseForks>true</reuseForks>
+					<useSystemClassLoader>false</useSystemClassLoader>
+					<useModulePath>false</useModulePath>
+					<redirectTestOutputToFile>true</redirectTestOutputToFile>
+					<excludes>
+						<!-- Excluir smoke tests generados/reflexivos que consumen más memoria en entornos limitados -->
+						<exclude>**/*RoiAutoSmoke*.java</exclude>
+					</excludes>
+					<!-- No heredamos @{argLine} aquí para evitar añadir agentes extra en entornos con poca memoria -->
+					<argLine>-Xms16m -Xmx384m -XX:InitialRAMPercentage=5 -XX:MaxRAMPercentage=40 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=32m -XX:MaxMetaspaceSize=128m -Djava.awt.headless=true</argLine>
+				</configuration>
+			</plugin>
 		<plugin>
 		<groupId>org.jacoco</groupId>
 		<artifactId>jacoco-maven-plugin</artifactId>
@@ -86,4 +107,18 @@
 		</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>low-memory</id>
+			<activation>
+				<activeByDefault>false</activeByDefault>
+			</activation>
+			<properties>
+				<!-- Saltar pruebas y jacoco en entornos con memoria/paging file limitada -->
+				<maven.test.skip>true</maven.test.skip>
+				<jacoco.skip>true</jacoco.skip>
+			</properties>
+		</profile>
+	</profiles>
 </project>

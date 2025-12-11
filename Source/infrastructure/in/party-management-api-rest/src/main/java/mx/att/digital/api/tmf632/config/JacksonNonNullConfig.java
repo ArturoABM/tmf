@@ -5,9 +5,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Force NON_NULL serialization to omit empty values (conservative outputs). */
+/**
+ * Jackson configuration that enforces NON_NULL serialization.
+ * Configures ObjectMapper to omit null values from JSON output for conservative responses.
+ */
 @Configuration
 public class JacksonNonNullConfig {
+
+  /**
+   * Creates an ObjectMapper configured to exclude null values from serialization.
+   *
+   * @return the configured ObjectMapper instance
+   */
   @Bean
   public ObjectMapper tmf632ObjectMapper() {
     ObjectMapper om = new ObjectMapper();

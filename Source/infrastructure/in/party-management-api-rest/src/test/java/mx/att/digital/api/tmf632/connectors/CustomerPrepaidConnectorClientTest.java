@@ -13,8 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CustomerPrepaidConnectorClientTest {
@@ -256,5 +257,265 @@ class CustomerPrepaidConnectorClientTest {
 
         // Assert
         assertNull(result);
+    }
+
+    @Test
+    void retrieveIndividual_withNullResponse_throwsException() {
+        // Arrange
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(null);
+
+        // Act & Assert
+        assertThrows(ConnectorRequestException.class, () -> {
+            client.retrieveIndividual("12345");
+        });
+    }
+
+    @Test
+    void retrieveIndividual_withBlankBody_returnsIdOnly() {
+        // Arrange
+        ResponseEntity<String> response = new ResponseEntity<>("   ", HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+        assertNull(result.getName());
+    }
+
+    @Test
+    void retrieveIndividual_withNullBody_returnsIdOnly() {
+        // Arrange
+        ResponseEntity<String> response = new ResponseEntity<>(null, HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+        assertNull(result.getName());
+    }
+
+    @Test
+    void retrieveIndividual_withJsonArray_returnsIdOnly() {
+        // Arrange
+        String responseBody = "[{\"name\": \"Test\"}]";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+    }
+
+    @Test
+    void retrieveIndividual_withEmptyJsonObject_returnsIdOnly() {
+        // Arrange
+        String responseBody = "{}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+        assertNull(result.getName());
+    }
+
+    @Test
+    void retrieveIndividual_withNameAsNumber_returnsIdOnly() {
+        // Arrange
+        String responseBody = "{\"customer\": {\"name\": 12345}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+    }
+
+    @Test
+    void retrieveIndividual_withBlankName_returnsIdOnly() {
+        // Arrange
+        String responseBody = "{\"customer\": {\"name\": \"   \"}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+    }
+
+    @Test
+    void retrieveIndividual_withMultipleNameFields_returnsFirstValid() {
+        // Arrange
+        String responseBody = "{\"customer\": {\"customerName\": \"First Name\", \"userName\": \"Second Name\"}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("First Name", result.getName());
+    }
+
+    @Test
+    void retrieveIndividual_withNestedCustomerObject_parsesName() {
+        // Arrange
+        String responseBody = "{\"customer\": {\"personalInfo\": {\"name\": \"Nested Name\"}}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+    }
+
+    @Test
+    void buildObjectId_withSingleDigit_returnsFormattedId() {
+        // Act
+        String result = client.buildObjectId("5");
+
+        // Assert
+        assertEquals("5-0-0-0", result);
+    }
+
+    @Test
+    void buildObjectId_withThreeDigits_returnsFormattedId() {
+        // Act
+        String result = client.buildObjectId("789");
+
+        // Assert
+        assertEquals("7-8-9-0", result);
+    }
+
+    @Test
+    void buildObjectId_withFourDigits_returnsFormattedId() {
+        // Act
+        String result = client.buildObjectId("1234");
+
+        // Assert
+        assertEquals("1-2-3-4", result);
+    }
+
+    @Test
+    void buildObjectId_withLongNumericId_returnsFormattedId() {
+        // Act
+        String result = client.buildObjectId("123456789");
+
+        // Assert
+        assertEquals("1-2-3-456789", result);
+    }
+
+    @Test
+    void buildObjectId_withMixedAlphanumeric_returnsSameId() {
+        // Act
+        String result = client.buildObjectId("A1B2C3");
+
+        // Assert
+        assertEquals("A1B2C3", result);
+    }
+
+    @Test
+    void normalizeId_withMultipleColons_replacesAll() {
+        // Act
+        String result = client.normalizeId("1:2:3:4:5");
+
+        // Assert
+        assertEquals("1-2-3-4-5", result);
+    }
+
+    @Test
+    void normalizeId_withMixedSeparators_replacesOnlyColons() {
+        // Act
+        String result = client.normalizeId("1:2-3:4");
+
+        // Assert
+        assertEquals("1-2-3-4", result);
+    }
+
+    @Test
+    void retrieveIndividual_missingBaseUrlOnly_returnsIdOnly() {
+        // Arrange
+        client.setBaseUrl(null);
+        client.setPath("/api");
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+    }
+
+    @Test
+    void retrieveIndividual_missingPathOnly_returnsIdOnly() {
+        // Arrange
+        client.setBaseUrl("http://test.com");
+        client.setPath(null);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividual("12345");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("12345", result.getId());
+    }
+
+    @Test
+    void retrieveOrganization_withNullId_returnsOrganizationWithNullId() {
+        // Act
+        OrganizationDomain result = client.retrieveOrganization(null);
+
+        // Assert
+        assertNotNull(result);
+        assertNull(result.getId());
+    }
+
+    @Test
+    void retrieveOrganization_withEmptyId_returnsOrganizationWithEmptyId() {
+        // Act
+        OrganizationDomain result = client.retrieveOrganization("");
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    void buildObjectId_withEmptyString_returnsFormattedId() {
+        // Act
+        String result = client.buildObjectId("");
+
+        // Assert
+        assertEquals("0-0-0-0", result);
+    }
+
+    @Test
+    void normalizeId_withEmptyString_returnsEmptyString() {
+        // Act
+        String result = client.normalizeId("");
+
+        // Assert
+        assertEquals("", result);
     }
 }

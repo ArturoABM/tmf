@@ -1,9 +1,10 @@
 package mx.att.digital.api.tmf632.models.filtercriteria;
 
 import org.junit.jupiter.api.Test;
+
 import java.time.OffsetDateTime;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TopUpOrderFilterCriteriaTest {
 
