@@ -10,6 +10,11 @@ import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
+/**
+ * Use case implementation for party query operations.
+ * Orchestrates retrieval of party information from prepaid and postpaid connectors
+ * based on segment parameters. Implements fallback logic and error handling.
+ */
 @Slf4j
 @Service("partyQueryUseCase")
 @Primary
@@ -37,7 +42,9 @@ public class PartyQueryUseCase implements PartyQueryPort {
                 return safeGet(() -> prepaid.retrieveIndividual(id));
             default:
                 IndividualDomain p = safeGet(() -> postpaid.retrieveIndividual(id));
-                if (p != null) return p;
+                if (p != null) {
+                    return p;
+                }
                 return safeGet(() -> prepaid.retrieveIndividual(id));
         }
     }
@@ -60,7 +67,9 @@ public class PartyQueryUseCase implements PartyQueryPort {
                 return safeGet(() -> prepaid.retrieveOrganization(id));
             default:
                 OrganizationDomain org = safeGet(() -> postpaid.retrieveOrganization(id));
-                if (org != null) return org;
+                if (org != null) {
+                    return org;
+                }
                 return safeGet(() -> prepaid.retrieveOrganization(id));
         }
     }
@@ -76,14 +85,14 @@ public class PartyQueryUseCase implements PartyQueryPort {
     private <T> T safeGet(SupplierWithException<T> supplier) {
         try {
             return supplier.get();
-        } catch (Exception e) {
-            log.warn("[USE CASE] Downstream error: {}", e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("[USE CASE] Downstream connector error", e);
             return null;
         }
     }
 
     @FunctionalInterface
     private interface SupplierWithException<T> {
-        T get() throws Exception;
+        T get();
     }
 }

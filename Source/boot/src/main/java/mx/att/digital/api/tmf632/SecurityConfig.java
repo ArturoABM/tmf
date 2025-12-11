@@ -6,6 +6,11 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Security configuration that disables authentication and authorization.
+ * All endpoints are publicly accessible without authentication.
+ * CSRF protection is disabled to allow direct API calls from tools like Postman.
+ */
 @Configuration
 public class SecurityConfig {
 

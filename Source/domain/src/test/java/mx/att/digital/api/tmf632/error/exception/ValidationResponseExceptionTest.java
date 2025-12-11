@@ -48,4 +48,129 @@ class ValidationResponseExceptionTest {
     assertEquals("Reflection error", ex.getMessage());
     assertSame(roe, ex.getCause());
   }
+
+  @Test
+  void constructor_withNullCode() {
+    ValidationResponseException ex =
+        new ValidationResponseException(null, "Error", "details");
+
+    assertEquals(null, ex.getCode());
+    assertEquals("Error", ex.getReason());
+    assertEquals("details", ex.getDetails());
+  }
+
+  @Test
+  void constructor_withEmptyStrings() {
+    ValidationResponseException ex =
+        new ValidationResponseException("", "", "");
+
+    assertEquals("", ex.getCode());
+    assertEquals("", ex.getReason());
+    assertEquals("", ex.getDetails());
+    assertEquals("", ex.getMessage());
+  }
+
+  @Test
+  void constructor_withNullDetails() {
+    ValidationResponseException ex =
+        new ValidationResponseException("400", "Error", null);
+
+    assertEquals("400", ex.getCode());
+    assertEquals("Error", ex.getReason());
+    assertEquals(null, ex.getDetails());
+  }
+
+  @Test
+  void constructor_withCause_andNullValues() {
+    NullPointerException cause = new NullPointerException("test");
+    ValidationResponseException ex =
+        new ValidationResponseException(null, null, null, cause);
+
+    assertEquals(null, ex.getCode());
+    assertEquals(null, ex.getReason());
+    assertEquals(null, ex.getDetails());
+    assertSame(cause, ex.getCause());
+  }
+
+  @Test
+  void constructor_withNullPointerException_andEmptyStrings() {
+    NullPointerException npe = new NullPointerException();
+    ValidationResponseException ex =
+        new ValidationResponseException("", "", "", npe);
+
+    assertEquals("", ex.getCode());
+    assertEquals("", ex.getReason());
+    assertEquals("", ex.getDetails());
+    assertSame(npe, ex.getCause());
+  }
+
+  @Test
+  void constructor_withReflectiveOperationException_andNullValues() {
+    ReflectiveOperationException cause = new ReflectiveOperationException("test");
+    ValidationResponseException ex =
+        new ValidationResponseException(null, null, null, cause);
+
+    assertEquals(null, ex.getCode());
+    assertEquals(null, ex.getReason());
+    assertEquals(null, ex.getDetails());
+    assertSame(cause, ex.getCause());
+  }
+
+  @Test
+  void constructor_withReflectiveOperationException_andEmptyStrings() {
+    ReflectiveOperationException roe = new ReflectiveOperationException();
+    ValidationResponseException ex =
+        new ValidationResponseException("", "", "", roe);
+
+    assertEquals("", ex.getCode());
+    assertEquals("", ex.getReason());
+    assertEquals("", ex.getDetails());
+    assertSame(roe, ex.getCause());
+  }
+
+  @Test
+  void constructor_withNullReason() {
+    ValidationResponseException ex =
+        new ValidationResponseException("400", null, "details");
+
+    assertEquals("400", ex.getCode());
+    assertEquals(null, ex.getReason());
+    assertEquals("details", ex.getDetails());
+    assertEquals(null, ex.getMessage());
+  }
+
+  @Test
+  void constructor_withAllNullValues() {
+    ValidationResponseException ex =
+        new ValidationResponseException(null, null, null);
+
+    assertEquals(null, ex.getCode());
+    assertEquals(null, ex.getReason());
+    assertEquals(null, ex.getDetails());
+    assertEquals(null, ex.getMessage());
+  }
+
+  @Test
+  void constructor_withNullPointerException_andNullReason() {
+    NullPointerException npe = new NullPointerException();
+    ValidationResponseException ex =
+        new ValidationResponseException("500", null, "details", npe);
+
+    assertEquals("500", ex.getCode());
+    assertEquals(null, ex.getReason());
+    assertEquals("details", ex.getDetails());
+    assertSame(npe, ex.getCause());
+  }
+
+  @Test
+  void constructor_withReflectiveOperationException_andNullDetails() {
+    ReflectiveOperationException roe = new ReflectiveOperationException();
+    ValidationResponseException ex =
+        new ValidationResponseException("500", "error", null, roe);
+
+    assertEquals("500", ex.getCode());
+    assertEquals("error", ex.getReason());
+    assertEquals(null, ex.getDetails());
+    assertSame(roe, ex.getCause());
+  }
 }

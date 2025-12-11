@@ -5,6 +5,11 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Domain model representing an organization party in the business layer.
+ * Contains core organization attributes used for business logic processing.
+ * This is the domain representation used internally, separate from API DTOs.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

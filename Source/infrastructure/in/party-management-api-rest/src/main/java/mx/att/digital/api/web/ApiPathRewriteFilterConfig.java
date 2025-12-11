@@ -19,6 +19,12 @@ import java.io.IOException;
 public class ApiPathRewriteFilterConfig {
   private static final String TARGET_PREFIX = "/partyManagement";
 
+  /**
+   * Configures a filter that rewrites incoming requests from /v5/** to /partyManagement/v5/**.
+   * This allows the gateway to use the short form while maintaining the canonical path internally.
+   *
+   * @return the configured filter registration bean with the path rewrite filter
+   */
   @Bean
   public FilterRegistrationBean<OncePerRequestFilter> apiPathRewriteFilter() {
     FilterRegistrationBean<OncePerRequestFilter> reg = new FilterRegistrationBean<>();

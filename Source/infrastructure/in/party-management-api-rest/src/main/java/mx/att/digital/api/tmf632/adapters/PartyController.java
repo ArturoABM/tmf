@@ -14,6 +14,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller for TMF632 Party Management API endpoints.
+ * Provides endpoints to retrieve individual and organization party information
+ * following the TM Forum TMF632 specification.
+ */
 @Slf4j
 @RestController
 @RequestMapping("/partyManagement/v5")
@@ -23,6 +28,13 @@ public class PartyController {
   private final PartyQueryPort queryPort;
   private final PartyResponseAdapter responseAdapter;
 
+  /**
+   * Retrieves an individual party by ID.
+   *
+   * @param id the individual party identifier
+   * @return response entity containing the individual party data
+   * @throws ResourceNotFoundException if the individual is not found
+   */
   @GetMapping("/individual/{id}")
   public ResponseEntity<?> getIndividual(@PathVariable String id) {
     log.info("[CONTROLLER] 📥 GET /individual/{}", id);
@@ -42,6 +54,13 @@ public class PartyController {
       return ResponseEntity.ok(dto);
   }
 
+  /**
+   * Retrieves an organization party by ID.
+   *
+   * @param id the organization party identifier
+   * @return response entity containing the organization party data
+   * @throws ResourceNotFoundException if the organization is not found
+   */
   @GetMapping("/organization/{id}")
   public ResponseEntity<?> getOrganization(@PathVariable String id) {
       log.info("[CONTROLLER] 📥 GET /organization/{}", id);

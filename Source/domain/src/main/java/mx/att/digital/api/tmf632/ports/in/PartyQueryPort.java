@@ -3,7 +3,28 @@ package mx.att.digital.api.tmf632.ports.in;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
 
+/**
+ * Port interface for querying party information.
+ * Defines the contract for retrieving individual and organization party data
+ * as part of the hexagonal architecture input boundary.
+ */
 public interface PartyQueryPort {
+
+  /**
+   * Retrieves an individual party by ID and optional segment filter.
+   *
+   * @param id the individual identifier
+   * @param segment optional segment filter parameter
+   * @return the individual domain object, or null if not found
+   */
   IndividualDomain retrieveIndividual(String id, String segment);
+
+  /**
+   * Retrieves an organization party by ID and optional segment filter.
+   *
+   * @param id the organization identifier
+   * @param segment optional segment filter parameter
+   * @return the organization domain object, or null if not found
+   */
   OrganizationDomain retrieveOrganization(String id, String segment);
 }

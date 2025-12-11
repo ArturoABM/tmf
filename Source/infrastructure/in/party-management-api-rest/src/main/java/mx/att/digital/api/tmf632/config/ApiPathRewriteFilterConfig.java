@@ -13,10 +13,22 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Collections;
 
+/**
+ * Configuration for API path rewriting filter.
+ * Registers a filter that rewrites incoming requests from /v5/** to /partyManagement/v5/**
+ * to ensure TMF632 API paths conform to the expected pattern.
+ */
 @Configuration
 public class ApiPathRewriteFilterConfig {
   private static final String MGMT_PREFIX = "/partyManagement";
 
+  /**
+   * Creates and configures a filter that rewrites API paths.
+   * The filter intercepts requests to /v5/** and forwards them to /partyManagement/v5/**
+   * while preserving the original request parameters and body.
+   *
+   * @return the configured filter registration bean
+   */
   @Bean
   public FilterRegistrationBean<OncePerRequestFilter> apiPathRewriteFilter() {
     FilterRegistrationBean<OncePerRequestFilter> reg = new FilterRegistrationBean<>();

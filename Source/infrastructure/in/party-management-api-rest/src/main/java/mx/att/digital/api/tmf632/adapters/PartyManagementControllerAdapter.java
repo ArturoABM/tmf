@@ -8,6 +8,11 @@ import mx.att.digital.api.tmf632.models.IndividualDomain;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
+/**
+ * Adapter component for Party Management controller responses.
+ * Transforms domain models into API response entities with appropriate HTTP status codes
+ * based on business rules and entity states.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -16,9 +21,11 @@ public class PartyManagementControllerAdapter {
     private final PartyMapper partyMapper;
 
     /**
-     * Construye la ResponseEntity para un Individual (modelo API) a partir del dominio.
-     * - Si el status es "initialized" o "validated": 200 OK con el Individual API.
-     * - En otro caso: 404 Not Found.
+     * Creates a ResponseEntity for an Individual based on domain data and status.
+     * Returns 200 OK if status is "initialized" or "validated", otherwise returns 404 Not Found.
+     *
+     * @param individualDomain the individual domain object to transform
+     * @return response entity with the individual API model or 404 status
      */
     public ResponseEntity<Individual> createResponseIndividual(IndividualDomain individualDomain) {
         log.info("Completed createResponseIndividual with data: {}", individualDomain);

@@ -1,14 +1,7 @@
 package mx.att.digital.api.tmf632.adapters;
 
-import mx.att.digital.api.tmf632.models.ExternalReference;
-import mx.att.digital.api.tmf632.models.Individual;
-import mx.att.digital.api.tmf632.models.IndividualDomain;
-import mx.att.digital.api.tmf632.models.IndividualStateTypeDomain;
-import mx.att.digital.api.tmf632.models.Organization;
-import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import mx.att.digital.api.tmf632.models.*;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 

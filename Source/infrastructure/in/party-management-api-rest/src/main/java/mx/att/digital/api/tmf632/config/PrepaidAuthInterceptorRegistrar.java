@@ -1,13 +1,14 @@
 package mx.att.digital.api.tmf632.config;
 
-import java.util.ArrayList;
-import java.util.List;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Agrega el PrepaidAuthInterceptor a todos los RestTemplate ya construidos.

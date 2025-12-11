@@ -3,7 +3,8 @@ package mx.att.digital.api.tmf632.services;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ManagementValidationServiceTest {
 

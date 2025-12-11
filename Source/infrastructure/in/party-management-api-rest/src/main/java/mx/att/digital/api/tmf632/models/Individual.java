@@ -5,6 +5,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Represents an individual party in the TMF632 Party Management API.
+ * An individual is a single human being (a party characterized as a person).
+ * This model follows the TMF632 specification for individual party representation.
+ */
 public class Individual {
     private String id;
 
@@ -54,5 +59,6 @@ public class Individual {
     public void setCharacteristic(List<Map<String, Object>> characteristic) { this.characteristic = characteristic; }
 
     public List<ExternalReference> getExternalReference() { return externalReference; }
-    public void setExternalReference(List<ExternalReference> externalReference) { this.externalReference = externalReference; }
+    public void setExternalReference(List<ExternalReference> externalReference)
+    { this.externalReference = externalReference; }
 }

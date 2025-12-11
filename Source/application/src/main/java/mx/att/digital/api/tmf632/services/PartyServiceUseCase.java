@@ -10,6 +10,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Supplier;
 
+/**
+ * Use case implementation for party service operations.
+ * Orchestrates party retrieval across prepaid and postpaid connectors
+ * with segment-based routing and fallback logic.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -30,13 +35,25 @@ public class PartyServiceUseCase {
   }
 
   private static <T> T safeGet(Supplier<T> s) {
-    try { return s.get(); } catch (RuntimeException ex) { return null; }
+    try {
+      return s.get();
+    } catch (RuntimeException ex) {
+      log.error("[PARTY SERVICE] Error retrieving from connector", ex);
+      return null;
+    }
   }
   private static <T> T firstNonNull(Supplier<T> primary, Supplier<T> fallback) {
     T v = safeGet(primary);
     return v != null ? v : safeGet(fallback);
   }
 
+  /**
+   * Retrieves an individual party by ID and optional segment filter.
+   *
+   * @param id the individual identifier
+   * @param segment the segment filter (prepaid/postpaid/both)
+   * @return the individual domain object, or null if not found
+   */
   public IndividualDomain retrieveIndividual(String id, String segment) {
     if (id == null || id.isBlank()) return null;
     switch (normalize(segment)) {
@@ -48,6 +65,13 @@ public class PartyServiceUseCase {
     }
   }
 
+  /**
+   * Retrieves an organization party by ID and optional segment filter.
+   *
+   * @param id the organization identifier
+   * @param segment the segment filter (prepaid/postpaid/both)
+   * @return the organization domain object, or null if not found
+   */
   public OrganizationDomain retrieveOrganization(String id, String segment) {
     if (id == null || id.isBlank()) return null;
     switch (normalize(segment)) {
