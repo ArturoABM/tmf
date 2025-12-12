@@ -105,7 +105,7 @@ jobs:
       - name: Validate Golden Image
         working-directory: SRC/${{vars.POM_PATH}}
         run: |
-          if [[ $(grep "dkr.ecr.mx-central-1.amazonaws.com/repository/goldenimages" Dockerfile) ]]
+          if [[ $(grep "dkr.ecr.mx-central-1.amazonaws.com/goldenimages" Dockerfile) ]]
           then
             echo "Uso de Golden Image"
             echo ":white_check_mark: Uso de Golden Image" >> $GITHUB_STEP_SUMMARY
