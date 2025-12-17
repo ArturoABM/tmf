@@ -1,7 +1,7 @@
 package mx.att.digital.api.tmf632.services;
 
-import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
+import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
 import org.junit.jupiter.api.Test;
@@ -10,8 +10,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)

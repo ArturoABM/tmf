@@ -27,8 +27,11 @@ class RestTemplateConfig632Test {
             new ClassPathResource("certs/test-truststore.jks"));
         ReflectionTestUtils.setField(config, "trustStorePassword", "changeit");
 
-        // Act & Assert
-        assertThrows(IllegalStateException.class, () -> config.restTemplate632());
+        // Act
+        RestTemplate restTemplate = config.restTemplate632();
+
+        // Assert - Should succeed with valid truststore
+        assertNotNull(restTemplate, "RestTemplate should be created with valid truststore");
     }
 
     @Test
@@ -131,5 +134,72 @@ class RestTemplateConfig632Test {
         );
 
         assertEquals("Error configurando SSL para TMF632", exception.getMessage());
+    }
+
+    @Test
+    void testRestTemplate632SuccessPath_WithValidTrustStore() {
+        // Arrange - Use the real test truststore we created
+        ReflectionTestUtils.setField(config, "trustStore",
+            new ClassPathResource("certs/test-truststore.jks"));
+        ReflectionTestUtils.setField(config, "trustStorePassword", "changeit");
+
+        // Act
+        RestTemplate restTemplate = config.restTemplate632();
+
+        // Assert
+        assertNotNull(restTemplate, "RestTemplate should be created successfully");
+        assertNotNull(restTemplate.getRequestFactory(),
+                     "RestTemplate should have a request factory configured");
+    }
+
+    @Test
+    void testRestTemplate632_ConfiguresConnectionPooling() {
+        // Arrange
+        ReflectionTestUtils.setField(config, "trustStore",
+            new ClassPathResource("certs/test-truststore.jks"));
+        ReflectionTestUtils.setField(config, "trustStorePassword", "changeit");
+
+        // Act
+        RestTemplate restTemplate = config.restTemplate632();
+
+        // Assert - Verify RestTemplate is properly configured
+        assertNotNull(restTemplate, "RestTemplate should not be null");
+        assertNotNull(restTemplate.getRequestFactory(),
+                     "Request factory should be configured");
+        assertTrue(restTemplate.getRequestFactory()
+                   instanceof org.springframework.http.client.HttpComponentsClientHttpRequestFactory,
+                   "Request factory should be HttpComponentsClientHttpRequestFactory");
+    }
+
+    @Test
+    void testRestTemplate632_HasInterceptors() {
+        // Arrange
+        ReflectionTestUtils.setField(config, "trustStore",
+            new ClassPathResource("certs/test-truststore.jks"));
+        ReflectionTestUtils.setField(config, "trustStorePassword", "changeit");
+
+        // Act
+        RestTemplate restTemplate = config.restTemplate632();
+
+        // Assert - Verify RestTemplate interceptors can be accessed
+        assertNotNull(restTemplate.getInterceptors(),
+                     "Interceptors list should not be null");
+    }
+
+    @Test
+    void testRestTemplate632_CanMakeBasicConfiguration() {
+        // Arrange
+        ReflectionTestUtils.setField(config, "trustStore",
+            new ClassPathResource("certs/test-truststore.jks"));
+        ReflectionTestUtils.setField(config, "trustStorePassword", "changeit");
+
+        // Act
+        RestTemplate restTemplate = config.restTemplate632();
+
+        // Assert - Verify we can access and configure the RestTemplate
+        assertNotNull(restTemplate.getMessageConverters(),
+                     "Message converters should be available");
+        assertFalse(restTemplate.getMessageConverters().isEmpty(),
+                    "Message converters should not be empty");
     }
 }

@@ -16,7 +16,7 @@
 		<maven.compiler.target>21</maven.compiler.target>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<!-- Desactivar jacoco en este módulo para evitar inyectar el agente durante tests en entornos con poca memoria -->
-		<jacoco.skip>true</jacoco.skip>
+		<jacoco.skip>false</jacoco.skip>
 	</properties>
 
 	<dependencies>
@@ -32,6 +32,11 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
 		</dependency>
 
 	</dependencies>
@@ -52,8 +57,8 @@
 						<!-- Excluir smoke tests generados/reflexivos que consumen más memoria en entornos limitados -->
 						<exclude>**/*RoiAutoSmoke*.java</exclude>
 					</excludes>
-					<!-- No heredamos @{argLine} aquí para evitar añadir agentes extra en entornos con poca memoria -->
-					<argLine>-Xms16m -Xmx384m -XX:InitialRAMPercentage=5 -XX:MaxRAMPercentage=40 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=32m -XX:MaxMetaspaceSize=128m -Djava.awt.headless=true</argLine>
+					<!-- Include JaCoCo agent via @{argLine} for coverage collection -->
+					<argLine>@{argLine} -Xms16m -Xmx384m -XX:InitialRAMPercentage=5 -XX:MaxRAMPercentage=40 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=32m -XX:MaxMetaspaceSize=128m -Djava.awt.headless=true</argLine>
 				</configuration>
 			</plugin>
 		<plugin>
