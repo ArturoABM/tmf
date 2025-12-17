@@ -54,9 +54,6 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
   public void setPath(String path) { this.path = path; }
   public void setUsername(String username) { this.username = username; }
   public void setPassword(String password) { this.password = password; }
-  public void setRestTemplate(RestTemplate restTemplate) { 
-    // Para tests
-  }
 
   @Override
   public IndividualDomain retrieveIndividual(String id) {
@@ -145,55 +142,7 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
     return out;
   }
 
-  private String fetchOrganizationData(String url, String id) {
-    ResponseEntity<String> resp;
-    try {
-      resp = restTemplate.getForEntity(url, String.class);
-    } catch (Exception e) {
-      log.error("[PREPAID] Error calling prepaid connector for organization id: {}", id, e);
-      throw new ConnectorRequestException("CONNECTOR_ERROR", "Prepaid connector call failed for organization", e);
-    }
 
-    if (resp == null || !resp.getStatusCode().is2xxSuccessful()) {
-      log.error("[PREPAID] Non-2xx response for organization: {}", resp != null ? resp.getStatusCode() : "null");
-      throw new ConnectorRequestException("CONNECTOR_ERROR", "Non-2xx from prepaid connector for organization", null);
-    }
-
-    String body = resp.getBody();
-    if (body == null || body.isBlank()) {
-      log.info("[PREPAID] Empty response body for organization");
-      return null;
-    }
-
-    return body;
-  }
-
-  private void populateOrganizationFromJson(OrganizationDomain out, String body, String id) {
-    try {
-      ObjectMapper mapper = new ObjectMapper();
-      JsonNode root = mapper.readTree(body);
-      JsonNode node = root.path("customer").isMissingNode() ? root : root.path("customer");
-
-      String name = pickOrganizationName(node);
-      if (!isBlank(name)) {
-        trySet(out, "setName", String.class, name);
-        log.info("[PREPAID] Found organization name: {}", name);
-      }
-
-      String status = pickFieldValue(node, "status", "estatus", "state");
-      if (!isBlank(status)) {
-        trySet(out, "setStatus", String.class, status);
-      }
-
-    } catch (Exception ex) {
-      log.error("[PREPAID] JSON parsing error for organization id={}", id, ex);
-      throw new ConnectorRequestException(
-        "Failed to parse JSON response from prepaid connector for organization",
-        "id=" + id,
-        ex
-      );
-    }
-  }
 
   /**
    * Extracts a name value from a JSON node by checking the exact "name" field first,
@@ -240,49 +189,7 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
            val != null && val.isTextual() && !val.asText().isBlank();
   }
 
-  /**
-   * Extracts an organization name from a JSON node with priority-based field search.
-   *
-   * @param node the JSON node to search
-   * @return the organization name if found, null otherwise
-   */
-  private String pickOrganizationName(JsonNode node) {
-    if (node == null || !node.isObject()) {
-      return null;
-    }
 
-    String[] nameFields = {"legalName", "businessName", "companyName", "name", "organizationName", "enterpriseName"};
-
-    for (String field : nameFields) {
-      JsonNode value = node.get(field);
-      if (value != null && value.isTextual() && !value.asText().isBlank()) {
-        return value.asText();
-      }
-    }
-
-    return pickNameByOrder(node);
-  }
-
-  /**
-   * Picks the first non-blank text value from the specified field names.
-   *
-   * @param node the JSON node to search
-   * @param fieldNames the field names to check in order
-   * @return the first non-blank value found, or null if none found
-   */
-  private String pickFieldValue(JsonNode node, String... fieldNames) {
-    if (node == null || !node.isObject()) {
-      return null;
-    }
-
-    for (String field : fieldNames) {
-      JsonNode value = node.get(field);
-      if (value != null && value.isTextual() && !value.asText().isBlank()) {
-        return value.asText();
-      }
-    }
-    return null;
-  }
 
   /**
    * Builds an object ID in the format required by the prepaid system (e.g., "0-1-5-123").
