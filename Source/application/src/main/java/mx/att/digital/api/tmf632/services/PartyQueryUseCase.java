@@ -87,7 +87,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
             return supplier.get();
         } catch (RuntimeException e) {
             log.error("[USE CASE] Downstream connector error", e);
-            return null;
+            throw e;
         }
     }
 
