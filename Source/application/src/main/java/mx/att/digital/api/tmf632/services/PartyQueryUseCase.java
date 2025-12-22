@@ -2,6 +2,7 @@ package mx.att.digital.api.tmf632.services;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.ports.in.PartyQueryPort;
@@ -107,19 +108,27 @@ public class PartyQueryUseCase implements PartyQueryPort {
         }
     }
 
+    @SuppressWarnings("java:S1166")
     private <T> T safeGet(SupplierWithException<T> supplier) {
         try {
             return supplier.get();
+        } catch (ConnectorRequestException e) {
+            log.error("[USE CASE] Connector error: {} - {}", e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        } catch (RuntimeException e) {
+            log.error("[USE CASE] Runtime error: {} - {}", e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         } catch (Exception e) {
-            log.error("[USE CASE] Downstream connector error: {} - {}",
-                    e.getClass().getSimpleName(),
-                    e.getMessage());
-            throw Exception(e);
+            log.error("[USE CASE] Unexpected checked error: {} - {}", e.getClass().getSimpleName(), e.getMessage());
+            throw new ConnectorRequestException(
+                    "Unexpected error in downstream connector",
+                    "connector call failed",
+                    e);
         }
     }
 
     @FunctionalInterface
     private interface SupplierWithException<T> {
-        T get() throws Exception;
+        T get();
     }
 }
