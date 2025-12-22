@@ -550,4 +550,222 @@ class CustomerPostpaidConnectorClientTest {
         assertNotNull(result);
         assertNull(result.getName());
     }
+
+    // Tests for retrieveIndividualByCustomerdn
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_Success() {
+        // Given
+        String customerdn = "5510500794";
+        String mockResponse = "{\"customer\":{\"customerId\":\"186180009\",\"type\":\"Individual\",\"fullName\":\"Test User\"},\"code\":\"0\",\"message\":\"SUCCESS\"}";
+
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When
+        IndividualDomain result = client.retrieveIndividualByCustomerdn(customerdn);
+
+        // Then
+        assertNotNull(result);
+        assertEquals("186180009", result.getId());
+        assertEquals("Test User", result.getName());
+    }
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_EmptyResponse() {
+        // Given
+        String customerdn = "5510500794";
+
+        ResponseEntity<String> responseEntity = ResponseEntity.ok("");
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When
+        IndividualDomain result = client.retrieveIndividualByCustomerdn(customerdn);
+
+        // Then
+        assertNull(result);
+    }
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_MissingCustomerNode() {
+        // Given
+        String customerdn = "5510500794";
+        String mockResponse = "{\"code\":\"0\",\"message\":\"SUCCESS\"}";
+
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When
+        IndividualDomain result = client.retrieveIndividualByCustomerdn(customerdn);
+
+        // Then
+        assertNull(result);
+    }
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_HttpError() {
+        // Given
+        String customerdn = "5510500794";
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(ResponseEntity.status(500).build());
+
+        // When
+        IndividualDomain result = client.retrieveIndividualByCustomerdn(customerdn);
+
+        // Then
+        assertNull(result);
+    }
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_NullResponse() {
+        // Given
+        String customerdn = "5510500794";
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(null);
+
+        // When
+        IndividualDomain result = client.retrieveIndividualByCustomerdn(customerdn);
+
+        // Then
+        assertNull(result);
+    }
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_BlankBody() {
+        // Given
+        String customerdn = "5510500794";
+
+        ResponseEntity<String> responseEntity = ResponseEntity.ok("   ");
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When
+        IndividualDomain result = client.retrieveIndividualByCustomerdn(customerdn);
+
+        // Then
+        assertNull(result);
+    }
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_WithCustomerIdAndNoName() {
+        // Given
+        String customerdn = "5510500794";
+        String mockResponse = "{\"customer\":{\"customerId\":\"186180009\"},\"code\":\"0\"}";
+
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When
+        IndividualDomain result = client.retrieveIndividualByCustomerdn(customerdn);
+
+        // Then
+        assertNotNull(result);
+        assertEquals("186180009", result.getId());
+        assertNull(result.getName());
+    }
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_InvalidJson() {
+        // Given
+        String customerdn = "5510500794";
+        String mockResponse = "{invalid json";
+
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When/Then
+        assertThrows(Exception.class, () -> client.retrieveIndividualByCustomerdn(customerdn));
+    }
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_WithAlternativeNameFields() {
+        // Given
+        String customerdn = "5510500794";
+        String mockResponse = "{\"customer\":{\"customerId\":\"186180009\",\"name\":\"Alternative Name\"},\"code\":\"0\"}";
+
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When
+        IndividualDomain result = client.retrieveIndividualByCustomerdn(customerdn);
+
+        // Then
+        assertNotNull(result);
+        assertEquals("186180009", result.getId());
+        assertEquals("Alternative Name", result.getName());
+    }
+
+    @Test
+    void testRetrieveIndividualByCustomerdn_WithFormattedName() {
+        // Given
+        String customerdn = "5510500794";
+        String mockResponse = "{\"customer\":{\"customerId\":\"186180009\",\"formattedName\":\"Formatted Name\"},\"code\":\"0\"}";
+
+        ResponseEntity<String> responseEntity = ResponseEntity.ok(mockResponse);
+
+        when(restTemplate632.exchange(
+            anyString(),
+            eq(HttpMethod.GET),
+            any(HttpEntity.class),
+            eq(String.class))
+        ).thenReturn(responseEntity);
+
+        // When
+        IndividualDomain result = client.retrieveIndividualByCustomerdn(customerdn);
+
+        // Then
+        assertNotNull(result);
+        assertEquals("Formatted Name", result.getName());
+    }
 }

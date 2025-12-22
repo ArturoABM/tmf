@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.models.*;
 import org.springframework.stereotype.Component;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +21,7 @@ public class PartyResponseAdapter {
 
   private static final String INDIVIDUAL_SCHEMA = "https://schemas.company.com/tmf632/Individual";
   private static final String ORGANIZATION_SCHEMA = "https://schemas.company.com/tmf632/Organization";
+  private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
   /**
    * Converts an Individual domain model to TMF632 API DTO.
@@ -29,10 +31,22 @@ public class PartyResponseAdapter {
    * @return the individual API DTO, or null if domain is null
    */
   public Individual toIndividualDto(IndividualDomain domain, String segment) {
+    return toIndividualDto(domain, segment, false);
+  }
+
+  /**
+   * Converts an Individual domain model to TMF632 API DTO with optional isDefaultUser characteristic.
+   *
+   * @param domain the individual domain object
+   * @param segment the segment identifier (prepaid/postpaid)
+   * @param includeDefaultUser if true, adds random isDefaultUser characteristic
+   * @return the individual API DTO, or null if domain is null
+   */
+  public Individual toIndividualDto(IndividualDomain domain, String segment, boolean includeDefaultUser) {
     if (domain == null) return null;
-    
+
     Individual dto = new Individual();
-    
+
     // ID y HREF - siempre presentes
     String id = domain.getId();
     dto.setId(id);
@@ -58,12 +72,21 @@ public class PartyResponseAdapter {
     // ContactMedium - siempre presente pero vacío si no hay datos
     dto.setContactMedium(new ArrayList<>());
 
-    // Characteristic - SOLO platform 
+    // Characteristic - platform y opcionalmente isDefaultUser
     List<Map<String, Object>> characteristics = new ArrayList<>();
     Map<String, Object> platformChar = new HashMap<>();
     platformChar.put("name", "platform");
     platformChar.put("value", derivePlatformFromId(id));
     characteristics.add(platformChar);
+
+    // Add isDefaultUser if requested (temporary random until connector provides it)
+    if (includeDefaultUser) {
+      Map<String, Object> defaultUserChar = new HashMap<>();
+      defaultUserChar.put("name", "isDefaultUser");
+      defaultUserChar.put("value", String.valueOf(SECURE_RANDOM.nextBoolean()));
+      characteristics.add(defaultUserChar);
+    }
+
     dto.setCharacteristic(characteristics);
 
     // ExternalReference - siempre presente

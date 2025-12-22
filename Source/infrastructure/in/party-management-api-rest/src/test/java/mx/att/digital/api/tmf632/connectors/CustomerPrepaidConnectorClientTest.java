@@ -730,4 +730,162 @@ class CustomerPrepaidConnectorClientTest {
         assertNotNull(result);
         assertEquals("12345", result.getId());
     }
+
+    // Tests for retrieveIndividualByMdn
+
+    @Test
+    void retrieveIndividualByMdn_successfulResponse_returnsIndividualWithCustomerId() {
+        // Arrange
+        String responseBody = "{\"customer\": {\"customerId\": \"0-1-5-1203\", \"name\": \"John Doe\"}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividualByMdn("5624864455");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("0-1-5-1203", result.getId());
+        assertEquals("John Doe", result.getName());
+    }
+
+    @Test
+    void retrieveIndividualByMdn_emptyResponse_returnsNull() {
+        // Arrange
+        ResponseEntity<String> response = new ResponseEntity<>("", HttpStatus.OK);
+
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividualByMdn("5624864455");
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    void retrieveIndividualByMdn_missingCustomerNode_returnsNull() {
+        // Arrange
+        String responseBody = "{\"data\": {\"id\": \"123\"}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividualByMdn("5624864455");
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    void retrieveIndividualByMdn_connectionError_throwsConnectorRequestException() {
+        // Arrange
+        when(restTemplate.getForEntity(anyString(), eq(String.class)))
+            .thenThrow(new RuntimeException("Connection failed"));
+
+        // Act & Assert
+        assertThrows(ConnectorRequestException.class, () -> {
+            client.retrieveIndividualByMdn("5624864455");
+        });
+    }
+
+    @Test
+    void retrieveIndividualByMdn_non2xxResponse_throwsConnectorRequestException() {
+        // Arrange
+        ResponseEntity<String> response = new ResponseEntity<>("Error", HttpStatus.INTERNAL_SERVER_ERROR);
+
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act & Assert
+        assertThrows(ConnectorRequestException.class, () -> {
+            client.retrieveIndividualByMdn("5624864455");
+        });
+    }
+
+    @Test
+    void retrieveIndividualByMdn_missingConfiguration_returnsNull() {
+        // Arrange
+        client.setBaseUrl("");
+        client.setPath("");
+
+        // Act
+        IndividualDomain result = client.retrieveIndividualByMdn("5624864455");
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    void retrieveIndividualByMdn_invalidJson_returnsNull() {
+        // Arrange
+        String responseBody = "invalid json {";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividualByMdn("5624864455");
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    void retrieveIndividualByMdn_withCustomerIdAndNoName_returnsIndividualWithIdOnly() {
+        // Arrange
+        String responseBody = "{\"customer\": {\"customerId\": \"0-1-5-1203\"}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividualByMdn("5624864455");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("0-1-5-1203", result.getId());
+        assertNull(result.getName());
+    }
+
+    @Test
+    void retrieveIndividualByMdn_withNullResponse_throwsException() {
+        // Arrange
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(null);
+
+        // Act & Assert
+        assertThrows(ConnectorRequestException.class, () -> {
+            client.retrieveIndividualByMdn("5624864455");
+        });
+    }
+
+    @Test
+    void retrieveIndividualByMdn_withBlankBody_returnsNull() {
+        // Arrange
+        ResponseEntity<String> response = new ResponseEntity<>("   ", HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividualByMdn("5624864455");
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    void retrieveIndividualByMdn_withGivenNameField_extractsName() {
+        // Arrange
+        String responseBody = "{\"customer\": {\"customerId\": \"123\", \"givenName\": \"Maria\"}}";
+        ResponseEntity<String> response = new ResponseEntity<>(responseBody, HttpStatus.OK);
+        when(restTemplate.getForEntity(anyString(), eq(String.class))).thenReturn(response);
+
+        // Act
+        IndividualDomain result = client.retrieveIndividualByMdn("5624864455");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("123", result.getId());
+        assertEquals("Maria", result.getName());
+    }
 }

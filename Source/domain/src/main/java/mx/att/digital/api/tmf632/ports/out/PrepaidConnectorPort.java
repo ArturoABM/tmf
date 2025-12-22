@@ -25,4 +25,12 @@ public interface PrepaidConnectorPort {
    * @return the organization domain object, or null if not found
    */
   OrganizationDomain retrieveOrganization(String id);
+
+  /**
+   * Retrieves an individual party from the prepaid system by phone number (mdn).
+   *
+   * @param mdn the mobile directory number (phone number)
+   * @return the individual domain object, or null if not found
+   */
+  IndividualDomain retrieveIndividualByMdn(String mdn);
 }

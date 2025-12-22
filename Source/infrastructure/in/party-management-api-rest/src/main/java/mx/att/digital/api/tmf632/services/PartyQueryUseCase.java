@@ -83,6 +83,35 @@ public class PartyQueryUseCase implements PartyQueryPort {
     return null;
   }
 
+  @Override
+  public IndividualDomain retrieveIndividualByMsisdn(String msisdn, String segment) {
+    if (!StringUtils.hasText(msisdn)) {
+      log.warn("[USE CASE] Invalid msisdn");
+      return null;
+    }
+
+    if ("prepaid".equalsIgnoreCase(segment)) {
+      return safeGet(() -> prepaid.retrieveIndividualByMdn(msisdn));
+    }
+    if ("postpaid".equalsIgnoreCase(segment)) {
+      return safeGet(() -> postpaid.retrieveIndividualByCustomerdn(msisdn));
+    }
+
+    IndividualDomain pre = safeGet(() -> prepaid.retrieveIndividualByMdn(msisdn));
+    IndividualDomain pos = safeGet(() -> postpaid.retrieveIndividualByCustomerdn(msisdn));
+
+    if (pre != null && pos == null) {
+      return pre;
+    }
+    if (pre == null && pos != null) {
+      return pos;
+    }
+    if (pre != null && pos != null) {
+      return pre; // prepaid wins
+    }
+    return null;
+  }
+
   private <T> T safeGet(SupplierWithException<T> supplier) {
     try {
       return supplier.get();

@@ -75,4 +75,107 @@ class PartyResponseAdapterTest {
   }
 
   // ELIMINADO: privateHelpers_coverAdditionalBranches - Tests no deberían usar reflection interna
+
+  // Tests for toIndividualDto with isDefaultUser
+
+  @Test
+  void toIndividualDto_withIsDefaultUserFalse_doesNotIncludeCharacteristic() {
+    IndividualDomain domain = IndividualDomain.builder()
+        .id("123")
+        .name("Test User")
+        .gender("M")
+        .placeOfBirth("CDMX")
+        .countryOfBirth("MEX")
+        .nationality("Mexicano")
+        .maritalStatus("S")
+        .build();
+
+    Individual dto = adapter.toIndividualDto(domain, null, false);
+
+    assertNotNull(dto);
+    assertEquals("123", dto.getId());
+    assertNotNull(dto.getCharacteristic());
+    assertEquals(1, dto.getCharacteristic().size());
+    assertEquals("platform", dto.getCharacteristic().get(0).get("name"));
+  }
+
+  @Test
+  void toIndividualDto_withIsDefaultUserTrue_includesCharacteristic() {
+    IndividualDomain domain = IndividualDomain.builder()
+        .id("123")
+        .name("Test User")
+        .gender("M")
+        .placeOfBirth("CDMX")
+        .countryOfBirth("MEX")
+        .nationality("Mexicano")
+        .maritalStatus("S")
+        .build();
+
+    Individual dto = adapter.toIndividualDto(domain, null, true);
+
+    assertNotNull(dto);
+    assertEquals("123", dto.getId());
+    assertNotNull(dto.getCharacteristic());
+    assertEquals(2, dto.getCharacteristic().size());
+
+    boolean foundPlatform = false;
+    boolean foundIsDefaultUser = false;
+
+    for (var characteristic : dto.getCharacteristic()) {
+      String name = (String) characteristic.get("name");
+      if ("platform".equals(name)) {
+        foundPlatform = true;
+      } else if ("isDefaultUser".equals(name)) {
+        foundIsDefaultUser = true;
+        String value = (String) characteristic.get("value");
+        assertTrue("true".equals(value) || "false".equals(value));
+      }
+    }
+
+    assertTrue(foundPlatform);
+    assertTrue(foundIsDefaultUser);
+  }
+
+  @Test
+  void toIndividualDto_defaultMethod_doesNotIncludeIsDefaultUser() {
+    IndividualDomain domain = IndividualDomain.builder()
+        .id("456")
+        .name("Another User")
+        .gender("F")
+        .placeOfBirth("GDL")
+        .countryOfBirth("MEX")
+        .nationality("Mexicano")
+        .maritalStatus("M")
+        .build();
+
+    Individual dto = adapter.toIndividualDto(domain, null);
+
+    assertNotNull(dto);
+    assertNotNull(dto.getCharacteristic());
+    assertEquals(1, dto.getCharacteristic().size());
+    assertEquals("platform", dto.getCharacteristic().get(0).get("name"));
+  }
+
+  @Test
+  void toIndividualDto_withIsDefaultUserTrue_randomValue() {
+    IndividualDomain domain = IndividualDomain.builder()
+        .id("789")
+        .name("Random User")
+        .gender("M")
+        .placeOfBirth("MTY")
+        .countryOfBirth("MEX")
+        .nationality("Mexicano")
+        .maritalStatus("S")
+        .build();
+
+    // Execute multiple times to verify randomness (though value changes each time)
+    Individual dto1 = adapter.toIndividualDto(domain, null, true);
+    Individual dto2 = adapter.toIndividualDto(domain, null, true);
+
+    assertNotNull(dto1.getCharacteristic());
+    assertNotNull(dto2.getCharacteristic());
+
+    assertEquals(2, dto1.getCharacteristic().size());
+    assertEquals(2, dto2.getCharacteristic().size());
+  }
 }

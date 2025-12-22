@@ -219,4 +219,59 @@ public class CustomerPostpaidConnectorClient implements PostpaidConnectorPort {
         }
         return null;
     }
+
+    /**
+     * Retrieves an individual party from the postpaid system by phone number (customerdn).
+     *
+     * @param customerdn the customer directory number (phone number)
+     * @return the individual domain object with customerId and name, or null if not found
+     * @throws ConnectorRequestException if the connector call fails
+     */
+    @Override
+    public IndividualDomain retrieveIndividualByCustomerdn(String customerdn) {
+        String url = baseUrl + path + "?customerdn=" + customerdn;
+        log.info("[POSTPAID] Calling postpaid connector for individual by customerdn URL={}", url);
+
+        try {
+            ResponseEntity<String> resp = executeRequest(url);
+
+            if (!isValidResponse(resp, url)) {
+                return null;
+            }
+
+            String body = resp.getBody();
+            if (body == null || body.isBlank()) {
+                return null;
+            }
+
+            JsonNode customer = extractCustomerNode(body);
+            if (customer == null) {
+                return null;
+            }
+
+            // Extract customerId and name
+            IndividualDomain out = new IndividualDomain();
+            String customerId = customer.path("customerId").asText(null);
+            if (customerId != null) {
+                out.setId(customerId);
+                log.info("[POSTPAID] Found customerId: {}", customerId);
+            }
+
+            String name = firstText(customer, "fullName", "name", "formattedName", "legalName");
+            if (name != null) {
+                out.setName(name);
+                log.info("[POSTPAID] Found name: {}", name);
+            }
+
+            return out;
+
+        } catch (Exception e) {
+            log.error("[POSTPAID] Error calling connector for customerdn url={}", url, e);
+            throw new ConnectorRequestException(
+                "Failed to retrieve individual from postpaid connector by customerdn",
+                "url=" + url + ", customerdn=" + customerdn,
+                e
+            );
+        }
+    }
 }

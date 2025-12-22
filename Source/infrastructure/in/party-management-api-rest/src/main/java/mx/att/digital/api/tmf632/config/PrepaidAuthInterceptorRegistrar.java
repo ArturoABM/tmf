@@ -21,10 +21,10 @@ import java.util.List;
 @Component
 public class PrepaidAuthInterceptorRegistrar implements BeanPostProcessor {
 
-    @Value("${tmf632.prepaid.username:admin}")
+    @Value("${tmf632.customer-prepaid.username:admin}")
     private String username;
 
-    @Value("${tmf632.prepaid.password:admin}")
+    @Value("${tmf632.customer-prepaid.password:admin123}")
     private String password;
 
     @Override

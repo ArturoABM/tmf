@@ -27,4 +27,13 @@ public interface PartyQueryPort {
    * @return the organization domain object, or null if not found
    */
   OrganizationDomain retrieveOrganization(String id, String segment);
+
+  /**
+   * Retrieves an individual party by phone number (MSISDN) and optional segment filter.
+   *
+   * @param msisdn the mobile station international subscriber directory number (phone number)
+   * @param segment optional segment filter parameter
+   * @return the individual domain object, or null if not found
+   */
+  IndividualDomain retrieveIndividualByMsisdn(String msisdn, String segment);
 }
