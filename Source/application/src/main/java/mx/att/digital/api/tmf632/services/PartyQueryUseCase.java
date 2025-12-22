@@ -110,17 +110,20 @@ public class PartyQueryUseCase implements PartyQueryPort {
     private <T> T safeGet(SupplierWithException<T> supplier) {
         try {
             return supplier.get();
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
             log.error("[USE CASE] Downstream connector error: {} - {}",
                     e.getClass().getSimpleName(),
                     e.getMessage(),
                     e);
-            throw e;
+            if (e instanceof RuntimeException) {
+                throw (RuntimeException) e;
+            }
+            throw new RuntimeException("Unexpected error in downstream connector", e);
         }
     }
 
     @FunctionalInterface
     private interface SupplierWithException<T> {
-        T get();
+        T get() throws Exception;
     }
 }
