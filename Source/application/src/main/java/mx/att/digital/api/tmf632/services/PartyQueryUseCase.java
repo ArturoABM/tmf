@@ -82,11 +82,39 @@ public class PartyQueryUseCase implements PartyQueryPort {
         return "BOTH";
     }
 
+    @Override
+    public IndividualDomain retrieveIndividualByMsisdn(String msisdn, String segment) {
+        log.info("[USE CASE] Looking for individual by msisdn={}, segment={}", msisdn, segment);
+
+        if (msisdn == null || msisdn.isBlank()) {
+            log.warn("[USE CASE] Blank msisdn -> returning null");
+            return null;
+        }
+
+        String seg = normalize(segment);
+
+        switch (seg) {
+            case "POSTPAID":
+                return safeGet(() -> postpaid.retrieveIndividualByCustomerdn(msisdn));
+            case "PREPAID":
+                return safeGet(() -> prepaid.retrieveIndividualByMdn(msisdn));
+            default:
+                IndividualDomain p = safeGet(() -> postpaid.retrieveIndividualByCustomerdn(msisdn));
+                if (p != null) {
+                    return p;
+                }
+                return safeGet(() -> prepaid.retrieveIndividualByMdn(msisdn));
+        }
+    }
+
     private <T> T safeGet(SupplierWithException<T> supplier) {
         try {
             return supplier.get();
         } catch (RuntimeException e) {
-            log.error("[USE CASE] Downstream connector error", e);
+            log.error("[USE CASE] Downstream connector error: {} - {}",
+                    e.getClass().getSimpleName(),
+                    e.getMessage(),
+                    e);
             throw e;
         }
     }

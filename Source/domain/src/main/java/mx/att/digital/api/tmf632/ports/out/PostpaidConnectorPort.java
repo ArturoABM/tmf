@@ -25,4 +25,12 @@ public interface PostpaidConnectorPort {
    * @return the organization domain object, or null if not found
    */
   OrganizationDomain retrieveOrganization(String id);
+
+  /**
+   * Retrieves an individual party from the postpaid system by phone number (customerdn).
+   *
+   * @param customerdn the customer directory number (phone number)
+   * @return the individual domain object, or null if not found
+   */
+  IndividualDomain retrieveIndividualByCustomerdn(String customerdn);
 }

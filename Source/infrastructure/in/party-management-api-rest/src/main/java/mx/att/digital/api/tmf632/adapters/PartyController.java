@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -29,6 +30,28 @@ public class PartyController {
   private final PartyResponseAdapter responseAdapter;
 
   /**
+   * Retrieves an individual party by phone number (MSISDN).
+   * This endpoint must be declared BEFORE the generic /{id} endpoint
+   * to avoid path conflicts where "customer" would be interpreted as an ID.
+   *
+   * @param msisdn the mobile station international subscriber directory number (phone number)
+   * @return response entity containing the individual party data
+   * @throws ResourceNotFoundException if the individual is not found
+   */
+  @GetMapping("/individual/customer")
+  public ResponseEntity<?> getIndividualByMsisdn(@RequestParam String msisdn) {
+      log.info("[CONTROLLER] 📥 GET /individual/customer?msisdn={}", msisdn);
+      IndividualDomain out = queryPort.retrieveIndividualByMsisdn(msisdn, null);
+      if (out == null) {
+          log.info("[CONTROLLER] ❌ Individual not found for msisdn: {}", msisdn);
+          throw new ResourceNotFoundException("Individual not found for msisdn: " + msisdn);
+      }
+      log.info("[CONTROLLER] ✅ Individual found for msisdn: {}, customerId: {}", msisdn, out.getId());
+      Individual dto = responseAdapter.toIndividualDto(out, null, true);
+      return ResponseEntity.ok(dto);
+  }
+
+  /**
    * Retrieves an individual party by ID.
    *
    * @param id the individual party identifier
@@ -41,9 +64,9 @@ public class PartyController {
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
     log.info("[CONTROLLER] 🔍 PartyQueryPort toString: {}", queryPort);
     log.info("[CONTROLLER] 🔍 PartyQueryPort package: {}", queryPort.getClass().getPackage());
-    log.info("[CONTROLLER] ✅ INITIALIZED - PartyQueryPort: {}", 
+    log.info("[CONTROLLER] ✅ INITIALIZED - PartyQueryPort: {}",
               queryPort != null ? queryPort.getClass().getSimpleName() : "NULL");
-      
+
       IndividualDomain out = queryPort.retrieveIndividual(id, null);
       if (out == null) {
           log.info("[CONTROLLER] ❌ Individual not found: {}", id);

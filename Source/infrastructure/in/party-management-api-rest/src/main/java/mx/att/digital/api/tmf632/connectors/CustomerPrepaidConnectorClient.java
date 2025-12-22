@@ -142,7 +142,94 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
     return out;
   }
 
+  /**
+   * Retrieves an individual party from the prepaid system by phone number (mdn).
+   *
+   * @param mdn the mobile directory number (phone number)
+   * @return the individual domain object with customerId and name, or null if not found
+   * @throws ConnectorRequestException if the connector call fails
+   */
+  @Override
+  public IndividualDomain retrieveIndividualByMdn(String mdn) {
+    log.info("[PREPAID] Calling prepaid connector for individual by mdn: {}", mdn);
 
+    if (isBlank(baseUrl) || isBlank(path)) {
+      log.warn("[PREPAID] Missing configuration - baseUrl: {}, path: {}", baseUrl, path);
+      return null;
+    }
+
+    String url = baseUrl + path + "?mdn=" + mdn;
+    log.info("[PREPAID] Calling URL: {}", url);
+
+    ResponseEntity<String> resp = executeHttpGetForMdn(url, mdn);
+    String body = validateAndExtractBody(resp, mdn);
+
+    if (body == null) {
+      return null;
+    }
+
+    return parseCustomerFromJson(body, mdn);
+  }
+
+  private ResponseEntity<String> executeHttpGetForMdn(String url, String mdn) {
+    try {
+      return restTemplate.getForEntity(url, String.class);
+    } catch (Exception e) {
+      log.error("[PREPAID] HTTP call failed for mdn: {}", mdn, e);
+      throw new ConnectorRequestException("CONNECTOR_ERROR", "Prepaid connector call failed", e);
+    }
+  }
+
+  private String validateAndExtractBody(ResponseEntity<String> resp, String mdn) {
+    if (resp == null || !resp.getStatusCode().is2xxSuccessful()) {
+      log.error("[PREPAID] Non-2xx response: {}", resp != null ? resp.getStatusCode() : "NULL");
+      throw new ConnectorRequestException("CONNECTOR_ERROR", "Non-2xx from prepaid connector", null);
+    }
+
+    String body = resp.getBody();
+    if (body == null || body.isBlank()) {
+      log.info("[PREPAID] Empty response body for mdn: {}", mdn);
+      return null;
+    }
+    return body;
+  }
+
+  private IndividualDomain parseCustomerFromJson(String body, String mdn) {
+    try {
+      ObjectMapper mapper = new ObjectMapper();
+      JsonNode root = mapper.readTree(body);
+      JsonNode customer = root.path("customer");
+
+      if (customer.isMissingNode()) {
+        log.info("[PREPAID] No customer node found in response");
+        return null;
+      }
+
+      return buildIndividualFromCustomerNode(customer);
+
+    } catch (Exception ex) {
+      log.warn("[PREPAID] JSON parsing error for mdn={}", mdn, ex);
+      return null;
+    }
+  }
+
+  private IndividualDomain buildIndividualFromCustomerNode(JsonNode customer) {
+    IndividualDomain out = new IndividualDomain();
+
+    String customerId = customer.path("customerId").asText(null);
+    if (customerId != null) {
+      out.setId(customerId);
+      log.info("[PREPAID] Found customerId: {}", customerId);
+    }
+
+    String name = pickNameByOrder(customer);
+    if (!isBlank(name)) {
+      out.setName(name);
+      log.info("[PREPAID] Found name: {}", name);
+    }
+
+    return out;
+  }
 
   /**
    * Extracts a name value from a JSON node by checking the exact "name" field first,

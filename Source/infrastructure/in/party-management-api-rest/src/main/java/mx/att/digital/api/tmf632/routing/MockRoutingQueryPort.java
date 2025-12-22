@@ -27,4 +27,10 @@ public class MockRoutingQueryPort implements PartyQueryPort {
     public OrganizationDomain retrieveOrganization(String id, String fields) {
         return null;
     }
+
+    @Override
+    public IndividualDomain retrieveIndividualByMsisdn(String msisdn, String segment) {
+        // mock simple: devolver null
+        return null;
+    }
 }
