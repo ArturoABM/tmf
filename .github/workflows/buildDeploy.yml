@@ -328,7 +328,7 @@ jobs:
         uses: veracode/veracode-uploadandscan-action@0.2.11
         env:
           LC_ALL: "C.UTF-8"
-          LANG: "C.UTF-8"
+          LANG: "C.UTF-8" 
         with:
           appname: ${{vars.VERACODE_APPNAME}}
           createprofile: false
