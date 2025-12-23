@@ -2,7 +2,6 @@ package mx.att.digital.api.tmf632.services;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.ports.in.PartyQueryPort;
@@ -10,6 +9,8 @@ import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
+
+
 
 /**
  * Use case implementation for party query operations.
@@ -38,15 +39,15 @@ public class PartyQueryUseCase implements PartyQueryPort {
 
         switch (seg) {
             case "POSTPAID":
-                return safeGet(() -> postpaid.retrieveIndividual(id));
+                return postpaid.retrieveIndividual(id);
             case "PREPAID":
-                return safeGet(() -> prepaid.retrieveIndividual(id));
+                return prepaid.retrieveIndividual(id);
             default:
-                IndividualDomain p = safeGet(() -> postpaid.retrieveIndividual(id));
+                IndividualDomain p = postpaid.retrieveIndividual(id);
                 if (p != null) {
                     return p;
                 }
-                return safeGet(() -> prepaid.retrieveIndividual(id));
+                return prepaid.retrieveIndividual(id);
         }
     }
 
@@ -63,15 +64,15 @@ public class PartyQueryUseCase implements PartyQueryPort {
 
         switch (seg) {
             case "POSTPAID":
-                return safeGet(() -> postpaid.retrieveOrganization(id));
+                return postpaid.retrieveOrganization(id);
             case "PREPAID":
-                return safeGet(() -> prepaid.retrieveOrganization(id));
+                return prepaid.retrieveOrganization(id);
             default:
-                OrganizationDomain org = safeGet(() -> postpaid.retrieveOrganization(id));
+                OrganizationDomain org = postpaid.retrieveOrganization(id);
                 if (org != null) {
                     return org;
                 }
-                return safeGet(() -> prepaid.retrieveOrganization(id));
+                return prepaid.retrieveOrganization(id);
         }
     }
 
@@ -96,39 +97,17 @@ public class PartyQueryUseCase implements PartyQueryPort {
 
         switch (seg) {
             case "POSTPAID":
-                return safeGet(() -> postpaid.retrieveIndividualByCustomerdn(msisdn));
+                return postpaid.retrieveIndividualByCustomerdn(msisdn);
             case "PREPAID":
-                return safeGet(() -> prepaid.retrieveIndividualByMdn(msisdn));
+                return prepaid.retrieveIndividualByMdn(msisdn);
             default:
-                IndividualDomain p = safeGet(() -> postpaid.retrieveIndividualByCustomerdn(msisdn));
+                IndividualDomain p = postpaid.retrieveIndividualByCustomerdn(msisdn);
                 if (p != null) {
                     return p;
                 }
-                return safeGet(() -> prepaid.retrieveIndividualByMdn(msisdn));
+                return prepaid.retrieveIndividualByMdn(msisdn);
         }
     }
 
-    @SuppressWarnings("java:S1166")
-    private <T> T safeGet(SupplierWithException<T> supplier) {
-        try {
-            return supplier.get();
-        } catch (ConnectorRequestException e) {
-            log.error("[USE CASE] Connector error: {} - {}", e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        } catch (RuntimeException e) {
-            log.error("[USE CASE] Runtime error: {} - {}", e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        } catch (Exception e) {
-            log.error("[USE CASE] Unexpected checked error: {} - {}", e.getClass().getSimpleName(), e.getMessage());
-            throw new ConnectorRequestException(
-                    "Unexpected error in downstream connector",
-                    "connector call failed",
-                    e);
-        }
-    }
 
-    @FunctionalInterface
-    private interface SupplierWithException<T> {
-        T get();
-    }
 }
