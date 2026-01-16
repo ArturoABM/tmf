@@ -105,7 +105,7 @@ jobs:
       - name: Validate Golden Image
         working-directory: SRC/${{vars.POM_PATH}}
         run: |
-          if [[ $(grep "dkr.ecr.mx-central-1.amazonaws.com/goldenimages" Dockerfile) ]]
+          if [[ $(grep "${{vars.AWS_177890020059}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}/goldenimages" Dockerfile) ]]
           then
             echo "Uso de Golden Image"
             echo ":white_check_mark: Uso de Golden Image" >> $GITHUB_STEP_SUMMARY
@@ -116,36 +116,11 @@ jobs:
           fi
 
 
-#==========================MTCApproval 
-  MTCApproval:
-    needs: [Validations]
-    if: (contains(needs.*.result, 'success') && github.ref_name == 'A') || (contains(needs.*.result, 'success') && github.ref_name == 'F')
-    runs-on: ATTDP12-OCI
-    environment: MTC
-    steps:
-      - name: Artifacts to Deploy
-        run: |
-          echo "MTC autoriza el despliegue en ambiente ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
 
-
-
-#==========================OperationsApproval 
-  OperationsApproval:
-    needs: [MTCApproval]
-    if: (contains(needs.*.result, 'success') && github.ref_name == 'A') || (contains(needs.*.result, 'success') && github.ref_name == 'F')
-    runs-on: ATTDP12-OCI
-    environment: OPERACIONES
-    steps:
-      - name: Artifacts to Deploy
-        run: |
-          echo "Operaciones Pre-Productivo autoriza el despliegue en ambiente ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
-
-
-
-  #==========================Build
+#==========================Build
   Build:
-    needs: [MTCApproval, OperationsApproval]
-    if: always() && !contains(needs.*.result, 'failure')
+    needs: [Validations]
+    if: always() && contains(needs.Validations.result, 'success')
     runs-on: ATTDP12-OCI
     environment: ${{github.ref_name}}
     container:
@@ -156,7 +131,7 @@ jobs:
         password: ${{secrets.CONTAINER_REGISTRY_TOKEN_M53686}}
     outputs:
       jarName: ${{steps.sendVars.outputs.jarName}}
-      repoName: ${{steps.sendVars.outputs.repoName}}
+      version: ${{steps.sendVars.outputs.version}}
 
     steps:
       - name: Checkout Branch
@@ -305,30 +280,34 @@ jobs:
       - name: Print Sonar Qube URL
         if: always()
         run: |
-          echo "SonarQube:"
-          echo "${{vars.SONAR_PROJECT_KEY}} ${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=E"
-          echo "SonarQube:" >> $GITHUB_STEP_SUMMARY
-          echo "${{vars.SONAR_PROJECT_KEY}} ${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=E" >> $GITHUB_STEP_SUMMARY
+          echo "SonarQube: ${{vars.SONAR_PROJECT_KEY}}"
+          echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=E"
+          echo "SonarQube: ${{vars.SONAR_PROJECT_KEY}}" >> $GITHUB_STEP_SUMMARY
+          echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=E" >> $GITHUB_STEP_SUMMARY
 
       - name: Delete Sandbox Veracode
         if: github.ref_name == 'E'
+        uses: veracode/veracode-sandboxes-helper@v1.0.0
         env:
           VERACODE_API_ID: ${{secrets.VERACODE_VID_M59701}}
           VERACODE_API_SECRET: ${{secrets.VERACODE_VKEY_M59701}}
-        uses: veracode/veracode-sandboxes-helper@v1.0.0
-        continue-on-error: true
+          LC_ALL: "C.UTF-8"
+          LANG: "C.UTF-8"
         with:
           activity: "remove-sandbox"
           app-name: ${{vars.VERACODE_APPNAME}}
           clean-amount: "1"
           sandbox-name: ${{github.ref_name}}
+        continue-on-error: true
 
       - name: Veracode Upload And Scan
         if: github.ref_name == 'E'
         uses: veracode/veracode-uploadandscan-action@0.2.11
         env:
+          VERACODE_API_ID: ${{secrets.VERACODE_VID_M59701}}
+          VERACODE_API_SECRET: ${{secrets.VERACODE_VKEY_M59701}}
           LC_ALL: "C.UTF-8"
-          LANG: "C.UTF-8" 
+          LANG: "C.UTF-8"
         with:
           appname: ${{vars.VERACODE_APPNAME}}
           createprofile: false
@@ -343,10 +322,10 @@ jobs:
       - name: Print Veracode URL
         if: always()
         run: |
-          echo "Veracode:"
-          echo "${{vars.VERACODE_APPNAME}} ${{vars.VERACODE_URL}}"
-          echo "Veracode:" >> $GITHUB_STEP_SUMMARY
-          echo "${{vars.VERACODE_APPNAME}} ${{vars.VERACODE_URL}}" >> $GITHUB_STEP_SUMMARY
+          echo "Veracode: ${{vars.VERACODE_APPNAME}}"
+          echo "${{vars.VERACODE_URL}}"
+          echo "Veracode: ${{vars.VERACODE_APPNAME}}" >> $GITHUB_STEP_SUMMARY
+          echo "${{vars.VERACODE_URL}}" >> $GITHUB_STEP_SUMMARY
      
       - name: Get Repo Name
         run: |
@@ -355,6 +334,11 @@ jobs:
       - name: get JAR Name
         run: |
           echo "JAR_NAME=$(echo "${{env.REPO_NAME}}" | cut -d '-' -f 3-).jar" >> $GITHUB_ENV
+      
+      - name: Get version from pom.xml
+        working-directory: SRC/${{vars.POM_PATH}}
+        run: |
+          echo "VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
 
       - name: Share artifact
         uses: actions/upload-artifact@v4
@@ -367,6 +351,7 @@ jobs:
         id: sendVars
         run: |
           echo "jarName=${{env.JAR_NAME}}" >> $GITHUB_OUTPUT
+          echo "version=${{env.VERSION}}" >> $GITHUB_OUTPUT
 
 
 
@@ -376,13 +361,17 @@ jobs:
     if: always() && contains(needs.Build.result, 'success')
     runs-on: ATTDP12-OCI
     environment: ${{github.ref_name}}
+    outputs:
+      version: ${{steps.sendVars.outputs.version}}
     steps:
       - env:
           jarName: ${{needs.Build.outputs.jarName}}
+          version: ${{needs.Build.outputs.version}}
         run: |
           echo "######VARS RECEIVED######"
           echo "Componente compilado: $jarName"
           echo "JAR_NAME=$jarName" >> $GITHUB_ENV
+          echo "VERSION=$version" >> $GITHUB_ENV
 
       - name: Checkout Branch
         uses: actions/checkout@v4
@@ -396,17 +385,6 @@ jobs:
           name: ${{env.JAR_NAME}}
           path: SRC/${{vars.POM_PATH}}/boot/target
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{secrets.M59702_AWS_ACCESS_KEY_ID}}
-          aws-secret-access-key: ${{secrets.M59702_AWS_SECRET_ACCESS_KEY}}
-          aws-region: ${{vars.AWS_REGION_MX_CENTRAL_1}}
-
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
-
       - name: Get Repo Name
         run: |
           echo "REPO_NAME=${GITHUB_REPOSITORY#*/}" >> $GITHUB_ENV
@@ -414,24 +392,29 @@ jobs:
       - name: ENV_NAME Upper to Lower
         run: |
           echo "ENV_NAME_LOWER=$(echo "${{github.ref_name}}" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
-
-      - name: Get version from pom.xml
-        working-directory: SRC/${{vars.POM_PATH}}
-        run: |
-          echo "VERSION_POM=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
       
       - name: Get Short SHA
         run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> $GITHUB_ENV
 
       - name: Create REGISTRY, REPO & TAG
         run: |
-          echo "REGISTRY_ECR=${{vars.AWS_CUENTA}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZONWS_COM}}" >> $GITHUB_ENV
+          echo "REGISTRY_ECR=${{vars.AWS_CUENTA_RECURSOS_COMPARTIDOS}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}" >> $GITHUB_ENV
           echo "REPO_ECR=${{env.ENV_NAME_LOWER}}/${{env.REPO_NAME}}" >> $GITHUB_ENV
-          echo "TAG=$VERSION_POM-$SHORT_SHA.${{github.run_number}}" >> $GITHUB_ENV
+          echo "TAG=$VERSION-$SHORT_SHA.${{github.run_number}}" >> $GITHUB_ENV
           
       - name: Print REGISTRY, REPO & TAG
         run: |
           echo "$REGISTRY_ECR/$REPO_ECR:$TAG"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{secrets.M59702_AWS_AK_177890020059}}
+          aws-secret-access-key: ${{secrets.M59702_AWS_SK_177890020059}}
+          aws-region: ${{vars.AWS_REGION_MX_CENTRAL_1}}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
 
       - name: Docker Build & Tag
         working-directory: SRC/${{vars.POM_PATH}}
@@ -439,6 +422,25 @@ jobs:
           docker build -t $REGISTRY_ECR/$REPO_ECR:$TAG .
           echo "Imagen Creada:"
           echo "$REGISTRY_ECR/$REPO_ECR:$TAG"
+
+      - name: Configure AWS credentials PRODUCCION
+        if: github.ref_name == 'PRODUCCION'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{secrets.M42601_AWS_AK_980470869934}}
+          aws-secret-access-key: ${{secrets.M42601_AWS_SK_980470869934}}
+          aws-region: ${{vars.AWS_REGION_MX_CENTRAL_1}}
+      
+      - name: Configure AWS credentials PREPRODUCTIVO
+        if: github.ref_name != 'PRODUCCION'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{secrets.M59702_AWS_AK_177890020059}}
+          aws-secret-access-key: ${{secrets.M59702_AWS_SK_177890020059}}
+          aws-region: ${{vars.AWS_REGION_MX_CENTRAL_1}}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
 
       - name: Docker Push
         run: |
@@ -451,15 +453,47 @@ jobs:
         run: |
           docker rmi $REGISTRY_ECR/$REPO_ECR:$TAG
 
+      - name: Send Vars
+        if: always()
+        id: sendVars
+        run: |
+          echo "version=${{env.VERSION}}" >> $GITHUB_OUTPUT
+
+
+
+#==========================OperationsApproval 
+  OperationsApproval:
+    needs: [PushImage]
+    if: always() && ( contains(needs.PushImage.result, 'success') && (github.ref_name == 'A' || github.ref_name == 'F') )
+    runs-on: ATTDP12-OCI
+    environment: OPERACIONES
+    steps:
+      - name: Aprobación Operaciones
+        run: |
+          echo "Operaciones Pre-Productivo autoriza el despliegue en ambiente ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
+
 
 
 #==========================Update GitOps
   UpdateGitOps:
-    needs: [ PushImage ]
+    needs: [ PushImage, OperationsApproval ]
     if: always() && contains(needs.PushImage.result, 'success')
     runs-on: ATTDP12-OCI
     environment: ${{github.ref_name}}
+    container:
+      image: ${{vars.DOCKER_IMAGE_JDK21_MVN39}}
+      options: --user root
+      credentials:
+        username: ${{vars.CONTAINER_REGISTRY_USR_M53686}}
+        password: ${{secrets.CONTAINER_REGISTRY_TOKEN_M53686}}
     steps:
+      - env:
+          version: ${{needs.PushImage.outputs.version}}
+        run: |
+          echo "######VARS RECEIVED######"
+          echo "VERSION=$version"
+          echo "VERSION=$version" >> $GITHUB_ENV
+
       - name: Checkout Branch
         uses: actions/checkout@v4
         with:
@@ -475,19 +509,14 @@ jobs:
         run: |
           echo "ENV_NAME_LOWER=$(echo "${{github.ref_name}}" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       
-      - name: Get version from pom.xml
-        working-directory: SRC/${{vars.POM_PATH}}
-        run: |
-          echo "VERSION_POM=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
-      
       - name: Get Short SHA
         run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> $GITHUB_ENV
       
       - name: Create REGISTRY, REPO & TAG
         run: |
-          echo "REGISTRY_ECR=${{vars.AWS_CUENTA}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZONWS_COM}}" >> $GITHUB_ENV
+          echo "REGISTRY_ECR=${{vars.AWS_CUENTA_RECURSOS_COMPARTIDOS}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}" >> $GITHUB_ENV
           echo "REPO_ECR=${{env.ENV_NAME_LOWER}}/${{env.REPO_NAME}}" >> $GITHUB_ENV
-          echo "TAG=$VERSION_POM-$SHORT_SHA.${{github.run_number}}" >> $GITHUB_ENV
+          echo "TAG=$VERSION-$SHORT_SHA.${{github.run_number}}" >> $GITHUB_ENV
 
       - name: Clone Repo gitOps PRODUCCION
         if: github.ref_name == 'PRODUCCION'
@@ -500,7 +529,7 @@ jobs:
           fetch-depth: 1
       
       - name: Clone Repo gitOps PREPRODUCTIVO
-        if: github.ref_name == 'E' || github.ref_name == 'A' || github.ref_name == 'F'
+        if: github.ref_name != 'PRODUCCION'
         uses: actions/checkout@v4
         with:
           repository: ${{vars.GH_REPO_GITOPS}}
@@ -514,7 +543,7 @@ jobs:
         run: |
           echo "============values-${{github.ref_name}}.yaml ORIGINAL============"
           cat values-${{github.ref_name}}.yaml
-          sed -i 's/repository:.*/repository:\ ${{vars.AWS_CUENTA}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZONWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
+          sed -i 's/repository:.*/repository:\ ${{vars.AWS_CUENTA_177890020059}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZONWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
           sed -i 's/tag:.*/tag:\ \"${{env.TAG}}\"/g' "values-${{github.ref_name}}.yaml"
           echo -e "\n============values-${{github.ref_name}}.yaml ACTUALIZADO============"
           cat values-${{github.ref_name}}.yaml
@@ -525,15 +554,22 @@ jobs:
           git config user.name "${{vars.M59701_USR}}"
           git config user.email "${{vars.M59701_MAIL}}"
           git add "values-${{github.ref_name}}.yaml"
-          git commit -m "$REGISTRY_ECR/$REPO_ECR:$TAG"
+          git commit -m "${{vars.AWS_CUENTA_RECURSOS_COMPARTIDOS}} | $REPO_ECR:$TAG"
           git push origin HEAD
       
       - name: URL ArgoCD
         run: |
-          echo "Continua en ArgoCD para revisar el estado del despliegue en ambiente ${{github.ref_name}}"
-          echo "https://aws-argocd.pre-prod.mx.att.com/"
-          echo "Continua en ArgoCD para revisar el estado del despliegue en ambiente ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
-          echo "https://aws-argocd.pre-prod.mx.att.com/" >> $GITHUB_STEP_SUMMARY
+          if [[ ${{github.ref_name}} == "PRODUCCION" ]]; then
+            echo "Continua en ArgoCD Productivo para revisar el estado del despliegue en ambiente ${{github.ref_name}}"
+            echo "https://aws-argocd.web.mx.att.com/"
+            echo "Continua en ArgoCD Productivo para revisar el estado del despliegue en ambiente ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
+            echo "https://aws-argocd.web.mx.att.com/" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Continua en ArgoCD para revisar el estado del despliegue en ambiente ${{github.ref_name}}"
+            echo "https://aws-argocd.pre-prod.mx.att.com/"
+            echo "Continua en ArgoCD para revisar el estado del despliegue en ambiente ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
+            echo "https://aws-argocd.pre-prod.mx.att.com/" >> $GITHUB_STEP_SUMMARY
+          fi
       
       - name: Send Finish Email
         run: |
@@ -641,8 +677,8 @@ jobs:
 
 #==========================OperationsApproval 
   OperationsLiberacionCC:
-    needs: [UpdateGitOps]
-    if: always() && !contains(needs.*.result, 'failure') && github.ref_name == 'PRODUCCION'
+    needs: [ UpdateGitOps ]
+    if: always() && contains(needs.UpdateGitOps.result, 'success') && github.ref_name == 'PRODUCCION'
     runs-on: ATTDP12-OCI
     environment: OPERACIONES
     steps:
@@ -651,10 +687,10 @@ jobs:
           echo "Operaciones Pre-Productivo valida componentes para su despliegue en ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
 
 
-# ========================Failure Mail
+#========================Failure Mail
   FailureMail:
-    needs: [PushImage, UpdateGitOps, OperationsLiberacionCC]
-    if: always() && !contains(needs.*.result, 'success')
+    needs: [ OperationsLiberacionCC ]
+    if: always() && contains(needs.*.result, 'failure')
     runs-on: ATTDP12-OCI
     environment: ${{github.ref_name}}
     container:
