@@ -225,5 +225,5 @@
     <module>boot</module>
     <module>application</module>
     <module>logging-core</module>
-  </modules>
+  </modules> 
 </project>
