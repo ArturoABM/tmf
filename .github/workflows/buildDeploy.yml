@@ -132,6 +132,7 @@ jobs:
     outputs:
       jarName: ${{steps.sendVars.outputs.jarName}}
       version: ${{steps.sendVars.outputs.version}}
+      md5Value: ${{steps.sendVars.outputs.md5Value}}
 
     steps:
       - name: Checkout Branch
@@ -254,6 +255,15 @@ jobs:
           pwd
           ls -la
 
+      - name: MD5 Artifact
+        working-directory: SRC/${{vars.POM_PATH}}/boot/target
+        run: |
+          echo "MD5 Build"
+          echo "$(md5sum *.jar| awk '{print $1}')"
+          echo "MD5 Build" >> $GITHUB_STEP_SUMMARY
+          echo "$(md5sum *.jar| awk '{print $1}')" >> $GITHUB_STEP_SUMMARY
+          echo "MD5_VALUE=$(md5sum *.jar| awk '{print $1}')" >> $GITHUB_ENV
+
       - name: SonarQube Scan
         if: github.ref_name == 'E'
         uses: SonarSource/sonarqube-scan-action@v6.0.0
@@ -270,6 +280,7 @@ jobs:
               -Dsonar.sources=.
               -Dsonar.java.binaries=.
               -Dsonar.att.view.type=dev
+              -Dsonar.ws.timeout=600
               -Dsonar.qualitygate.wait=true
               -Dsonar.scanner.proxyHost=${{vars.PROXY_PROD_IP}}
               -Dsonar.scanner.proxyPort=${{vars.PROXY_PROD_PORT}}
@@ -352,6 +363,7 @@ jobs:
         run: |
           echo "jarName=${{env.JAR_NAME}}" >> $GITHUB_OUTPUT
           echo "version=${{env.VERSION}}" >> $GITHUB_OUTPUT
+          echo "md5Value=$MD5_VALUE" >> $GITHUB_OUTPUT
 
 
 
@@ -367,11 +379,15 @@ jobs:
       - env:
           jarName: ${{needs.Build.outputs.jarName}}
           version: ${{needs.Build.outputs.version}}
+          md5value: ${{needs.Build.outputs.md5value}}
         run: |
           echo "######VARS RECEIVED######"
           echo "Componente compilado: $jarName"
           echo "JAR_NAME=$jarName" >> $GITHUB_ENV
           echo "VERSION=$version" >> $GITHUB_ENV
+          echo "MD5 Build : $md5value"
+          echo "MD5 Build : $md5value" >> $GITHUB_STEP_SUMMARY
+          echo "md5Value=$md5value" >> $GITHUB_ENV
 
       - name: Checkout Branch
         uses: actions/checkout@v4
@@ -384,6 +400,25 @@ jobs:
         with:
           name: ${{env.JAR_NAME}}
           path: SRC/${{vars.POM_PATH}}/boot/target
+
+      - name: MD5 Artifact Downloaded
+        working-directory: SRC/${{vars.POM_PATH}}/boot/target
+        run: |
+          echo "MD5 Downloaded : $(md5sum *.jar| awk '{print $1}')"
+          echo "MD5 Downloaded : $(md5sum *.jar| awk '{print $1}')" >> $GITHUB_STEP_SUMMARY
+          echo "MD5_VALUE_DOWNLOADED=$(md5sum *.jar| awk '{print $1}')" >> $GITHUB_ENV
+      
+      - name: Validate Artifacts (Build vs Downloaded)
+        if: github.ref_name != 'PRODUCCION' || github.ref_name != 'HOT-FIX'
+        run: |
+          if [ $md5Value == $MD5_VALUE_DOWNLOADED ]; then
+            echo "Las firmas son iguales" 
+            echo "Las firmas son iguales"  >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Las firmas NO son iguales" 
+            echo "Las firmas NO son iguales" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
 
       - name: Get Repo Name
         run: |
@@ -427,8 +462,8 @@ jobs:
         if: github.ref_name == 'PRODUCCION'
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{secrets.M42601_AWS_AK_980470869934}}
-          aws-secret-access-key: ${{secrets.M42601_AWS_SK_980470869934}}
+          aws-access-key-id: ${{secrets.M59702_AWS_AK_980470869934}}
+          aws-secret-access-key: ${{secrets.M59702_AWS_SK_980470869934}}
           aws-region: ${{vars.AWS_REGION_MX_CENTRAL_1}}
       
       - name: Configure AWS credentials PREPRODUCTIVO
@@ -543,7 +578,7 @@ jobs:
         run: |
           echo "============values-${{github.ref_name}}.yaml ORIGINAL============"
           cat values-${{github.ref_name}}.yaml
-          sed -i 's/repository:.*/repository:\ ${{vars.AWS_CUENTA_177890020059}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZONWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
+          sed -i 's/repository:.*/repository:\ ${{vars.AWS_CUENTA_RECURSOS_COMPARTIDOS}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
           sed -i 's/tag:.*/tag:\ \"${{env.TAG}}\"/g' "values-${{github.ref_name}}.yaml"
           echo -e "\n============values-${{github.ref_name}}.yaml ACTUALIZADO============"
           cat values-${{github.ref_name}}.yaml
@@ -690,7 +725,7 @@ jobs:
 #========================Failure Mail
   FailureMail:
     needs: [ OperationsLiberacionCC ]
-    if: always() && contains(needs.*.result, 'failure')
+    if: always() && ( contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') )
     runs-on: ATTDP12-OCI
     environment: ${{github.ref_name}}
     container:
