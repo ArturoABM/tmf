@@ -1,0 +1,47 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  application:
+    name: party-management-test
+
+  # H2 en memoria, emulando PostgreSQL
+  datasource:
+    url: jdbc:h2:mem:repo_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      # Mantén el dialecto de Postgres para emular tipos SQL
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # En unit tests, NO migres (si necesitas migraciones, ve a la sección B)
+  flyway:
+    enabled: false
+
+# Desactiva springdoc en tests (no aporta a unit tests y evita peso/errores)
+springdoc:
+  api-docs:
+    enabled: false
+
+# Evita cualquier ruido o dependencia de security en unit tests
+
+
+# Logging básico
+logging:
+  level:
+    org.springframework.security: WARN
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: WARN
+
+server:
+  port: 0
+management:
+  endpoints:
+    web:
+      exposure:
+        include: [ "health" ]

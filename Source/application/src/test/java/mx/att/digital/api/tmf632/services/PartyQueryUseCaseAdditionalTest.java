@@ -1,0 +1,54 @@
+package mx.att.digital.api.tmf632.services;
+
+import mx.att.digital.api.tmf632.models.IndividualDomain;
+import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
+import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class PartyQueryUseCaseAdditionalTest {
+
+  @Mock PostpaidConnectorPort postpaid;
+  @Mock PrepaidConnectorPort  prepaid;
+
+  @InjectMocks PartyQueryUseCase useCase;
+
+  @Test
+  void retrieveOrganization_both_fallback_to_prepaid() {
+    when(postpaid.retrieveOrganization("AC")).thenReturn(null);
+    OrganizationDomain org = new OrganizationDomain("AC", null, null, null, null, false);
+    when(prepaid.retrieveOrganization("AC")).thenReturn(org);
+
+    OrganizationDomain out = useCase.retrieveOrganization("AC", "both");
+    assertSame(org, out);
+    verify(postpaid).retrieveOrganization("AC");
+    verify(prepaid).retrieveOrganization("AC");
+  }
+
+  @Test
+  void retrieveOrganization_blank_id_returns_null() {
+    assertNull(useCase.retrieveOrganization(" ", "prepaid"));
+    verifyNoInteractions(postpaid, prepaid);
+  }
+
+  @Test
+  void retrieveIndividual_unknown_segment_behaves_as_both() {
+    when(postpaid.retrieveIndividual("ID")).thenReturn(null);
+    IndividualDomain ind = new IndividualDomain("ID", null, null, null, null, null, null, null);
+    when(prepaid.retrieveIndividual("ID")).thenReturn(ind);
+
+    IndividualDomain out = useCase.retrieveIndividual("ID", "unknown");
+    assertSame(ind, out);
+    verify(postpaid).retrieveIndividual("ID");
+    verify(prepaid).retrieveIndividual("ID");
+  }
+}

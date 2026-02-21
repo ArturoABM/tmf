@@ -1,0 +1,302 @@
+[
+  {
+    "attribute": "customer",
+    "type": "Object",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.customerId",
+    "type": "String",
+    "system": "user.objectId",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.type",
+    "type": "String",
+    "system": "Individual",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.baseType",
+    "type": "String",
+    "system": "Party",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.custSubType",
+    "type": "String",
+    "system": "subscription.attr.billingSubType",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.custType",
+    "type": "String",
+    "system": "subscription.attr.billingType",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.status",
+    "type": "String",
+    "system": "user.statusDescription",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.platform",
+    "type": "String",
+    "system": "matrixx",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.name",
+    "type": "String",
+    "system": "user.firstName",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.rfc",
+    "type": "String",
+    "system": "user.attr.fFC",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.gender",
+    "type": "String",
+    "system": "user.attr.gender",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.countryOfBirth",
+    "type": "String",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.nationality",
+    "type": "String",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.maritalStatus",
+    "type": "String",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.birthdate",
+    "type": "String",
+    "system": "user.birthday",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.givenName",
+    "type": "String",
+    "system": "user.firstName",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.preferredGivenName",
+    "type": "String",
+    "system": "user.firstName",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.familyName",
+    "type": "String",
+    "system": "user.attr.lastName1",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.legalName",
+    "type": "String",
+    "system": "user.attr.lastName2",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.middleName",
+    "type": "String",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.fullName",
+    "type": "String",
+    "system": "user.attr.customerName",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.formattedName",
+    "type": "String",
+    "system": "user.attr.customerName",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.products",
+    "type": "Array",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.product.subscriptionID",
+    "type": "String",
+    "system": "subscription.objectId",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.product.baseOfferID",
+    "type": "String",
+    "system": "subscription.attr.baseOfferId",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.product.baseOfferName",
+    "type": "String",
+    "system": "subscription.attr.baseOffer",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.product.msisdn",
+    "type": "String",
+    "system": "subscription.externalId",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.product.subscriptionStatus",
+    "type": "String",
+    "system": "subscription.statusDescription",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.address",
+    "type": "Array",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.address.addressType",
+    "type": "String",
+    "system": "primaryAddress / taxAddress",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.address.street",
+    "type": "String",
+    "system": "user.attr,street",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.address.externalNumber",
+    "type": "String",
+    "system": "user.attr.outdoorNumber",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.address.neighbourhood",
+    "type": "String",
+    "system": "user.attr.colony",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.address.city",
+    "type": "String",
+    "system": "user.attr.city",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.address.zipCode",
+    "type": "String",
+    "system": "user.attr.zipecode",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.address.state",
+    "type": "String",
+    "system": "user.attr.state",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.address.country",
+    "type": "String",
+    "system": "user.attr.country",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts",
+    "type": "Array",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.name",
+    "type": "String",
+    "system": "user.FirstName",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.middlename",
+    "type": "String",
+    "system": "user.attr.secondName",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.familyname",
+    "type": "String",
+    "system": "user.attr.lastName1",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.secondfamilyname",
+    "type": "String",
+    "system": "users.attr.lastName2",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.personalId",
+    "type": "Object",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.personalId.type",
+    "type": "String",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.personalId.value",
+    "type": "String",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.contactMedium",
+    "type": "Array",
+    "system": "",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.contactMedium.type",
+    "type": "String",
+    "system": "phone / email",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.contactMedium.value",
+    "type": "String",
+    "system": "user.contactPhoneNumber\nuser.contactEmail",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.contactMedium.startdatetime",
+    "type": "String",
+    "system": "sysdate",
+    "comments": ""
+  },
+  {
+    "attribute": "customer.contacts.contactMedium.enddatetime",
+    "type": "String",
+    "system": "sysdate+7300",
+    "comments": ""
+  }
+]
