@@ -17,7 +17,7 @@ import lombok.*;
   @JsonSubTypes.Type(value = IndividualRequest.class, name = "Individual")
 })
 @Data @NoArgsConstructor @AllArgsConstructor
-public abstract class PartyRequest {
+public abstract class AbstractPartyRequest {
   @JsonProperty("@type") private String type;
   @JsonProperty("@baseType") private String baseType;
   @JsonProperty("@schemaLocation")  private String schemaLocation;

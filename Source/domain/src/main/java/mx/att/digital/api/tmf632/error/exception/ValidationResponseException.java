@@ -27,7 +27,8 @@ public class ValidationResponseException extends RuntimeException {
      * @param code    the code
      * @param reason  the reason
      * @param details the details
-     * @param cause   the underlying exception/NullPointerException that triggered this validation error;  used to preserve                the original stack trace for better error tracking
+     * @param cause   the underlying exception/NullPointerException that triggered 
+     * this validation error;  used to preserve the original stack trace for better error tracking
      */
     public ValidationResponseException(String code, String reason, String details,
 			NullPointerException cause) {
@@ -44,7 +45,8 @@ public class ValidationResponseException extends RuntimeException {
      * @param code    the error code representing the specific validation error
      * @param reason  a brief explanation of the validation failure
      * @param details additional context or information about the error
-     * @param cause   the underlying exception/ReflectiveOperationException that triggered  this validation error; used to preserve                the original stack trace for better error tracking
+     * @param cause   the underlying exception/ReflectiveOperationException that triggered  this 
+     *                validation error; used to preserve the original stack trace for better error tracking
      */
     public ValidationResponseException(String code, String reason,
 			String details, ReflectiveOperationException cause) {

@@ -111,10 +111,12 @@ public class PartyController {
       }
       log.info("[CONTROLLER] ✅ IndividualCIM2 found: {}", id);
 
-      if(userConn != null)
-         log.info("[CONTROLLER] ✅ IndividualConnectorfound: {}", id);
+        if (userConn == null) {
+        } else {
+            log.info("[CONTROLLER] ✅ IndividualConnectorfound: {}", id);
+        }
 
-      IndividualNew dto = responseAdapter.toIndividualDto(userCIM2, userConn);
+        IndividualNew dto = responseAdapter.toIndividualDto(userCIM2, userConn);
 
       return ResponseEntity.ok(dto);
   }
@@ -144,10 +146,12 @@ public class PartyController {
       
       log.info("[CONTROLLER] ✅ IndividualCIM2 delete: {}", id);
 
-      if(userConn != null)
-         log.info("[CONTROLLER] ✅ IndividualConnector delete: {}", id);
+        if (userConn == null) {
+        } else {
+            log.info("[CONTROLLER] ✅ IndividualConnector delete: {}", id);
+        }
 
-      IndividualNew dto = responseAdapter.toIndividualDto(userCIM2);
+        IndividualNew dto = responseAdapter.toIndividualDto(userCIM2);
 
       return ResponseEntity.ok(dto);
   }

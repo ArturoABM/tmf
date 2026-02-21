@@ -16,17 +16,9 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * The type Party query use case roi auto smoke test 4.
- */
 @ExtendWith(MockitoExtension.class)
 class PartyQueryUseCaseRoiAutoSmokeTest4 {
-    /**
-     * Exercise public api by reflection.
-     *
-     * @throws Exception the exception
-     */
-    @Test
+  @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.services.PartyQueryUseCase");
     Object instance = newInstance(clz);

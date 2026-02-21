@@ -15,30 +15,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-/**
- * The type Party service use case test.
- */
 @ExtendWith(MockitoExtension.class)
 class PartyServiceUseCaseTest {
 
-    /**
-     * The Postpaid.
-     */
-    @Mock PostpaidConnectorPort postpaid;
-    /**
-     * The Prepaid.
-     */
-    @Mock PrepaidConnectorPort  prepaid;
+  @Mock PostpaidConnectorPort postpaid;
+  @Mock PrepaidConnectorPort  prepaid;
 
-    /**
-     * The Service.
-     */
-    @InjectMocks PartyServiceUseCase service;
+  @InjectMocks PartyServiceUseCase service;
 
-    /**
-     * Retrieve individual postpaid only.
-     */
-    @Test
+  @Test
   void retrieveIndividual_postpaid_only() {
     when(postpaid.retrieveIndividual("1")).thenReturn(new IndividualDomain("1", null, null, null, null, null, null, null));
     var out = service.retrieveIndividual("1", "postpaid");
@@ -47,10 +32,7 @@ class PartyServiceUseCaseTest {
     verify(prepaid, never()).retrieveIndividual(anyString());
   }
 
-    /**
-     * Retrieve individual both fallback to prepaid.
-     */
-    @Test
+  @Test
   void retrieveIndividual_both_fallback_to_prepaid() {
     when(postpaid.retrieveIndividual("1")).thenReturn(null);
     when(prepaid.retrieveIndividual("1")).thenReturn(new IndividualDomain("1", null, null, null, null, null, null, null));
@@ -60,10 +42,7 @@ class PartyServiceUseCaseTest {
     verify(prepaid).retrieveIndividual("1");
   }
 
-    /**
-     * Retrieve organization prepaid only.
-     */
-    @Test
+  @Test
   void retrieveOrganization_prepaid_only() {
     when(prepaid.retrieveOrganization("AC")).thenReturn(new OrganizationDomain("AC", null, null, null, null, false));
     var out = service.retrieveOrganization("AC", "prepaid");
@@ -72,10 +51,7 @@ class PartyServiceUseCaseTest {
     verify(postpaid, never()).retrieveOrganization(anyString());
   }
 
-    /**
-     * Retrieve individual invalid id returns null.
-     */
-    @Test
+  @Test
   void retrieveIndividual_invalid_id_returns_null() {
     assertNull(service.retrieveIndividual(" ", "postpaid"));
     verifyNoInteractions(postpaid, prepaid);

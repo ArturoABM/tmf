@@ -11,17 +11,9 @@ import java.lang.reflect.Modifier;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * The type Party query use case roi smoke test.
- */
 @ExtendWith(MockitoExtension.class)
 class PartyQueryUseCaseRoiSmokeTest {
-    /**
-     * Exercise public api by reflection.
-     *
-     * @throws Exception the exception
-     */
-    @Test
+  @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.services.PartyQueryUseCase");
     Object instance = newInstance(clz);
