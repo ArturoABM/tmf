@@ -2,10 +2,6 @@ package mx.att.digital.api.tmf632.ports.in;
 
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 
 /**
  * Port interface for querying party information.
@@ -40,14 +36,4 @@ public interface PartyQueryPort {
    * @return the individual domain object, or null if not found
    */
   IndividualDomain retrieveIndividualByMsisdn(String msisdn, String segment);
-
-  
-    UserCIM2 retrieveUserFromSCIM2(String id);
-
-    UserDeleteCIM2 deleteUserFromSCIM2(String id);
-
-    UserConnector retrieveUserByIdFromConnector(String id);
-
-    UserConnectorDelete deleteUserByIdFromConnector(String id);
-
 }

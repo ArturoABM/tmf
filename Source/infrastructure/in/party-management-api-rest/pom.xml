@@ -61,13 +61,7 @@
 		  <groupId>org.apache.httpcomponents.client5</groupId>
 		  <artifactId>httpclient5</artifactId>
 		</dependency>
-	
-   <dependency>
-     <groupId>javax</groupId>
-     <artifactId>javaee-api</artifactId>
-     <version>8.0.1</version>
-   </dependency>
- </dependencies>
+	</dependencies>
 	<profiles>
 		<profile>
 			<id>default</id>

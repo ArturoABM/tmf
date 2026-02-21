@@ -34,6 +34,18 @@ class PartyControllerTest {
   }
 
   @Test
+  void individual_ok() throws Exception {
+    when(queryPort.retrieveIndividual(eq("123"), isNull())).thenReturn(new IndividualDomain());
+    Individual dto = new Individual();
+    dto.setId("123");
+    when(responseAdapter.toIndividualDto(any(IndividualDomain.class), isNull())).thenReturn(dto);
+
+    mvc.perform(get("/partyManagement/v5/individual/123"))
+       .andExpect(status().isOk())
+       .andExpect(jsonPath("$.id").value("123"));
+  }
+
+  @Test
   void organization_not_found() throws Exception {
     when(queryPort.retrieveOrganization(eq("ACME"), isNull())).thenReturn(null);
 
