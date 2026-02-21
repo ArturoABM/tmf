@@ -2,8 +2,11 @@ package mx.att.digital.api.tmf632.services;
 
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
+import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,6 +18,8 @@ public class PartyQueryUseCaseTest {
 
   private PrepaidConnectorPort prepaid;
   private PostpaidConnectorPort postpaid;
+  private CustomSCIM2ConnectorPort customSCIM2;
+  private UserConnectorPort userConn;
 
   private PartyQueryUseCase useCase;
 
@@ -22,7 +27,10 @@ public class PartyQueryUseCaseTest {
   void setup() {
     prepaid = mock(PrepaidConnectorPort.class);
     postpaid = mock(PostpaidConnectorPort.class);
-    useCase = new PartyQueryUseCase(prepaid, postpaid);
+    customSCIM2 = mock(CustomSCIM2ConnectorPort.class);
+    userConn = mock(UserConnectorPort.class);
+    
+    useCase = new PartyQueryUseCase(prepaid, postpaid, customSCIM2, userConn);
   }
 
   @Test
