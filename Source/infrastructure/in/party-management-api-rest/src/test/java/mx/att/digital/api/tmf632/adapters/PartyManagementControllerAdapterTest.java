@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+/**
+ * The type Party management controller adapter test.
+ */
 @ExtendWith(MockitoExtension.class)
 class PartyManagementControllerAdapterTest {
 
@@ -25,12 +28,18 @@ class PartyManagementControllerAdapterTest {
 
   private PartyManagementControllerAdapter adapter;
 
-  @BeforeEach
+    /**
+     * Sets up.
+     */
+    @BeforeEach
   void setUp() {
     adapter = new PartyManagementControllerAdapter(partyMapper);
   }
 
-  @Test
+    /**
+     * Create response individual with initialized status returns ok.
+     */
+    @Test
   void createResponseIndividual_withInitializedStatus_returnsOk() {
     IndividualDomain domain = IndividualDomain.builder()
         .status(IndividualStateTypeDomain.INITIALIZED)
@@ -45,7 +54,10 @@ class PartyManagementControllerAdapterTest {
     assertNotNull(response.getBody());
   }
 
-  @Test
+    /**
+     * Create response individual with validated status returns ok.
+     */
+    @Test
   void createResponseIndividual_withValidatedStatus_returnsOk() {
     IndividualDomain domain = IndividualDomain.builder()
         .status(IndividualStateTypeDomain.VALIDATED)
@@ -60,7 +72,10 @@ class PartyManagementControllerAdapterTest {
     assertNotNull(response.getBody());
   }
 
-  @Test
+    /**
+     * Create response individual with deceased status returns not found.
+     */
+    @Test
   void createResponseIndividual_withDeceasedStatus_returnsNotFound() {
     IndividualDomain domain = IndividualDomain.builder()
         .status(IndividualStateTypeDomain.DECEASED)
@@ -71,7 +86,10 @@ class PartyManagementControllerAdapterTest {
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
   }
 
-  @Test
+    /**
+     * Create response individual with null status returns not found.
+     */
+    @Test
   void createResponseIndividual_withNullStatus_returnsNotFound() {
     IndividualDomain domain = IndividualDomain.builder()
         .status(null)
@@ -82,14 +100,20 @@ class PartyManagementControllerAdapterTest {
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
   }
 
-  @Test
+    /**
+     * Create response individual with null domain returns not found.
+     */
+    @Test
   void createResponseIndividual_withNullDomain_returnsNotFound() {
     ResponseEntity<Individual> response = adapter.createResponseIndividual(null);
 
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
   }
 
-  @Test
+    /**
+     * Create response individual with initialized and mapper returns ok with body.
+     */
+    @Test
   void createResponseIndividual_withInitializedAndMapper_returnsOkWithBody() {
     IndividualDomain domain = IndividualDomain.builder()
         .status(IndividualStateTypeDomain.INITIALIZED)
@@ -107,7 +131,10 @@ class PartyManagementControllerAdapterTest {
     assertEquals("John Doe", response.getBody().getName());
   }
 
-  @Test
+    /**
+     * Create response individual with validated and mapper returns ok with body.
+     */
+    @Test
   void createResponseIndividual_withValidatedAndMapper_returnsOkWithBody() {
     IndividualDomain domain = IndividualDomain.builder()
         .status(IndividualStateTypeDomain.VALIDATED)

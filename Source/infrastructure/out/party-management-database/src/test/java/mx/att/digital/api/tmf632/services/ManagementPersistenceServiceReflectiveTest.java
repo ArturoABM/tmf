@@ -11,6 +11,9 @@ import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Management persistence service reflective test.
+ */
 @ExtendWith(MockitoExtension.class)
 class ManagementPersistenceServiceReflectiveTest {
 
@@ -27,7 +30,12 @@ class ManagementPersistenceServiceReflectiveTest {
     return ctor.newInstance(args);
   }
 
-  @Test
+    /**
+     * Invoke persist and update methods reflectively.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void invoke_persist_and_update_methods_reflectively() throws Exception {
     Class<?> clazz = Class.forName("mx.att.digital.api.tmf632.services.ManagementPersistenceService");
     Object service = newInstanceByAnyConstructor(clazz);

@@ -6,9 +6,15 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * The type Top up order filter criteria test.
+ */
 class TopUpOrderFilterCriteriaTest {
 
-  @Test
+    /**
+     * Builder sets audit fields.
+     */
+    @Test
   void builder_sets_audit_fields() {
     OffsetDateTime now = OffsetDateTime.now();
     TopUpOrderFilterCriteria f = TopUpOrderFilterCriteria.builder()

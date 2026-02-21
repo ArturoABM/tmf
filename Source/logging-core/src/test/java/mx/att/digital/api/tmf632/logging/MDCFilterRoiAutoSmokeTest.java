@@ -11,9 +11,17 @@ import java.lang.reflect.Modifier;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Mdc filter roi auto smoke test.
+ */
 @ExtendWith(MockitoExtension.class)
 class MDCFilterRoiAutoSmokeTest {
-  @Test
+    /**
+     * Exercise public api by reflection.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.logging.MDCFilter");
     Object instance = newInstance(clz);

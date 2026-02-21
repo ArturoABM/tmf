@@ -16,9 +16,17 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Validation response exception roi auto smoke test 3.
+ */
 @ExtendWith(MockitoExtension.class)
 class ValidationResponseExceptionRoiAutoSmokeTest3 {
-  @Test
+    /**
+     * Exercise public api by reflection.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.error.exception.ValidationResponseException");
     Object instance = newInstance(clz);

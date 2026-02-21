@@ -38,22 +38,45 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
   @Value("${tmf632.customer-prepaid.password}")
   private String password;
 
-  /**
-   * Constructs the prepaid connector client with the specified REST template.
-   *
-   * @param restTemplate the REST template configured for TMF632 communication
-   */
-  public CustomerPrepaidConnectorClient(@Qualifier("restTemplate632") RestTemplate restTemplate) {
+    /**
+     * Constructs the prepaid connector client with the specified REST template.
+     *
+     * @param restTemplate the REST template configured for TMF632 communication
+     */
+    public CustomerPrepaidConnectorClient(@Qualifier("restTemplate632") RestTemplate restTemplate) {
     this.restTemplate = restTemplate;
     //system.out.println("AWS_DEBUG - CustomerPrepaidConnectorClient
     // initialized with RestTemplate: " + (restTemplate != null ? "OK" : "NULL"));
   }
 
-  // Setters para tests
+    /**
+     * Sets base url.
+     *
+     * @param baseUrl the base url
+     */
+// Setters para tests
   public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
-  public void setPath(String path) { this.path = path; }
-  public void setUsername(String username) { this.username = username; }
-  public void setPassword(String password) { this.password = password; }
+
+    /**
+     * Sets path.
+     *
+     * @param path the path
+     */
+    public void setPath(String path) { this.path = path; }
+
+    /**
+     * Sets username.
+     *
+     * @param username the username
+     */
+    public void setUsername(String username) { this.username = username; }
+
+    /**
+     * Sets password.
+     *
+     * @param password the password
+     */
+    public void setPassword(String password) { this.password = password; }
 
   @Override
   public IndividualDomain retrieveIndividual(String id) {
@@ -277,15 +300,14 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
   }
 
 
-
-  /**
-   * Builds an object ID in the format required by the prepaid system (e.g., "0-1-5-123").
-   * If the ID already contains separators or is non-numeric, returns it unchanged.
-   *
-   * @param id the raw ID string
-   * @return the formatted object ID
-   */
-  public String buildObjectId(String id) {
+    /**
+     * Builds an object ID in the format required by the prepaid system (e.g., "0-1-5-123").
+     * If the ID already contains separators or is non-numeric, returns it unchanged.
+     *
+     * @param id the raw ID string
+     * @return the formatted object ID
+     */
+    public String buildObjectId(String id) {
     if (id == null) {
       return null;
     }
@@ -322,13 +344,13 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
     return d1 + "-" + d2 + "-" + d3 + "-" + rest;
   }
 
-  /**
-   * Normalizes an identifier by replacing colons with hyphens.
-   *
-   * @param id the identifier to normalize
-   * @return the normalized identifier, or null if input is null
-   */
-  public String normalizeId(String id) {
+    /**
+     * Normalizes an identifier by replacing colons with hyphens.
+     *
+     * @param id the identifier to normalize
+     * @return the normalized identifier, or null if input is null
+     */
+    public String normalizeId(String id) {
     if (id == null) {
       return null;
     }

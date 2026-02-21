@@ -16,9 +16,17 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Result code roi auto smoke test top 10.
+ */
 @ExtendWith(MockitoExtension.class)
 class ResultCodeRoiAutoSmokeTestTop10 {
-  @Test
+    /**
+     * Exercise public api by reflection.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.models.enums.ResultCode");
     Object instance = newInstance(clz);

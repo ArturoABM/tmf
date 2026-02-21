@@ -18,14 +18,25 @@ public enum ResultCode {
 	  
 	  DECEASED("deceased");
 	 * */
-    
-    /** The successful. */
+
+    /**
+     * The successful.
+     */
     SUCCESSFUL(0, "Exitoso"),
-    
+
+    /**
+     * Initialized result code.
+     */
     INITIALIZED(5, "Otros"),
-    
+
+    /**
+     * Validated result code.
+     */
     VALIDATED(13, "Validado"),
-    
+
+    /**
+     * Deceased result code.
+     */
     DECEASED(30, "Falló");
 
     /** The code. */

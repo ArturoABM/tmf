@@ -6,11 +6,17 @@ import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Global exception handler test.
+ */
 class GlobalExceptionHandlerTest {
 
   private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
-  @Test
+    /**
+     * Handle not found returns 404 and body.
+     */
+    @Test
   void handleNotFound_returns404AndBody() {
     ResourceNotFoundException ex = new ResourceNotFoundException("ORG-001");
 
@@ -24,7 +30,10 @@ class GlobalExceptionHandlerTest {
     assertTrue(body.getMessage().contains("ORG-001"));
   }
 
-  @Test
+    /**
+     * Handle connector error includes request info.
+     */
+    @Test
   void handleConnectorError_includesRequestInfo() {
     ConnectorRequestException ex =
         new ConnectorRequestException("Error calling connector", "GET http://example.com/test", null);
@@ -41,7 +50,10 @@ class GlobalExceptionHandlerTest {
     assertTrue(body.getMessage().contains("Error calling connector"));
   }
 
-  @Test
+    /**
+     * Handle generic builds internal error.
+     */
+    @Test
   void handleGeneric_buildsInternalError() {
     Exception ex = new RuntimeException("boom");
 

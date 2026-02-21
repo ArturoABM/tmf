@@ -5,9 +5,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+/**
+ * The type Connector request exception test.
+ */
 class ConnectorRequestExceptionTest {
 
-  @Test
+    /**
+     * Constructor and getter work as expected.
+     */
+    @Test
   void constructorAndGetter_workAsExpected() {
     Throwable cause = new RuntimeException("root");
     ConnectorRequestException ex =

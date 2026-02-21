@@ -17,6 +17,9 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+/**
+ * The type Customer prepaid connector client test.
+ */
 @ExtendWith(MockitoExtension.class)
 class CustomerPrepaidConnectorClientTest {
 
@@ -25,6 +28,9 @@ class CustomerPrepaidConnectorClientTest {
 
     private CustomerPrepaidConnectorClient client;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         client = new CustomerPrepaidConnectorClient(restTemplate);
@@ -34,6 +40,9 @@ class CustomerPrepaidConnectorClientTest {
         client.setPassword("testpass");
     }
 
+    /**
+     * Retrieve individual successful response returns individual with name.
+     */
     @Test
     void retrieveIndividual_successfulResponse_returnsIndividualWithName() {
         // Arrange
@@ -51,6 +60,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("Juan Perez", result.getName());
     }
 
+    /**
+     * Retrieve individual empty response returns individual with id only.
+     */
     @Test
     void retrieveIndividual_emptyResponse_returnsIndividualWithIdOnly() {
         // Arrange
@@ -67,6 +79,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual json without customer node returns individual with name.
+     */
     @Test
     void retrieveIndividual_jsonWithoutCustomerNode_returnsIndividualWithName() {
         // Arrange
@@ -84,6 +99,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("Maria Garcia", result.getName());
     }
 
+    /**
+     * Retrieve individual connection error throws connector request exception.
+     */
     @Test
     void retrieveIndividual_connectionError_throwsConnectorRequestException() {
         // Arrange
@@ -96,6 +114,9 @@ class CustomerPrepaidConnectorClientTest {
         });
     }
 
+    /**
+     * Retrieve individual non 2 xx response throws connector request exception.
+     */
     @Test
     void retrieveIndividual_non2xxResponse_throwsConnectorRequestException() {
         // Arrange
@@ -109,6 +130,9 @@ class CustomerPrepaidConnectorClientTest {
         });
     }
 
+    /**
+     * Retrieve individual missing configuration returns individual with id only.
+     */
     @Test
     void retrieveIndividual_missingConfiguration_returnsIndividualWithIdOnly() {
         // Arrange
@@ -124,6 +148,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual invalid json returns individual with id only.
+     */
     @Test
     void retrieveIndividual_invalidJson_returnsIndividualWithIdOnly() {
         // Arrange
@@ -141,6 +168,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual name in different field returns individual with name.
+     */
     @Test
     void retrieveIndividual_nameInDifferentField_returnsIndividualWithName() {
         // Arrange
@@ -158,6 +188,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("Carlos Lopez", result.getName());
     }
 
+    /**
+     * Retrieve organization returns organization domain.
+     */
     @Test
     void retrieveOrganization_returnsOrganizationDomain() {
         // Act
@@ -168,6 +201,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("ORG-001", result.getId());
     }
 
+    /**
+     * Retrieve organization with configuration returns organization domain.
+     */
     @Test
     void retrieveOrganization_withConfiguration_returnsOrganizationDomain() {
         // Act
@@ -178,6 +214,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Build object id with numeric id returns formatted object id.
+     */
     @Test
     void buildObjectId_withNumericId_returnsFormattedObjectId() {
         // Act
@@ -187,6 +226,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-3-456", result);
     }
 
+    /**
+     * Build object id with short numeric id returns formatted object id.
+     */
     @Test
     void buildObjectId_withShortNumericId_returnsFormattedObjectId() {
         // Act
@@ -196,6 +238,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-0-0", result);
     }
 
+    /**
+     * Build object id with already formatted id returns same id.
+     */
     @Test
     void buildObjectId_withAlreadyFormattedId_returnsSameId() {
         // Act
@@ -205,6 +250,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-3-456", result);
     }
 
+    /**
+     * Build object id with colon id returns same id.
+     */
     @Test
     void buildObjectId_withColonId_returnsSameId() {
         // Act
@@ -214,6 +262,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1:2:3:456", result);
     }
 
+    /**
+     * Build object id with non numeric id returns same id.
+     */
     @Test
     void buildObjectId_withNonNumericId_returnsSameId() {
         // Act
@@ -223,6 +274,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("ABC123", result);
     }
 
+    /**
+     * Build object id with null id returns null.
+     */
     @Test
     void buildObjectId_withNullId_returnsNull() {
         // Act
@@ -232,6 +286,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Normalize id with colons replaces with dashes.
+     */
     @Test
     void normalizeId_withColons_replacesWithDashes() {
         // Act
@@ -241,6 +298,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-3-456", result);
     }
 
+    /**
+     * Normalize id without colons returns same id.
+     */
     @Test
     void normalizeId_withoutColons_returnsSameId() {
         // Act
@@ -250,6 +310,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("123456", result);
     }
 
+    /**
+     * Normalize id with null returns null.
+     */
     @Test
     void normalizeId_withNull_returnsNull() {
         // Act
@@ -259,6 +322,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Retrieve individual with null response throws exception.
+     */
     @Test
     void retrieveIndividual_withNullResponse_throwsException() {
         // Arrange
@@ -270,6 +336,9 @@ class CustomerPrepaidConnectorClientTest {
         });
     }
 
+    /**
+     * Retrieve individual with blank body returns id only.
+     */
     @Test
     void retrieveIndividual_withBlankBody_returnsIdOnly() {
         // Arrange
@@ -285,6 +354,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual with null body returns id only.
+     */
     @Test
     void retrieveIndividual_withNullBody_returnsIdOnly() {
         // Arrange
@@ -300,6 +372,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual with json array returns id only.
+     */
     @Test
     void retrieveIndividual_withJsonArray_returnsIdOnly() {
         // Arrange
@@ -315,6 +390,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Retrieve individual with empty json object returns id only.
+     */
     @Test
     void retrieveIndividual_withEmptyJsonObject_returnsIdOnly() {
         // Arrange
@@ -331,6 +409,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual with name as number returns id only.
+     */
     @Test
     void retrieveIndividual_withNameAsNumber_returnsIdOnly() {
         // Arrange
@@ -346,6 +427,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Retrieve individual with blank name returns id only.
+     */
     @Test
     void retrieveIndividual_withBlankName_returnsIdOnly() {
         // Arrange
@@ -361,6 +445,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Retrieve individual with multiple name fields returns first valid.
+     */
     @Test
     void retrieveIndividual_withMultipleNameFields_returnsFirstValid() {
         // Arrange
@@ -376,6 +463,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("First Name", result.getName());
     }
 
+    /**
+     * Retrieve individual with nested customer object parses name.
+     */
     @Test
     void retrieveIndividual_withNestedCustomerObject_parsesName() {
         // Arrange
@@ -391,6 +481,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Build object id with single digit returns formatted id.
+     */
     @Test
     void buildObjectId_withSingleDigit_returnsFormattedId() {
         // Act
@@ -400,6 +493,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("5-0-0-0", result);
     }
 
+    /**
+     * Build object id with three digits returns formatted id.
+     */
     @Test
     void buildObjectId_withThreeDigits_returnsFormattedId() {
         // Act
@@ -409,6 +505,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("7-8-9-0", result);
     }
 
+    /**
+     * Build object id with four digits returns formatted id.
+     */
     @Test
     void buildObjectId_withFourDigits_returnsFormattedId() {
         // Act
@@ -418,6 +517,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-3-4", result);
     }
 
+    /**
+     * Build object id with long numeric id returns formatted id.
+     */
     @Test
     void buildObjectId_withLongNumericId_returnsFormattedId() {
         // Act
@@ -427,6 +529,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-3-456789", result);
     }
 
+    /**
+     * Build object id with mixed alphanumeric returns same id.
+     */
     @Test
     void buildObjectId_withMixedAlphanumeric_returnsSameId() {
         // Act
@@ -436,6 +541,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("A1B2C3", result);
     }
 
+    /**
+     * Normalize id with multiple colons replaces all.
+     */
     @Test
     void normalizeId_withMultipleColons_replacesAll() {
         // Act
@@ -445,6 +553,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-3-4-5", result);
     }
 
+    /**
+     * Normalize id with mixed separators replaces only colons.
+     */
     @Test
     void normalizeId_withMixedSeparators_replacesOnlyColons() {
         // Act
@@ -454,6 +565,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-3-4", result);
     }
 
+    /**
+     * Retrieve individual missing base url only returns id only.
+     */
     @Test
     void retrieveIndividual_missingBaseUrlOnly_returnsIdOnly() {
         // Arrange
@@ -468,6 +582,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Retrieve individual missing path only returns id only.
+     */
     @Test
     void retrieveIndividual_missingPathOnly_returnsIdOnly() {
         // Arrange
@@ -482,6 +599,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Retrieve organization with null id returns organization with null id.
+     */
     @Test
     void retrieveOrganization_withNullId_returnsOrganizationWithNullId() {
         // Act
@@ -492,6 +612,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getId());
     }
 
+    /**
+     * Retrieve organization with empty id returns organization with empty id.
+     */
     @Test
     void retrieveOrganization_withEmptyId_returnsOrganizationWithEmptyId() {
         // Act
@@ -501,6 +624,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNotNull(result);
     }
 
+    /**
+     * Build object id with empty string returns formatted id.
+     */
     @Test
     void buildObjectId_withEmptyString_returnsFormattedId() {
         // Act
@@ -510,6 +636,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("0-0-0-0", result);
     }
 
+    /**
+     * Normalize id with empty string returns empty string.
+     */
     @Test
     void normalizeId_withEmptyString_returnsEmptyString() {
         // Act
@@ -519,6 +648,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("", result);
     }
 
+    /**
+     * Retrieve individual with field containing name extracts name.
+     */
     @Test
     void retrieveIndividual_withFieldContainingName_extractsName() {
         // Arrange
@@ -534,6 +666,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("Carlos Rodriguez", result.getName());
     }
 
+    /**
+     * Retrieve individual with non textual name ignores it.
+     */
     @Test
     void retrieveIndividual_withNonTextualName_ignoresIt() {
         // Arrange
@@ -549,6 +684,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual with blank name field ignores it.
+     */
     @Test
     void retrieveIndividual_withBlankNameField_ignoresIt() {
         // Arrange
@@ -564,6 +702,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual with null json node handles gracefully.
+     */
     @Test
     void retrieveIndividual_withNullJsonNode_handlesGracefully() {
         // Arrange
@@ -579,6 +720,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Retrieve individual with array json node handles gracefully.
+     */
     @Test
     void retrieveIndividual_withArrayJsonNode_handlesGracefully() {
         // Arrange
@@ -594,6 +738,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Retrieve individual with multiple name fields picks first.
+     */
     @Test
     void retrieveIndividual_withMultipleNameFields_picksFirst() {
         // Arrange
@@ -609,6 +756,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNotNull(result.getName());
     }
 
+    /**
+     * Build object id with single digit formats correctly.
+     */
     @Test
     void buildObjectId_withSingleDigit_formatsCorrectly() {
         // Act
@@ -618,6 +768,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("5-0-0-0", result);
     }
 
+    /**
+     * Build object id with two digits formats correctly.
+     */
     @Test
     void buildObjectId_withTwoDigits_formatsCorrectly() {
         // Act
@@ -627,6 +780,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("5-6-0-0", result);
     }
 
+    /**
+     * Build object id with three digits formats correctly.
+     */
     @Test
     void buildObjectId_withThreeDigits_formatsCorrectly() {
         // Act
@@ -636,6 +792,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("5-6-7-0", result);
     }
 
+    /**
+     * Build object id with alphanumeric returns unchanged.
+     */
     @Test
     void buildObjectId_withAlphanumeric_returnsUnchanged() {
         // Act
@@ -645,6 +804,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("ABC123", result);
     }
 
+    /**
+     * Build object id with hyphen returns unchanged.
+     */
     @Test
     void buildObjectId_withHyphen_returnsUnchanged() {
         // Act
@@ -654,6 +816,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-3", result);
     }
 
+    /**
+     * Build object id with colon returns unchanged.
+     */
     @Test
     void buildObjectId_withColon_returnsUnchanged() {
         // Act
@@ -663,6 +828,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1:2:3", result);
     }
 
+    /**
+     * Normalize id with colon replaces with hyphen.
+     */
     @Test
     void normalizeId_withColon_replacesWithHyphen() {
         // Act
@@ -672,6 +840,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("1-2-3-4", result);
     }
 
+    /**
+     * Normalize id with alphanumeric colons replaces all.
+     */
     @Test
     void normalizeId_withAlphanumericColons_replacesAll() {
         // Act
@@ -681,6 +852,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("a-b-c", result);
     }
 
+    /**
+     * Normalize id with no colons returns unchanged.
+     */
     @Test
     void normalizeId_withNoColons_returnsUnchanged() {
         // Act
@@ -690,6 +864,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result);
     }
 
+    /**
+     * Retrieve individual with missing configuration returns id only.
+     */
     @Test
     void retrieveIndividual_withMissingConfiguration_returnsIdOnly() {
         // Arrange
@@ -705,6 +882,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual with blank base url returns id only.
+     */
     @Test
     void retrieveIndividual_withBlankBaseUrl_returnsIdOnly() {
         // Arrange
@@ -718,6 +898,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Retrieve individual with blank path returns id only.
+     */
     @Test
     void retrieveIndividual_withBlankPath_returnsIdOnly() {
         // Arrange
@@ -733,6 +916,9 @@ class CustomerPrepaidConnectorClientTest {
 
     // Tests for retrieveIndividualByMdn
 
+    /**
+     * Retrieve individual by mdn successful response returns individual with customer id.
+     */
     @Test
     void retrieveIndividualByMdn_successfulResponse_returnsIndividualWithCustomerId() {
         // Arrange
@@ -750,6 +936,9 @@ class CustomerPrepaidConnectorClientTest {
         assertEquals("John Doe", result.getName());
     }
 
+    /**
+     * Retrieve individual by mdn empty response returns null.
+     */
     @Test
     void retrieveIndividualByMdn_emptyResponse_returnsNull() {
         // Arrange
@@ -764,6 +953,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Retrieve individual by mdn missing customer node returns null.
+     */
     @Test
     void retrieveIndividualByMdn_missingCustomerNode_returnsNull() {
         // Arrange
@@ -779,6 +971,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Retrieve individual by mdn connection error throws connector request exception.
+     */
     @Test
     void retrieveIndividualByMdn_connectionError_throwsConnectorRequestException() {
         // Arrange
@@ -791,6 +986,9 @@ class CustomerPrepaidConnectorClientTest {
         });
     }
 
+    /**
+     * Retrieve individual by mdn non 2 xx response throws connector request exception.
+     */
     @Test
     void retrieveIndividualByMdn_non2xxResponse_throwsConnectorRequestException() {
         // Arrange
@@ -804,6 +1002,9 @@ class CustomerPrepaidConnectorClientTest {
         });
     }
 
+    /**
+     * Retrieve individual by mdn missing configuration returns null.
+     */
     @Test
     void retrieveIndividualByMdn_missingConfiguration_returnsNull() {
         // Arrange
@@ -817,6 +1018,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Retrieve individual by mdn invalid json returns null.
+     */
     @Test
     void retrieveIndividualByMdn_invalidJson_returnsNull() {
         // Arrange
@@ -832,6 +1036,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Retrieve individual by mdn with customer id and no name returns individual with id only.
+     */
     @Test
     void retrieveIndividualByMdn_withCustomerIdAndNoName_returnsIndividualWithIdOnly() {
         // Arrange
@@ -849,6 +1056,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Retrieve individual by mdn with null response throws exception.
+     */
     @Test
     void retrieveIndividualByMdn_withNullResponse_throwsException() {
         // Arrange
@@ -860,6 +1070,9 @@ class CustomerPrepaidConnectorClientTest {
         });
     }
 
+    /**
+     * Retrieve individual by mdn with blank body returns null.
+     */
     @Test
     void retrieveIndividualByMdn_withBlankBody_returnsNull() {
         // Arrange
@@ -873,6 +1086,9 @@ class CustomerPrepaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Retrieve individual by mdn with given name field extracts name.
+     */
     @Test
     void retrieveIndividualByMdn_withGivenNameField_extractsName() {
         // Arrange

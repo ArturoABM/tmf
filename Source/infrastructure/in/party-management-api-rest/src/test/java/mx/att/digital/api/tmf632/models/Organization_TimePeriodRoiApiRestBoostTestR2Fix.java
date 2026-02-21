@@ -16,9 +16,15 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * The type Organization time period roi api rest boost test r 2 fix.
+ */
 @ExtendWith(MockitoExtension.class)
 class Organization_TimePeriodRoiApiRestBoostTestR2Fix {
-  @Test
+    /**
+     * Exercise by reflection.
+     */
+    @Test
   void exercise_byReflection() {
     try {
       // Inner class uses '$' in the binary name

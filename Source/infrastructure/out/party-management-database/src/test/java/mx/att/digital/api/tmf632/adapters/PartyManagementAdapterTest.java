@@ -8,9 +8,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
+/**
+ * The type Party management adapter test.
+ */
 class PartyManagementAdapterTest {
 
-  @Test
+    /**
+     * Save individual delegates to persistence.
+     */
+    @Test
   void saveIndividual_delegates_to_persistence() {
     ManagementPersistenceService persistence = mock(ManagementPersistenceService.class);
     ManagementValidationService validation = mock(ManagementValidationService.class);
@@ -28,7 +34,10 @@ class PartyManagementAdapterTest {
     verify(persistence).persistIndividual(toSave);
   }
 
-  @Test
+    /**
+     * Gets individual by update delegates.
+     */
+    @Test
   void getIndividualByUpdate_delegates() {
     ManagementPersistenceService persistence = mock(ManagementPersistenceService.class);
     ManagementValidationService validation = mock(ManagementValidationService.class);

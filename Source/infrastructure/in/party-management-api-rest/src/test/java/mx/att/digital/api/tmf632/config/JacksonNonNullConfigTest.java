@@ -16,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class JacksonNonNullConfigTest {
 
+    /**
+     * Tmf 632 object mapper is not null.
+     */
     @Test
     void tmf632ObjectMapper_isNotNull() {
         JacksonNonNullConfig config = new JacksonNonNullConfig();
@@ -24,6 +27,9 @@ class JacksonNonNullConfigTest {
         assertNotNull(mapper, "ObjectMapper should not be null");
     }
 
+    /**
+     * Tmf 632 object mapper has non null serialization inclusion.
+     */
     @Test
     void tmf632ObjectMapper_hasNonNullSerializationInclusion() {
         JacksonNonNullConfig config = new JacksonNonNullConfig();
@@ -34,6 +40,11 @@ class JacksonNonNullConfigTest {
                      "ObjectMapper should be configured with NON_NULL serialization");
     }
 
+    /**
+     * Tmf 632 object mapper excludes null values in serialization.
+     *
+     * @throws JsonProcessingException the json processing exception
+     */
     @Test
     void tmf632ObjectMapper_excludesNullValuesInSerialization() throws JsonProcessingException {
         JacksonNonNullConfig config = new JacksonNonNullConfig();
@@ -55,6 +66,11 @@ class JacksonNonNullConfigTest {
         assertTrue(json.contains("age"), "JSON should contain non-null field 'age'");
     }
 
+    /**
+     * Tmf 632 object mapper includes non null values.
+     *
+     * @throws JsonProcessingException the json processing exception
+     */
     @Test
     void tmf632ObjectMapper_includesNonNullValues() throws JsonProcessingException {
         JacksonNonNullConfig config = new JacksonNonNullConfig();
@@ -72,6 +88,9 @@ class JacksonNonNullConfigTest {
         assertFalse(json.contains("nullField"), "JSON should not contain nullField");
     }
 
+    /**
+     * Constructor can be instantiated.
+     */
     @Test
     void constructor_canBeInstantiated() {
         JacksonNonNullConfig config = new JacksonNonNullConfig();
@@ -86,26 +105,56 @@ class JacksonNonNullConfigTest {
         private String field2;
         private String nullField;
 
+        /**
+         * Gets field 1.
+         *
+         * @return the field 1
+         */
         public String getField1() {
             return field1;
         }
 
+        /**
+         * Sets field 1.
+         *
+         * @param field1 the field 1
+         */
         public void setField1(String field1) {
             this.field1 = field1;
         }
 
+        /**
+         * Gets field 2.
+         *
+         * @return the field 2
+         */
         public String getField2() {
             return field2;
         }
 
+        /**
+         * Sets field 2.
+         *
+         * @param field2 the field 2
+         */
         public void setField2(String field2) {
             this.field2 = field2;
         }
 
+        /**
+         * Gets null field.
+         *
+         * @return the null field
+         */
         public String getNullField() {
             return nullField;
         }
 
+        /**
+         * Sets null field.
+         *
+         * @param nullField the null field
+         */
         public void setNullField(String nullField) {
             this.nullField = nullField;
         }

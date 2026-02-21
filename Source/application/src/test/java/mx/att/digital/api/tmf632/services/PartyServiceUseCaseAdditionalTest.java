@@ -14,15 +14,30 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.*;
 
+/**
+ * The type Party service use case additional test.
+ */
 @ExtendWith(MockitoExtension.class)
 class PartyServiceUseCaseAdditionalTest {
 
-  @Mock PostpaidConnectorPort postpaid;
-  @Mock PrepaidConnectorPort  prepaid;
+    /**
+     * The Postpaid.
+     */
+    @Mock PostpaidConnectorPort postpaid;
+    /**
+     * The Prepaid.
+     */
+    @Mock PrepaidConnectorPort  prepaid;
 
-  @InjectMocks PartyServiceUseCase service;
+    /**
+     * The Service.
+     */
+    @InjectMocks PartyServiceUseCase service;
 
-  @Test
+    /**
+     * Retrieve organization both fallback to prepaid.
+     */
+    @Test
   void retrieveOrganization_both_fallback_to_prepaid() {
     when(postpaid.retrieveOrganization("AC")).thenReturn(null);
     OrganizationDomain org = new OrganizationDomain("AC", null, null, null, null, false);
@@ -34,13 +49,19 @@ class PartyServiceUseCaseAdditionalTest {
     verify(prepaid).retrieveOrganization("AC");
   }
 
-  @Test
+    /**
+     * Retrieve organization blank id returns null.
+     */
+    @Test
   void retrieveOrganization_blank_id_returns_null() {
     assertNull(service.retrieveOrganization(" ", "postpaid"));
     verifyNoInteractions(postpaid, prepaid);
   }
 
-  @Test
+    /**
+     * Retrieve individual unknown segment behaves as both.
+     */
+    @Test
   void retrieveIndividual_unknown_segment_behaves_as_both() {
     when(postpaid.retrieveIndividual("ID")).thenReturn(null);
     IndividualDomain ind = new IndividualDomain("ID", null, null, null, null, null, null, null);

@@ -16,9 +16,17 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Party management controller adapter roi api rest boost test.
+ */
 @ExtendWith(MockitoExtension.class)
 class PartyManagementControllerAdapterRoiApiRestBoostTest {
-  @Test
+    /**
+     * Exercise public api by reflection.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.adapters.PartyManagementControllerAdapter");
     Object instance = newInstance(clz);

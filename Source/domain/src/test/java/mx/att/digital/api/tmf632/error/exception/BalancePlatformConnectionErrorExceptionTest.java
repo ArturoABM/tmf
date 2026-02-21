@@ -10,10 +10,10 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class BalancePlatformConnectionErrorExceptionTest {
 
-	/**
-	 * Test constructor and message.
-	 */
-	/*@Test*/
+    /**
+     * Test constructor and message.
+     */
+    /*@Test*/
 	void testConstructorAndMessage() {
 		String errorMessage = "Connection failed";
 		BalancePlatformConnectionErrorException exception = 
@@ -22,12 +22,12 @@ class BalancePlatformConnectionErrorExceptionTest {
 		assertEquals(errorMessage, exception.getMessage());
 	}
 
-	/**
-	 * Test code and reason fields existence.
-	 *
-	 * @throws Exception the exception
-	 */
-	@Test
+    /**
+     * Test code and reason fields existence.
+     *
+     * @throws Exception the exception
+     */
+    @Test
 	void testCodeAndReasonFieldsExistence() throws Exception {
 		BalancePlatformConnectionErrorException exception = 
 				new BalancePlatformConnectionErrorException(new RestClientException("Connection error"));

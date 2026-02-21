@@ -137,12 +137,12 @@ public class PartyQueryUseCase implements PartyQueryPort {
    */
   @FunctionalInterface
   private interface SupplierWithException<T> {
-    /**
-     * Gets a result, potentially throwing a runtime exception.
-     *
-     * @return the supplied result
-     */
-    T get();
+      /**
+       * Gets a result, potentially throwing a runtime exception.
+       *
+       * @return the supplied result
+       */
+      T get();
   }
 
   @Override

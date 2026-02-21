@@ -10,27 +10,27 @@ import mx.att.digital.api.tmf632.models.OrganizationDomain;
  */
 public interface PrepaidConnectorPort {
 
-  /**
-   * Retrieves an individual party from the prepaid system.
-   *
-   * @param id the individual identifier
-   * @return the individual domain object, or null if not found
-   */
-  IndividualDomain retrieveIndividual(String id);
+    /**
+     * Retrieves an individual party from the prepaid system.
+     *
+     * @param id the individual identifier
+     * @return the individual domain object, or null if not found
+     */
+    IndividualDomain retrieveIndividual(String id);
 
-  /**
-   * Retrieves an organization party from the prepaid system.
-   *
-   * @param id the organization identifier
-   * @return the organization domain object, or null if not found
-   */
-  OrganizationDomain retrieveOrganization(String id);
+    /**
+     * Retrieves an organization party from the prepaid system.
+     *
+     * @param id the organization identifier
+     * @return the organization domain object, or null if not found
+     */
+    OrganizationDomain retrieveOrganization(String id);
 
-  /**
-   * Retrieves an individual party from the prepaid system by phone number (mdn).
-   *
-   * @param mdn the mobile directory number (phone number)
-   * @return the individual domain object, or null if not found
-   */
-  IndividualDomain retrieveIndividualByMdn(String mdn);
+    /**
+     * Retrieves an individual party from the prepaid system by phone number (mdn).
+     *
+     * @param mdn the mobile directory number (phone number)
+     * @return the individual domain object, or null if not found
+     */
+    IndividualDomain retrieveIndividualByMdn(String mdn);
 }

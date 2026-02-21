@@ -14,9 +14,15 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class PartyResponseAdapterUnitTest {
 
-  PartyResponseAdapter adapter = new PartyResponseAdapter();
+    /**
+     * The Adapter.
+     */
+    PartyResponseAdapter adapter = new PartyResponseAdapter();
 
-  @Test
+    /**
+     * Individual maps tmf fields and external reference.
+     */
+    @Test
   void individual_maps_tmf_fields_and_external_reference(){
     IndividualDomain dom = new IndividualDomain(){
       public String getId(){ return "ID1"; }
@@ -33,7 +39,10 @@ class PartyResponseAdapterUnitTest {
     assertEquals("amdocs", dto.getExternalReference().get(0).getOwner());
   }
 
-  @Test
+    /**
+     * Organization maps tmf fields and external reference.
+     */
+    @Test
   void organization_maps_tmf_fields_and_external_reference(){
     OrganizationDomain dom = new OrganizationDomain(){
       public String getId(){ return "ORG9"; }

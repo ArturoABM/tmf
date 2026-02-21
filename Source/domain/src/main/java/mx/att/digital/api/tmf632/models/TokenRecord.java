@@ -1,5 +1,8 @@
 package mx.att.digital.api.tmf632.models;
 
+/**
+ * The type Token record.
+ */
 public class TokenRecord {
 
     /**

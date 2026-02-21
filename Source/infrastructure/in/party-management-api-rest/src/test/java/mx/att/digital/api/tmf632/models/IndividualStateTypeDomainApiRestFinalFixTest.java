@@ -16,9 +16,15 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * The type Individual state type domain api rest final fix test.
+ */
 @ExtendWith(MockitoExtension.class)
 class IndividualStateTypeDomainApiRestFinalFixTest {
-  @Test
+    /**
+     * Exercise by reflection.
+     */
+    @Test
   void exercise_byReflection() {
     try {
       Class<?> clz = Class.forName("mx.att.digital.api.tmf632.models.IndividualStateTypeDomain");

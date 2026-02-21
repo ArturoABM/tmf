@@ -6,9 +6,15 @@ import org.springframework.web.client.RestClientException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Balance platform connection error exception more test.
+ */
 class BalancePlatformConnectionErrorExceptionMoreTest {
 
-  @Test
+    /**
+     * Constructor sets cause and default code reason.
+     */
+    @Test
   void constructor_sets_cause_and_default_code_reason() {
     RestClientException cause = new RestClientException("downstream");
     BalancePlatformConnectionErrorException ex = new BalancePlatformConnectionErrorException(cause);

@@ -10,27 +10,27 @@ import mx.att.digital.api.tmf632.models.OrganizationDomain;
  */
 public interface PostpaidConnectorPort {
 
-  /**
-   * Retrieves an individual party from the postpaid system.
-   *
-   * @param id the individual identifier
-   * @return the individual domain object, or null if not found
-   */
-  IndividualDomain retrieveIndividual(String id);
+    /**
+     * Retrieves an individual party from the postpaid system.
+     *
+     * @param id the individual identifier
+     * @return the individual domain object, or null if not found
+     */
+    IndividualDomain retrieveIndividual(String id);
 
-  /**
-   * Retrieves an organization party from the postpaid system.
-   *
-   * @param id the organization identifier
-   * @return the organization domain object, or null if not found
-   */
-  OrganizationDomain retrieveOrganization(String id);
+    /**
+     * Retrieves an organization party from the postpaid system.
+     *
+     * @param id the organization identifier
+     * @return the organization domain object, or null if not found
+     */
+    OrganizationDomain retrieveOrganization(String id);
 
-  /**
-   * Retrieves an individual party from the postpaid system by phone number (customerdn).
-   *
-   * @param customerdn the customer directory number (phone number)
-   * @return the individual domain object, or null if not found
-   */
-  IndividualDomain retrieveIndividualByCustomerdn(String customerdn);
+    /**
+     * Retrieves an individual party from the postpaid system by phone number (customerdn).
+     *
+     * @param customerdn the customer directory number (phone number)
+     * @return the individual domain object, or null if not found
+     */
+    IndividualDomain retrieveIndividualByCustomerdn(String customerdn);
 }

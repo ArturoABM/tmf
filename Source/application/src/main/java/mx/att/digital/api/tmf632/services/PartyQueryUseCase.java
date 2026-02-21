@@ -18,7 +18,6 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 
-
 /**
  * Use case implementation for party query operations.
  * Orchestrates retrieval of party information from prepaid and postpaid connectors

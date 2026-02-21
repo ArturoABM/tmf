@@ -3,6 +3,9 @@ package mx.att.digital.api.tmf632.models;
 import java.util.List;
 import lombok.*;
 
+/**
+ * The type Individual request.
+ */
 @Data @NoArgsConstructor @AllArgsConstructor
 public class IndividualRequest extends PartyRequest {
   private String id;

@@ -19,20 +19,21 @@ public class ExternalSystemError extends RuntimeException {
 	/** The reason. */
 	private final String reason = ResultCode.DECEASED.getMessage();
 
-	/**
-	 * Instantiates a new external system error.
-	 *
-	 * @param e the JsonProcessingException that caused this error
-	 */
-	public ExternalSystemError(JsonProcessingException e) {
+    /**
+     * Instantiates a new external system error.
+     *
+     * @param e the JsonProcessingException that caused this error
+     */
+    public ExternalSystemError(JsonProcessingException e) {
 		super(e);
 	}
-	/**
-	 * Instantiates a new external system error with a custom message.
-	 *
-	 * @param msgError the custom error message
-	 */
-	public ExternalSystemError(String msgError) {
+
+    /**
+     * Instantiates a new external system error with a custom message.
+     *
+     * @param msgError the custom error message
+     */
+    public ExternalSystemError(String msgError) {
 		super(msgError);
 	}
 }

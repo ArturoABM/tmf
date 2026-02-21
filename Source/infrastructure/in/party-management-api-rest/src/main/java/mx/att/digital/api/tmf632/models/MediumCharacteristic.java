@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.Setter;
 
 
+/**
+ * The type Medium characteristic.
+ */
 @Getter
 @Setter
 public class MediumCharacteristic {

@@ -11,9 +11,17 @@ import java.lang.reflect.Modifier;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Party service use case roi auto smoke test.
+ */
 @ExtendWith(MockitoExtension.class)
 class PartyServiceUseCaseRoiAutoSmokeTest {
-  @Test
+    /**
+     * Exercise public api by reflection.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.services.PartyServiceUseCase");
     Object instance = newInstance(clz);

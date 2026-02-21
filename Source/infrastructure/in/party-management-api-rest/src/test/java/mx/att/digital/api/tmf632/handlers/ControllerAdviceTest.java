@@ -18,11 +18,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Controller advice test.
+ */
 class ControllerAdviceTest {
 
   private final ControllerAdvice advice = new ControllerAdvice();
 
-  @Test
+    /**
+     * Handle connection error exception builds service unavailable error response.
+     */
+    @Test
   void handleConnectionErrorException_buildsServiceUnavailableErrorResponse() {
     BalancePlatformConnectionErrorException ex =
         new BalancePlatformConnectionErrorException(new RestClientException("timeout"));
@@ -37,7 +43,10 @@ class ControllerAdviceTest {
     assertEquals(ex.getMessage(), body.getMessage());
   }
 
-  @Test
+    /**
+     * Handle external system error builds internal server error response.
+     */
+    @Test
   void handleExternalSystemError_buildsInternalServerErrorResponse() {
     ExternalSystemError ex = new ExternalSystemError("json parse error");
 
@@ -51,7 +60,10 @@ class ControllerAdviceTest {
     assertEquals(ex.getMessage(), body.getMessage());
   }
 
-  @Test
+    /**
+     * Handle validation exception builds bad request with code reason and details.
+     */
+    @Test
   void handleValidationException_buildsBadRequestWithCodeReasonAndDetails() {
     ValidationResponseException ex =
         new ValidationResponseException("30", "Formato Invalido", "Campo X es obligatorio");
@@ -66,7 +78,10 @@ class ControllerAdviceTest {
     assertEquals("Campo X es obligatorio", body.get("details"));
   }
 
-  @Test
+    /**
+     * Handle connection error exception with null message.
+     */
+    @Test
   void handleConnectionErrorException_withNullMessage() {
     BalancePlatformConnectionErrorException ex =
         new BalancePlatformConnectionErrorException(new RestClientException(""));
@@ -77,7 +92,10 @@ class ControllerAdviceTest {
     assertNotNull(response.getBody());
   }
 
-  @Test
+    /**
+     * Handle external system error with empty message.
+     */
+    @Test
   void handleExternalSystemError_withEmptyMessage() {
     ExternalSystemError ex = new ExternalSystemError("");
 
@@ -87,7 +105,10 @@ class ControllerAdviceTest {
     assertNotNull(response.getBody());
   }
 
-  @Test
+    /**
+     * Handle validation exception with null details.
+     */
+    @Test
   void handleValidationException_withNullDetails() {
     ValidationResponseException ex =
         new ValidationResponseException("40", "Error de validación", null);
@@ -102,7 +123,10 @@ class ControllerAdviceTest {
     assertEquals(null, body.get("details"));
   }
 
-  @Test
+    /**
+     * Handle validation exception with empty strings.
+     */
+    @Test
   void handleValidationException_withEmptyStrings() {
     ValidationResponseException ex =
         new ValidationResponseException("", "", "");
@@ -117,7 +141,10 @@ class ControllerAdviceTest {
     assertEquals("", body.get("details"));
   }
 
-  @Test
+    /**
+     * Handle validation exception with null code.
+     */
+    @Test
   void handleValidationException_withNullCode() {
     ValidationResponseException ex =
         new ValidationResponseException(null, "reason", "details");
@@ -132,7 +159,10 @@ class ControllerAdviceTest {
     assertEquals("details", body.get("details"));
   }
 
-  @Test
+    /**
+     * Handle validation exception with null reason.
+     */
+    @Test
   void handleValidationException_withNullReason() {
     ValidationResponseException ex =
         new ValidationResponseException("50", null, "details");
@@ -147,7 +177,10 @@ class ControllerAdviceTest {
     assertEquals("details", body.get("details"));
   }
 
-  @Test
+    /**
+     * Handle validation exception with all null values.
+     */
+    @Test
   void handleValidationException_withAllNullValues() {
     ValidationResponseException ex =
         new ValidationResponseException(null, null, null);
@@ -162,7 +195,10 @@ class ControllerAdviceTest {
     assertEquals(null, body.get("details"));
   }
 
-  @Test
+    /**
+     * Handle connection error exception with different cause.
+     */
+    @Test
   void handleConnectionErrorException_withDifferentCause() {
     BalancePlatformConnectionErrorException ex =
         new BalancePlatformConnectionErrorException(new RestClientException("Connection refused"));
@@ -175,7 +211,10 @@ class ControllerAdviceTest {
     assertEquals("30", body.getCode());
   }
 
-  @Test
+    /**
+     * Handle external system error with null message.
+     */
+    @Test
   void handleExternalSystemError_withNullMessage() {
     ExternalSystemError ex = new ExternalSystemError((String) null);
 
@@ -187,7 +226,12 @@ class ControllerAdviceTest {
     assertEquals("30", body.getCode());
   }
 
-  @Test
+    /**
+     * Handle validation exceptions with field errors.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void handleValidationExceptions_withFieldErrors() throws Exception {
     Object target = new Object();
     BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(target, "testObject");
@@ -212,7 +256,12 @@ class ControllerAdviceTest {
     assertEquals("must not be blank", details.get("name"));
   }
 
-  @Test
+    /**
+     * Handle validation exceptions with single field error.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void handleValidationExceptions_withSingleFieldError() throws Exception {
     Object target = new Object();
     BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(target, "testObject");
@@ -233,7 +282,12 @@ class ControllerAdviceTest {
     assertTrue(details.containsKey("username"));
   }
 
-  @Test
+    /**
+     * Handle validation exceptions with multiple errors on same field.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void handleValidationExceptions_withMultipleErrorsOnSameField() throws Exception {
     Object target = new Object();
     BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(target, "testObject");

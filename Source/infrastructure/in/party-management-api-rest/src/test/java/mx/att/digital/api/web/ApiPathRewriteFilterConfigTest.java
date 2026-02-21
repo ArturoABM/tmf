@@ -18,19 +18,37 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * The type Api path rewrite filter config test.
+ */
 @ExtendWith(MockitoExtension.class)
 class ApiPathRewriteFilterConfigTest {
 
-  @Mock
+    /**
+     * The Request.
+     */
+    @Mock
   HttpServletRequest request;
 
-  @Mock
+    /**
+     * The Response.
+     */
+    @Mock
   HttpServletResponse response;
 
-  @Mock
+    /**
+     * The Chain.
+     */
+    @Mock
   FilterChain chain;
 
-  @Test
+    /**
+     * Api path rewrite filter forwards v 5 prefix to party management.
+     *
+     * @throws ServletException the servlet exception
+     * @throws IOException      the io exception
+     */
+    @Test
   void apiPathRewriteFilter_forwardsV5PrefixToPartyManagement() throws ServletException, IOException {
     ApiPathRewriteFilterConfig cfg = new ApiPathRewriteFilterConfig();
     FilterRegistrationBean<OncePerRequestFilter> bean = cfg.apiPathRewriteFilter();
@@ -52,7 +70,13 @@ class ApiPathRewriteFilterConfigTest {
     verify(dispatcher, times(1)).forward(request, response);
   }
 
-  @Test
+    /**
+     * Api path rewrite filter leaves non v 5 uris untouched.
+     *
+     * @throws ServletException the servlet exception
+     * @throws IOException      the io exception
+     */
+    @Test
   void apiPathRewriteFilter_leavesNonV5UrisUntouched() throws ServletException, IOException {
     ApiPathRewriteFilterConfig cfg = new ApiPathRewriteFilterConfig();
     FilterRegistrationBean<OncePerRequestFilter> bean = cfg.apiPathRewriteFilter();

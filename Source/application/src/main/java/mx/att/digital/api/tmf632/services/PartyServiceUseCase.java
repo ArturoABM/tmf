@@ -23,7 +23,19 @@ public class PartyServiceUseCase {
   private final PostpaidConnectorPort postpaid;
   private final PrepaidConnectorPort prepaid;
 
-  private enum Segment { POSTPAID, PREPAID, BOTH }
+  private enum Segment {
+      /**
+       * Postpaid segment.
+       */
+      POSTPAID,
+      /**
+       * Prepaid segment.
+       */
+      PREPAID,
+      /**
+       * Both segment.
+       */
+      BOTH }
 
   private Segment normalize(String segment) {
     if (segment == null || segment.isBlank()) return Segment.BOTH;
@@ -47,14 +59,14 @@ public class PartyServiceUseCase {
     return v != null ? v : safeGet(fallback);
   }
 
-  /**
-   * Retrieves an individual party by ID and optional segment filter.
-   *
-   * @param id the individual identifier
-   * @param segment the segment filter (prepaid/postpaid/both)
-   * @return the individual domain object, or null if not found
-   */
-  public IndividualDomain retrieveIndividual(String id, String segment) {
+    /**
+     * Retrieves an individual party by ID and optional segment filter.
+     *
+     * @param id      the individual identifier
+     * @param segment the segment filter (prepaid/postpaid/both)
+     * @return the individual domain object, or null if not found
+     */
+    public IndividualDomain retrieveIndividual(String id, String segment) {
     if (id == null || id.isBlank()) return null;
     switch (normalize(segment)) {
       case POSTPAID: return postpaid.retrieveIndividual(id);
@@ -65,14 +77,14 @@ public class PartyServiceUseCase {
     }
   }
 
-  /**
-   * Retrieves an organization party by ID and optional segment filter.
-   *
-   * @param id the organization identifier
-   * @param segment the segment filter (prepaid/postpaid/both)
-   * @return the organization domain object, or null if not found
-   */
-  public OrganizationDomain retrieveOrganization(String id, String segment) {
+    /**
+     * Retrieves an organization party by ID and optional segment filter.
+     *
+     * @param id      the organization identifier
+     * @param segment the segment filter (prepaid/postpaid/both)
+     * @return the organization domain object, or null if not found
+     */
+    public OrganizationDomain retrieveOrganization(String id, String segment) {
     if (id == null || id.isBlank()) return null;
     switch (normalize(segment)) {
       case POSTPAID: return postpaid.retrieveOrganization(id);

@@ -4,6 +4,9 @@ import java.util.List;
 import lombok.*;
 
 
+/**
+ * The type String array characteristic.
+ */
 @Data @NoArgsConstructor @AllArgsConstructor
 public class StringArrayCharacteristic extends PartyCharacteristicRequest {
 

@@ -21,6 +21,9 @@ import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorGetResp
 import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
 
 
+/**
+ * The type User connector client.
+ */
 @Slf4j
 @Component
 public class UserConnectorClient implements UserConnectorPort{

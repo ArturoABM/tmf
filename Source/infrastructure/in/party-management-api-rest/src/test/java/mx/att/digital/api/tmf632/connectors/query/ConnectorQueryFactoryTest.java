@@ -5,15 +5,24 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Connector query factory test.
+ */
 class ConnectorQueryFactoryTest {
 
     private ConnectorQueryFactory factory;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         factory = new ConnectorQueryFactory();
     }
 
+    /**
+     * Test build prepaid path with valid id.
+     */
     @Test
     void testBuildPrepaidPath_WithValidId() {
         // Act
@@ -23,6 +32,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("customer?objectId=0-1-5-12345", result);
     }
 
+    /**
+     * Test build prepaid path with null id.
+     */
     @Test
     void testBuildPrepaidPath_WithNullId() {
         // Act
@@ -32,6 +44,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("customer?objectId=0-1-5-", result);
     }
 
+    /**
+     * Test build prepaid path with empty id.
+     */
     @Test
     void testBuildPrepaidPath_WithEmptyId() {
         // Act
@@ -41,6 +56,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("customer?objectId=0-1-5-", result);
     }
 
+    /**
+     * Test build prepaid path with whitespace id.
+     */
     @Test
     void testBuildPrepaidPath_WithWhitespaceId() {
         // Act
@@ -50,6 +68,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("customer?objectId=0-1-5-12345", result);
     }
 
+    /**
+     * Test build pospaid path with valid id.
+     */
     @Test
     void testBuildPospaidPath_WithValidId() {
         // Act
@@ -59,6 +80,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("customer?customerid=67890", result);
     }
 
+    /**
+     * Test build pospaid path with null id.
+     */
     @Test
     void testBuildPospaidPath_WithNullId() {
         // Act
@@ -68,6 +92,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("customer?customerid=", result);
     }
 
+    /**
+     * Test build pospaid path with empty id.
+     */
     @Test
     void testBuildPospaidPath_WithEmptyId() {
         // Act
@@ -77,6 +104,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("customer?customerid=", result);
     }
 
+    /**
+     * Test build pospaid path with whitespace id.
+     */
     @Test
     void testBuildPospaidPath_WithWhitespaceId() {
         // Act
@@ -86,6 +116,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("customer?customerid=67890", result);
     }
 
+    /**
+     * Test join with both valid parameters.
+     */
     @Test
     void testJoin_WithBothValidParameters() {
         // Act
@@ -95,6 +128,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("http://localhost:8080/api/customer", result);
     }
 
+    /**
+     * Test join with trailing slash in base url.
+     */
     @Test
     void testJoin_WithTrailingSlashInBaseUrl() {
         // Act
@@ -104,6 +140,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("http://localhost:8080/api/customer", result);
     }
 
+    /**
+     * Test join with leading slash in path.
+     */
     @Test
     void testJoin_WithLeadingSlashInPath() {
         // Act
@@ -113,6 +152,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("http://localhost:8080/api/customer", result);
     }
 
+    /**
+     * Test join with both slashes.
+     */
     @Test
     void testJoin_WithBothSlashes() {
         // Act
@@ -122,6 +164,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("http://localhost:8080/api/customer", result);
     }
 
+    /**
+     * Test join with null base url.
+     */
     @Test
     void testJoin_WithNullBaseUrl() {
         // Act
@@ -131,6 +176,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("api/customer", result);
     }
 
+    /**
+     * Test join with null path.
+     */
     @Test
     void testJoin_WithNullPath() {
         // Act
@@ -140,6 +188,9 @@ class ConnectorQueryFactoryTest {
         assertEquals("http://localhost:8080/", result);
     }
 
+    /**
+     * Test join with empty path.
+     */
     @Test
     void testJoin_WithEmptyPath() {
         // Act

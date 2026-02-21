@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * The type Contact medium.
+ */
 @Getter
 @Setter
 public class ContactMedium {

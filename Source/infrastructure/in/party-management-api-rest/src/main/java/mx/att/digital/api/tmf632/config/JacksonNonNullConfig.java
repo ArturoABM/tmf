@@ -12,12 +12,12 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class JacksonNonNullConfig {
 
-  /**
-   * Creates an ObjectMapper configured to exclude null values from serialization.
-   *
-   * @return the configured ObjectMapper instance
-   */
-  @Bean
+    /**
+     * Creates an ObjectMapper configured to exclude null values from serialization.
+     *
+     * @return the configured ObjectMapper instance
+     */
+    @Bean
   public ObjectMapper tmf632ObjectMapper() {
     ObjectMapper om = new ObjectMapper();
     om.setSerializationInclusion(JsonInclude.Include.NON_NULL);

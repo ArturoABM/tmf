@@ -25,6 +25,9 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 
+/**
+ * The type Custom scim 2 connector client.
+ */
 @Slf4j
 @Component
 public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
@@ -46,9 +49,11 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
     private String password;
 
     private ObjectMapper mapper = new ObjectMapper();
-      
 
-   /**
+    private static final String IDAD_BILBAO = "ADBILBAO";
+
+
+    /**
      * Constructs the CustomSCIM2ConnectorClient  with the specified REST template.
      *
      * @param restTemplate632 the REST template configured for TMF632 communication
@@ -68,9 +73,9 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 headers.setBearerAuth(validToken.access_token());
-                headers.add("IDAD" , "ADBILBAO");
+                headers.add("IDAD" , IDAD_BILBAO);
             
-            log.error("WSO2 {} \n", validToken.access_token());
+            log.error("WSO2_temp {} \n", validToken.access_token());
                 
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
@@ -102,7 +107,7 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 headers.setBearerAuth(validToken.access_token());
-                headers.add("IDAD" , "ADBILBAO");
+                headers.add("IDAD" , IDAD_BILBAO);
             
             log.error("WSO2 {} \n", validToken.access_token());
                 
@@ -136,7 +141,7 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 headers.setBearerAuth(validToken.access_token());
-                headers.add("IDAD" , "ADBILBAO");
+                headers.add("IDAD" , IDAD_BILBAO);
             
             log.error("WSO2 {} \n", validToken.access_token());
                 

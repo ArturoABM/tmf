@@ -14,7 +14,7 @@ import java.util.List;
  * Agrega el PrepaidAuthInterceptor a todos los RestTemplate ya construidos.
  * Esto permite que CustomerPrepaidConnectorClient siga usando getForEntity(...)
  * y AUN ASI envíe Authorization para el endpoint PREPAID real.
- *
+ * <p>
  * No afecta los tests porque ellos suelen mockear RestTemplate y/o usar baseUrl fake;
  * además el interceptor solo actúa cuando la URL contiene 'customer-prepaid-connector'.
  */
