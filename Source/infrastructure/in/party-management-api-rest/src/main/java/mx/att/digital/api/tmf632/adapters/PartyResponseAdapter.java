@@ -2,6 +2,10 @@ package mx.att.digital.api.tmf632.adapters;
 
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.models.*;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
+
 import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;
@@ -173,9 +177,49 @@ public class PartyResponseAdapter {
   }
 
   // ELIMINADOS todos los métodos de helper problemáticos, Los tests no deberían depender de métodos internos privados
-
   private static boolean isNotBlank(String s) {
     return s != null && !s.trim().isEmpty();
   }
+
+          /**
+     * To individual dto individual new.
+     *
+     * @param userSCIM2     the user scim 2
+     * @param userConnector the user connector
+     * @return the individual new
+     */
+    public IndividualNew toIndividualDto(UserCIM2 userSCIM2, UserConnector userConnector) {
+          IndividualNew dto = new IndividualNew();
+
+          dto.setId(userSCIM2.userId());
+          dto.setHref("/partyManagement/v5/individual/" + userSCIM2.userId());
+          dto.setType("Individual");
+          dto.setBaseType("Party");
+          dto.setSchemaLocation(INDIVIDUAL_SCHEMA);
+          //TODO validar con Mike Barroso - ciam.accountStatus
+          dto.setStatus(userSCIM2.isAdmin());
+        
+          // TODO dto.setBirthDate(userConnector.);
+          
+          PartyIndividualUtil util = new PartyIndividualUtil(userConnector);
+          dto.setPartyCharacteristic(util.buildPartyCharacteristic());
+          dto.setContactMedium(util.buildListContactMedium());
+
+          return dto;
+  }
+
+    /**
+     * To individual dto individual new.
+     *
+     * @param userSCIM2 the user scim 2
+     * @return the individual new
+     */
+    public IndividualNew toIndividualDto(UserDeleteCIM2 userSCIM2) {
+          IndividualNew dto = new IndividualNew();
+          dto.setId(userSCIM2.userId());
+          dto.setStatus("inacive");
+          return dto;
+   
+        }
 
 }
