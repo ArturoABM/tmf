@@ -15,9 +15,6 @@ import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
 import mx.att.digital.api.tmf632.ports.in.PartyQueryPort;
 import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +40,6 @@ public class PartyController {
 
   private final PartyQueryPort queryPort;
   private final PartyResponseAdapter responseAdapter;
-  private final PartyIndividualResponseAdapter responseAdapterInd;
 
     /**
      * Retrieves an individual party by phone number (MSISDN).
@@ -55,7 +51,7 @@ public class PartyController {
      * @throws ResourceNotFoundException if the individual is not found
      */
     @GetMapping("/individual/customer")
-  public ResponseEntity<?> getIndividualByMsisdn(@RequestParam String msisdn) {
+    public ResponseEntity<?> getIndividualByMsisdn(@RequestParam String msisdn) {
       log.info("[CONTROLLER] 📥 GET /individual/customer?msisdn={}", msisdn);
       IndividualDomain out = queryPort.retrieveIndividualByMsisdn(msisdn, null);
       if (out == null) {
@@ -65,7 +61,7 @@ public class PartyController {
       log.info("[CONTROLLER] ✅ Individual found for msisdn: {}, customerId: {}", msisdn, out.getId());
       Individual dto = responseAdapter.toIndividualDto(out, null, true);
       return ResponseEntity.ok(dto);
-  }
+    }
 
     /**
      * Retrieves an organization party by ID.
@@ -117,7 +113,7 @@ public class PartyController {
             log.info("[CONTROLLER] ✅ IndividualConnectorfound: {}", id);
         }
 
-        IndividualNew dto = responseAdapterInd.toIndividualDto(userCIM2, userConn);
+        IndividualNew dto = responseAdapter.toIndividualDto(userCIM2, userConn);
 
       return ResponseEntity.ok(dto);
   }
@@ -152,7 +148,7 @@ public class PartyController {
             log.info("[CONTROLLER] ✅ IndividualConnector delete: {}", id);
         }
 
-        IndividualNew dto = responseAdapterInd.toIndividualDto(userCIM2);
+        IndividualNew dto = responseAdapter.toIndividualDto(userCIM2);
 
       return ResponseEntity.ok(dto);
   }
@@ -196,7 +192,6 @@ public class PartyController {
     log.info("[CONTROLLER] 🔍 PartyQueryPort package: {}", queryPort.getClass().getPackage());
     log.info("[CONTROLLER] ✅ INITIALIZED - PartyQueryPort: {}",
                                    queryPort != null ? queryPort.getClass().getSimpleName() : "NULL");
-
 
       // TODO MOCK
          individual.setFullName(individual.getGivenName() + " " + individual.getFamilyName());     

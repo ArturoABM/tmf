@@ -31,12 +31,7 @@ class PartyControllerTest {
     /**
      * The Response adapter.
      */
-    @Mock PartyResponseAdapter responseAdapter;
-
-       /**
-     * The Response adapter.
-     */
-    @Mock PartyIndividualResponseAdapter individualResponseAdapter;
+    @Mock PartyResponseAdapter responseAdapter;  
     /**
      * The Mvc.
      */
@@ -48,7 +43,7 @@ class PartyControllerTest {
     @BeforeEach
   void setup(){
     mvc = MockMvcBuilders
-            .standaloneSetup(new PartyController(queryPort, responseAdapter, individualResponseAdapter))
+            .standaloneSetup(new PartyController(queryPort, responseAdapter))
             .setControllerAdvice(new GlobalExceptionHandler())
             .build();
   }
