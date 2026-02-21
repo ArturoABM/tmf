@@ -65,7 +65,8 @@ public class UserConnectorClient implements UserConnectorPort{
 
             String urlUserConnector= baseUrl+userName;
 
-            ResponseEntity<String> respEntity = restTemplate632.exchange(urlUserConnector, HttpMethod.GET, entity, String.class);
+            ResponseEntity<String> respEntity = restTemplate632.exchange(urlUserConnector,
+            HttpMethod.GET, entity, String.class);
             
             log.error("$RESPUESTA GET:::: {}", respEntity.getBody());
 

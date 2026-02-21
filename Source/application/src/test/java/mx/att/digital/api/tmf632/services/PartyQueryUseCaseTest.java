@@ -15,29 +15,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-/**
- * The type Party query use case test.
- */
 @ExtendWith(MockitoExtension.class)
 class PartyQueryUseCaseTest {
 
-  /**
-   * The Postpaid.
-   */
   @Mock PostpaidConnectorPort postpaid;
-  /**
-   * The Prepaid.
-   */
   @Mock PrepaidConnectorPort  prepaid;
 
-  /**
-   * The Use case.
-   */
   @InjectMocks PartyQueryUseCase useCase;
 
-  /**
-   * Retrieve individual postpaid only.
-   */
   @Test
   void retrieveIndividual_postpaid_only() {
     when(postpaid.retrieveIndividual("1")).thenReturn(new IndividualDomain("1", null, null, null, null, null, null, null));
@@ -47,9 +32,6 @@ class PartyQueryUseCaseTest {
     verify(prepaid, never()).retrieveIndividual(anyString());
   }
 
-  /**
-   * Retrieve individual both fallback to prepaid.
-   */
   @Test
   void retrieveIndividual_both_fallback_to_prepaid() {
     when(postpaid.retrieveIndividual("1")).thenReturn(null);
@@ -60,9 +42,6 @@ class PartyQueryUseCaseTest {
     verify(prepaid).retrieveIndividual("1");
   }
 
-  /**
-   * Retrieve organization prepaid only.
-   */
   @Test
   void retrieveOrganization_prepaid_only() {
     when(prepaid.retrieveOrganization("AC")).thenReturn(new OrganizationDomain("AC", null, null, null, null, false));
@@ -72,9 +51,6 @@ class PartyQueryUseCaseTest {
     verify(postpaid, never()).retrieveOrganization(anyString());
   }
 
-  /**
-   * Retrieve individual invalid id returns null.
-   */
   @Test
   void retrieveIndividual_invalid_id_returns_null() {
     assertNull(useCase.retrieveIndividual(" ", "postpaid"));
@@ -83,9 +59,6 @@ class PartyQueryUseCaseTest {
 
   // Tests for retrieveIndividualByMsisdn
 
-  /**
-   * Retrieve individual by msisdn postpaid only.
-   */
   @Test
   void retrieveIndividualByMsisdn_postpaid_only() {
     when(postpaid.retrieveIndividualByCustomerdn("5510500794"))
@@ -96,9 +69,6 @@ class PartyQueryUseCaseTest {
     verify(prepaid, never()).retrieveIndividualByMdn(anyString());
   }
 
-  /**
-   * Retrieve individual by msisdn prepaid only.
-   */
   @Test
   void retrieveIndividualByMsisdn_prepaid_only() {
     when(prepaid.retrieveIndividualByMdn("5624864455"))
@@ -109,9 +79,6 @@ class PartyQueryUseCaseTest {
     verify(postpaid, never()).retrieveIndividualByCustomerdn(anyString());
   }
 
-  /**
-   * Retrieve individual by msisdn both fallback to prepaid.
-   */
   @Test
   void retrieveIndividualByMsisdn_both_fallback_to_prepaid() {
     when(postpaid.retrieveIndividualByCustomerdn("5624864455")).thenReturn(null);
@@ -123,9 +90,6 @@ class PartyQueryUseCaseTest {
     verify(prepaid).retrieveIndividualByMdn("5624864455");
   }
 
-  /**
-   * Retrieve individual by msisdn both postpaid found.
-   */
   @Test
   void retrieveIndividualByMsisdn_both_postpaid_found() {
     when(postpaid.retrieveIndividualByCustomerdn("5510500794"))
@@ -136,27 +100,18 @@ class PartyQueryUseCaseTest {
     verify(prepaid, never()).retrieveIndividualByMdn(anyString());
   }
 
-  /**
-   * Retrieve individual by msisdn invalid msisdn returns null.
-   */
   @Test
   void retrieveIndividualByMsisdn_invalid_msisdn_returns_null() {
     assertNull(useCase.retrieveIndividualByMsisdn(" ", "postpaid"));
     verifyNoInteractions(postpaid, prepaid);
   }
 
-  /**
-   * Retrieve individual by msisdn null msisdn returns null.
-   */
   @Test
   void retrieveIndividualByMsisdn_null_msisdn_returns_null() {
     assertNull(useCase.retrieveIndividualByMsisdn(null, "postpaid"));
     verifyNoInteractions(postpaid, prepaid);
   }
 
-  /**
-   * Retrieve individual by msisdn both segments not found.
-   */
   @Test
   void retrieveIndividualByMsisdn_both_segments_not_found() {
     when(postpaid.retrieveIndividualByCustomerdn("5555555555")).thenReturn(null);

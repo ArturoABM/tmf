@@ -65,7 +65,8 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
     
     @Override
     public UserCIM2 retrieveUserInfoByName(String userName) {
-        log.info("[CustomSCIM2] Calling CustomSCIM2 service retrieveUserInfoByName URL={} userName={}", baseUrl, userName);
+        log.info("[CustomSCIM2] Calling CustomSCIM2 service retrieveUserInfoByName URL={}"+ 
+                  "userName={}", baseUrl, userName);
 
         try {
              getValidToken();
@@ -81,11 +82,13 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
 
             String urlCustomSCIM2 = baseUrl+"?userName="+userName;
 
-            ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.GET, entity, String.class);
+            ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.GET, 
+                                                entity, String.class);
             
             log.error("$RESPUESTA GET:::: {}", respEntity.getBody());
 
-            CustomSCIM2GetResponse response = mapper.readValue(respEntity.getBody(), CustomSCIM2GetResponse.class); 
+            CustomSCIM2GetResponse response = mapper.readValue(respEntity.getBody(), 
+                                                               CustomSCIM2GetResponse.class); 
             
             return response.user();
 
@@ -99,7 +102,8 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
 
     @Override
     public UserCIM2 retrieveUserInfoById(String id) {
-        log.info("[CustomSCIM2] Calling CustomSCIM2 service retrieveUserInfoById URL={} id={}", baseUrl, id);
+        log.info("[CustomSCIM2] Calling CustomSCIM2 service retrieveUserInfoById URL={} id={}",
+                          baseUrl, id);
 
         try {
              getValidToken();
@@ -115,7 +119,8 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
 
             String urlCustomSCIM2 = baseUrl+"/"+id;
 
-            ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.GET, entity, String.class);
+            ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.GET, 
+                                                entity, String.class);
             
             log.error("$RESPUESTA GET:::: {}", respEntity.getBody());
 
@@ -149,7 +154,8 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
 
             String urlCustomSCIM2 = baseUrl+"/"+id;
 
-            ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.DELETE, entity, String.class);
+            ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.DELETE, 
+                                                entity, String.class);
             
             log.error("$RESPUESTA DELETE:::: {}", respEntity.getBody());
 
@@ -165,7 +171,7 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
         }
     }
 
-    private void getValidToken() throws JsonProcessingException {
+    public void getValidToken() throws JsonProcessingException {
            try{
 
            HttpHeaders headers = new HttpHeaders();
@@ -177,7 +183,8 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
 
             HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(bodyParamMap, headers);
                         
-            ResponseEntity<String> respEntity = restTemplate632.exchange(urlTokenApi, HttpMethod.POST, requestEntity, String.class);
+            ResponseEntity<String> respEntity = restTemplate632.exchange(urlTokenApi, HttpMethod.POST, 
+                                   requestEntity, String.class);
             
             validToken = mapper.readValue(respEntity.getBody(), Token.class);    
 

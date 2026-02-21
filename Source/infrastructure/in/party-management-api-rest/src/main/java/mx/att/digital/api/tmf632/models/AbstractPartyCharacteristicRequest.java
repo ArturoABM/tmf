@@ -19,7 +19,7 @@ import lombok.*;
   @JsonSubTypes.Type(value = ContactArrayCharacteristic.class, name = "ContactArrayCharacteristic")
 })
 @Data @NoArgsConstructor @AllArgsConstructor
-public abstract class PartyCharacteristicRequest {
+public abstract class AbstractPartyCharacteristicRequest {
   @JsonProperty("@type") private String type;
   private String valueType;
   private String name;

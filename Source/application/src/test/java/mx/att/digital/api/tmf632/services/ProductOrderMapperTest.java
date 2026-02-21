@@ -7,14 +7,8 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * The type Product order mapper test.
- */
 class ProductOrderMapperTest {
 
-    /**
-     * Test from prepaid with complete payload.
-     */
     @Test
     void testFromPrepaid_WithCompletePayload() {
         // Arrange
@@ -45,9 +39,6 @@ class ProductOrderMapperTest {
         assertEquals("MXN", item.getPrice().getCurrency());
     }
 
-    /**
-     * Test from prepaid with null payload.
-     */
     @Test
     void testFromPrepaid_WithNullPayload() {
         // Act
@@ -57,9 +48,6 @@ class ProductOrderMapperTest {
         assertNull(result);
     }
 
-    /**
-     * Test from prepaid with null transaction id.
-     */
     @Test
     void testFromPrepaid_WithNullTransactionId() {
         // Arrange
@@ -75,9 +63,6 @@ class ProductOrderMapperTest {
         assertNull(result);
     }
 
-    /**
-     * Test from prepaid with empty transaction id.
-     */
     @Test
     void testFromPrepaid_WithEmptyTransactionId() {
         // Arrange
@@ -93,9 +78,6 @@ class ProductOrderMapperTest {
         assertNull(result);
     }
 
-    /**
-     * Test from prepaid without msisdn.
-     */
     @Test
     void testFromPrepaid_WithoutMsisdn() {
         // Arrange
@@ -115,9 +97,6 @@ class ProductOrderMapperTest {
         assertTrue(result.getOrderItem().get(0).getProductFeature().isEmpty());
     }
 
-    /**
-     * Test from prepaid with timestamp with z.
-     */
     @Test
     void testFromPrepaid_WithTimestampWithZ() {
         // Arrange
@@ -134,9 +113,6 @@ class ProductOrderMapperTest {
         assertEquals("2025-11-25T09:00:00Z", result.getOrderDate());
     }
 
-    /**
-     * Test from postpaid with complete payload.
-     */
     @Test
     void testFromPostpaid_WithCompletePayload() {
         // Arrange
@@ -164,9 +140,6 @@ class ProductOrderMapperTest {
         assertEquals(1, item.getProductFeature().size());
     }
 
-    /**
-     * Test from postpaid with null payload.
-     */
     @Test
     void testFromPostpaid_WithNullPayload() {
         // Act
@@ -176,9 +149,6 @@ class ProductOrderMapperTest {
         assertNull(result);
     }
 
-    /**
-     * Test from postpaid with null order id.
-     */
     @Test
     void testFromPostpaid_WithNullOrderId() {
         // Arrange
@@ -194,9 +164,6 @@ class ProductOrderMapperTest {
         assertNull(result);
     }
 
-    /**
-     * Test from postpaid with empty order id.
-     */
     @Test
     void testFromPostpaid_WithEmptyOrderId() {
         // Arrange
@@ -212,9 +179,6 @@ class ProductOrderMapperTest {
         assertNull(result);
     }
 
-    /**
-     * Test from postpaid without customer id.
-     */
     @Test
     void testFromPostpaid_WithoutCustomerId() {
         // Arrange
@@ -232,9 +196,6 @@ class ProductOrderMapperTest {
         assertTrue(result.getParty().isEmpty());
     }
 
-    /**
-     * Test from postpaid status normalization pending.
-     */
     @Test
     void testFromPostpaid_StatusNormalization_Pending() {
         // Arrange
@@ -250,9 +211,6 @@ class ProductOrderMapperTest {
         assertEquals("inProgress", result.getStatus());
     }
 
-    /**
-     * Test from postpaid status normalization processing.
-     */
     @Test
     void testFromPostpaid_StatusNormalization_Processing() {
         // Arrange
@@ -268,9 +226,6 @@ class ProductOrderMapperTest {
         assertEquals("inProgress", result.getStatus());
     }
 
-    /**
-     * Test from postpaid status normalization done.
-     */
     @Test
     void testFromPostpaid_StatusNormalization_Done() {
         // Arrange
@@ -286,9 +241,6 @@ class ProductOrderMapperTest {
         assertEquals("completed", result.getStatus());
     }
 
-    /**
-     * Test from postpaid status normalization failed.
-     */
     @Test
     void testFromPostpaid_StatusNormalization_Failed() {
         // Arrange
@@ -304,9 +256,6 @@ class ProductOrderMapperTest {
         assertEquals("failed", result.getStatus());
     }
 
-    /**
-     * Test from prepaid status normalization null status.
-     */
     @Test
     void testFromPrepaid_StatusNormalization_NullStatus() {
         // Arrange
@@ -322,9 +271,6 @@ class ProductOrderMapperTest {
         assertEquals("failed", result.getStatus());
     }
 
-    /**
-     * Test from prepaid with null amount and currency.
-     */
     @Test
     void testFromPrepaid_WithNullAmountAndCurrency() {
         // Arrange
@@ -344,9 +290,6 @@ class ProductOrderMapperTest {
         assertNull(result.getOrderItem().get(0).getPrice());
     }
 
-    /**
-     * Test from prepaid with only amount.
-     */
     @Test
     void testFromPrepaid_WithOnlyAmount() {
         // Arrange
@@ -365,9 +308,6 @@ class ProductOrderMapperTest {
         assertEquals(new BigDecimal("100.00"), result.getOrderItem().get(0).getPrice().getAmount());
     }
 
-    /**
-     * Test from prepaid with only currency.
-     */
     @Test
     void testFromPrepaid_WithOnlyCurrency() {
         // Arrange
@@ -386,9 +326,6 @@ class ProductOrderMapperTest {
         assertEquals("MXN", result.getOrderItem().get(0).getPrice().getCurrency());
     }
 
-    /**
-     * Test from prepaid with null timestamp.
-     */
     @Test
     void testFromPrepaid_WithNullTimestamp() {
         // Arrange
@@ -405,9 +342,6 @@ class ProductOrderMapperTest {
         assertNull(result.getOrderDate());
     }
 
-    /**
-     * Test from prepaid with blank msisdn.
-     */
     @Test
     void testFromPrepaid_WithBlankMsisdn() {
         // Arrange
@@ -425,9 +359,6 @@ class ProductOrderMapperTest {
         assertTrue(result.getOrderItem().get(0).getProductFeature().isEmpty());
     }
 
-    /**
-     * Test from postpaid with null service id.
-     */
     @Test
     void testFromPostpaid_WithNullServiceId() {
         // Arrange
@@ -446,9 +377,6 @@ class ProductOrderMapperTest {
         assertTrue(result.getOrderItem().get(0).getProductFeature().isEmpty());
     }
 
-    /**
-     * Test from postpaid with blank service id.
-     */
     @Test
     void testFromPostpaid_WithBlankServiceId() {
         // Arrange
@@ -467,9 +395,6 @@ class ProductOrderMapperTest {
         assertTrue(result.getOrderItem().get(0).getProductFeature().isEmpty());
     }
 
-    /**
-     * Test from postpaid with blank customer id.
-     */
     @Test
     void testFromPostpaid_WithBlankCustomerId() {
         // Arrange
@@ -487,9 +412,6 @@ class ProductOrderMapperTest {
         assertTrue(result.getParty().isEmpty());
     }
 
-    /**
-     * Test from postpaid with null timestamp.
-     */
     @Test
     void testFromPostpaid_WithNullTimestamp() {
         // Arrange
@@ -506,9 +428,6 @@ class ProductOrderMapperTest {
         assertNull(result.getOrderDate());
     }
 
-    /**
-     * Test from postpaid with blank timestamp.
-     */
     @Test
     void testFromPostpaid_WithBlankTimestamp() {
         // Arrange
@@ -525,9 +444,6 @@ class ProductOrderMapperTest {
         assertNull(result.getOrderDate());
     }
 
-    /**
-     * Test from postpaid status normalization null status.
-     */
     @Test
     void testFromPostpaid_StatusNormalization_NullStatus() {
         // Arrange
@@ -543,9 +459,6 @@ class ProductOrderMapperTest {
         assertEquals("failed", result.getStatus());
     }
 
-    /**
-     * Test from postpaid status normalization lowercase success.
-     */
     @Test
     void testFromPostpaid_StatusNormalization_LowercaseSuccess() {
         // Arrange
@@ -561,9 +474,6 @@ class ProductOrderMapperTest {
         assertEquals("completed", result.getStatus());
     }
 
-    /**
-     * Test from postpaid status normalization lowercase pending.
-     */
     @Test
     void testFromPostpaid_StatusNormalization_LowercasePending() {
         // Arrange
@@ -579,9 +489,6 @@ class ProductOrderMapperTest {
         assertEquals("inProgress", result.getStatus());
     }
 
-    /**
-     * Test from postpaid status normalization unknown status.
-     */
     @Test
     void testFromPostpaid_StatusNormalization_UnknownStatus() {
         // Arrange
@@ -597,9 +504,6 @@ class ProductOrderMapperTest {
         assertEquals("failed", result.getStatus());
     }
 
-    /**
-     * Test prepaid payload all args constructor.
-     */
     @Test
     void testPrepaidPayload_AllArgsConstructor() {
         // Arrange & Act
@@ -616,9 +520,6 @@ class ProductOrderMapperTest {
         assertEquals("2025-11-25T09:00:00", payload.getTimestamp());
     }
 
-    /**
-     * Test postpaid payload all args constructor.
-     */
     @Test
     void testPostpaidPayload_AllArgsConstructor() {
         // Arrange & Act
@@ -634,9 +535,6 @@ class ProductOrderMapperTest {
         assertEquals("2025-11-25T09:00:00", payload.getTimestamp());
     }
 
-    /**
-     * Test prepaid payload setters.
-     */
     @Test
     void testPrepaidPayload_Setters() {
         // Arrange
@@ -659,9 +557,6 @@ class ProductOrderMapperTest {
         assertEquals("2025-12-01T10:00:00", payload.getTimestamp());
     }
 
-    /**
-     * Test postpaid payload setters.
-     */
     @Test
     void testPostpaidPayload_Setters() {
         // Arrange

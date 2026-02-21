@@ -165,10 +165,11 @@ public class PartyQueryUseCase implements PartyQueryPort {
           log.warn("[USE CASE] Invalid individual id");
           return null;
     }
-    if(id.length() < 30)
-           return customSCIM2.deleteUserById(customSCIM2.retrieveUserInfoById(id).userId());
-    else
-           return customSCIM2.deleteUserById(id);
+      if (id.length() < 30) {
+          return customSCIM2.deleteUserById(customSCIM2.retrieveUserInfoById(id).userId());
+      } else {
+          return customSCIM2.deleteUserById(id);
+      }
   }
 
   @Override

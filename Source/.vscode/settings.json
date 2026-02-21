@@ -1,4 +1,8 @@
 {
     "java.compile.nullAnalysis.mode": "automatic",
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "sonarlint.connectedMode.project": {
+        "connectionId": "https-sonar-it-att-com",
+        "projectKey": "APM0002480-Mexico-Sper-App-tmf632-party-mgt"
+    }
 }

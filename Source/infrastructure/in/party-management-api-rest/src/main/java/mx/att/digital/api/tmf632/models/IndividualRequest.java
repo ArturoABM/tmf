@@ -7,7 +7,7 @@ import lombok.*;
  * The type Individual request.
  */
 @Data @NoArgsConstructor @AllArgsConstructor
-public class IndividualRequest extends PartyRequest {
+public class IndividualRequest extends AbstractPartyRequest {
   private String id;
   private String status;
   private String birthDate;
@@ -15,6 +15,6 @@ public class IndividualRequest extends PartyRequest {
   private String preferredGivenName;
   private String familyName;
   private String fullName;
-  private List<PartyCharacteristicRequest> partyCharacteristic;
+  private List<AbstractPartyCharacteristicRequest> partyCharacteristic;
   private List<ContactMedium> contactMedium;
 }

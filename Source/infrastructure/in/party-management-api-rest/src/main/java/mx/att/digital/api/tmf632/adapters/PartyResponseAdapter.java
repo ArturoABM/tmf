@@ -1,5 +1,6 @@
 package mx.att.digital.api.tmf632.adapters;
 
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.models.*;
 import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
@@ -18,8 +19,8 @@ import java.util.Map;
 
 /**
  * Adapter for transforming domain models into TMF632 API response DTOs.
- * Handles enrichment with TMF-compliant metadata, schemas, external references,
- * and business logic for characteristic derivation.
+ * Handles enrichment with TMF-compliant metadata, schemas, external references, and business logic for
+ * characteristic derivation.
  */
 @Slf4j
 @Component
@@ -52,7 +53,6 @@ public class PartyResponseAdapter {
     if (domain == null) return null;
 
     Individual dto = new Individual();
-
     // ID y HREF - siempre presentes
     String id = domain.getId();
     dto.setId(id);
@@ -179,13 +179,11 @@ public class PartyResponseAdapter {
     return (id.length() % 2 == 0) ? "prepaid" : "postpaid";
   }
 
-  // ELIMINADOS todos los métodos de helper problemáticos
-  // Los tests no deberían depender de métodos internos privados
+  // ELIMINADOS todos los métodos de helper problemáticos, Los tests no deberían depender de métodos internos privados
 
   private static boolean isNotBlank(String s) {
     return s != null && !s.trim().isEmpty();
   }
-
 
     /**
      * To individual dto individual new.
@@ -195,34 +193,21 @@ public class PartyResponseAdapter {
      * @return the individual new
      */
     public IndividualNew toIndividualDto(UserCIM2 userSCIM2, UserConnector userConnector) {
-
           IndividualNew dto = new IndividualNew();
-          ContactMedium contactMed;
           PartyCharacteristic characteristic;
-          MediumCharacteristic mediumCharacteristic;
-          ValidFor validFor;
           Consent consent;
           Contact contact;
-          List<ContactMedium> contactMedium = new ArrayList<>();
-          List<PartyCharacteristic> partyCharacteristics = new ArrayList<>();
 
-          // ID y HREF - siempre presentes
           dto.setId(userSCIM2.userId());
           dto.setHref("/partyManagement/v5/individual/" + userSCIM2.userId());
-
-          // Campos TMF obligatorios - siempre presentes
           dto.setType("Individual");
           dto.setBaseType("Party");
           dto.setSchemaLocation(INDIVIDUAL_SCHEMA);
-
           //TODO validar con Mike Barroso - ciam.accountStatus
           dto.setStatus(userSCIM2.isAdmin());
         
-          //................ UserConnector ..................
-          // TODO dto.setBirthDate(userConnector.);  
-          
-          /************* partyCharacteristic ***********/
-          partyCharacteristics = new ArrayList<>();
+          // TODO dto.setBirthDate(userConnector.);
+          List<PartyCharacteristic> partyCharacteristics = new ArrayList<>();
           if(userConnector.interestedTAGs() != null){
              characteristic = new PartyCharacteristic();
              characteristic.setType("StringArrayCharacteristic");
@@ -270,54 +255,66 @@ public class PartyResponseAdapter {
             characteristic.setValue(contactValues);
             partyCharacteristics.add(characteristic);
           }
-
           dto.setPartyCharacteristic(partyCharacteristics);
+          dto.setContactMedium(buildListContactMedium(userConnector));
 
-          /************* contactMedium ***********/
-          if(!userConnector.msisdn().isEmpty()){
-                contactMed = new ContactMedium();
-                contactMed.setType("PhoneContactMedium");
-                contactMed.setPreferred(true);
-                contactMed.setMediumType("registerPhone");
-                contactMed.setPhoneNumber(userConnector.msisdn());
-                    
-                contactMedium.add(contactMed);        
-          }
-
-          if(!userConnector.email().isEmpty()){
-                contactMed = new ContactMedium();
-                contactMed.setType("EmailContactMedium");
-                contactMed.setPreferred(true);
-                contactMed.setMediumType("registerEmail");
-                contactMed.setPhoneNumber(userConnector.email());
-
-                contactMedium.add(contactMed);   
-          }
-
-          if(userConnector.addresses() != null){
-            for(AddressUserConnector address: userConnector.addresses()){
-                contactMed = new ContactMedium();
-                contactMed.setType("GeographicAddressContactMedium");
-                contactMed.setId(address.addressId());
-                contactMed.setPreferred(true);
-                contactMed.setMediumType("addressList");
-                validFor = new ValidFor();
-                validFor.setEndtDateTime(address.createdAt());
-                contactMed.setValidFor(validFor);
-                contactMed.setCity(address.state());
-                contactMed.setPostCode(address.postalCode());
-                contactMed.setStreet1(address.streetAndNumber());
-                mediumCharacteristic = new MediumCharacteristic();
-                mediumCharacteristic.setType("GeographicAddressMX");
-                mediumCharacteristic.setNeighborhood(address.neighborhood());
-                mediumCharacteristic.setMunicipality(address.municipality());
-                mediumCharacteristic.setReference(address.reference());
-                contactMed.setMediumCharacteristic(mediumCharacteristic);
-                contactMedium.add(contactMed);
-            } 
-            dto.setContactMedium(contactMedium);
-          }
           return dto;
+  }
+
+
+    /**
+     * Build list contact medium list.
+     *
+     * @param userConnector the user connector
+     * @return the list
+     */
+    public  List<ContactMedium> buildListContactMedium( UserConnector userConnector) {
+      List<ContactMedium> contactMedium = new ArrayList<>();
+      ContactMedium contactMed;
+      ValidFor validFor;
+      MediumCharacteristic mediumCharacteristic;
+
+      if (!userConnector.msisdn().isEmpty()) {
+          contactMed = new ContactMedium();
+          contactMed.setType("PhoneContactMedium");
+          contactMed.setPreferred(true);
+          contactMed.setMediumType("registerPhone");
+          contactMed.setPhoneNumber(userConnector.msisdn());
+          contactMedium.add(contactMed);
+      }
+
+      if (!userConnector.email().isEmpty()) {
+          contactMed = new ContactMedium();
+          contactMed.setType("EmailContactMedium");
+          contactMed.setPreferred(true);
+          contactMed.setMediumType("registerEmail");
+          contactMed.setPhoneNumber(userConnector.email());
+          contactMedium.add(contactMed);
+      }
+
+      if (userConnector.addresses() != null) {
+          for (AddressUserConnector address : userConnector.addresses()) {
+              contactMed = new ContactMedium();
+              contactMed.setType("GeographicAddressContactMedium");
+              contactMed.setId(address.addressId());
+              contactMed.setPreferred(true);
+              contactMed.setMediumType("addressList");
+              validFor = new ValidFor();
+              validFor.setEndtDateTime(address.createdAt());
+              contactMed.setValidFor(validFor);
+              contactMed.setCity(address.state());
+              contactMed.setPostCode(address.postalCode());
+              contactMed.setStreet1(address.streetAndNumber());
+              mediumCharacteristic = new MediumCharacteristic();
+              mediumCharacteristic.setType("GeographicAddressMX");
+              mediumCharacteristic.setNeighborhood(address.neighborhood());
+              mediumCharacteristic.setMunicipality(address.municipality());
+              mediumCharacteristic.setReference(address.reference());
+              contactMed.setMediumCharacteristic(mediumCharacteristic);
+              contactMedium.add(contactMed);
+          }
+      }
+      return contactMedium;
   }
 
     /**
