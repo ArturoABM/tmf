@@ -1,0 +1,14 @@
+package mx.att.digital.api.tmf632.models;
+
+import java.util.List;
+import lombok.*;
+
+
+@Data @NoArgsConstructor @AllArgsConstructor
+public class StringArrayCharacteristic extends PartyCharacteristicRequest {
+
+  private List<String> value;
+  
+}
+
+

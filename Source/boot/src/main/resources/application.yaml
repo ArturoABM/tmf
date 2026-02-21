@@ -39,6 +39,22 @@ tmf632:
     username: userCustomerPods
     password: Pa55w0rd123
 
+# Token wso2 
+  wso2-token:
+    base-url: https://am-uat.mx.att.com:9443/oauth2/token
+    username: FbmHOQSj1ZlmQugv5wSx9BSCWmka
+    password: h6ytHtVUHw6V9xTkXGvaZpkxTLEa
+ 
+ # Conector CustomSCIM2 
+  ciam2:
+    base-url: https://gateway-am-uat.mx.att.com:8243/CustomSCIM2/1.0.0/Users
+
+  # UserConnector
+  user-connector:
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/user-connector/users/
+    username: userCustomerPods
+    password: Pa55w0rd123
+    
 # Configuración de Springdoc para Swagger/OpenAPI
 springdoc:
   api-docs:
