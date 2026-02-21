@@ -48,7 +48,7 @@ tmf632:
   # Conector CustomSCIM2 
   ciam2:
     base-url: https://gateway-dev-ext.pre-prod.mx.att.com/customscim2/1.0.0/Users/
-
+    
   # UserConnector
   user-connector:
     base-url: https://coremgmtdev.pre-prod.mx.att.com/user-connector/users/
