@@ -43,6 +43,7 @@ public class PartyController {
 
   private final PartyQueryPort queryPort;
   private final PartyResponseAdapter responseAdapter;
+  private final PartyIndividualResponseAdapter responseAdapterInd;
 
     /**
      * Retrieves an individual party by phone number (MSISDN).
@@ -116,7 +117,7 @@ public class PartyController {
             log.info("[CONTROLLER] ✅ IndividualConnectorfound: {}", id);
         }
 
-        IndividualNew dto = responseAdapter.toIndividualDto(userCIM2, userConn);
+        IndividualNew dto = responseAdapterInd.toIndividualDto(userCIM2, userConn);
 
       return ResponseEntity.ok(dto);
   }
@@ -151,7 +152,7 @@ public class PartyController {
             log.info("[CONTROLLER] ✅ IndividualConnector delete: {}", id);
         }
 
-        IndividualNew dto = responseAdapter.toIndividualDto(userCIM2);
+        IndividualNew dto = responseAdapterInd.toIndividualDto(userCIM2);
 
       return ResponseEntity.ok(dto);
   }

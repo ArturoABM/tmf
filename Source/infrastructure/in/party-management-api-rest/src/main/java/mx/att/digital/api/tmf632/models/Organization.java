@@ -53,9 +53,9 @@ public class Organization {
         /**
          * Sets start date time.
          *
-         * @param startDateTime the start date time
+         * @param startDdateTime the start date time
          */
-        public void setStartDateTime(String startDateTime) { this.startDateTime = startDateTime; }
+        public void setStartDateTime(String startDdateTime) { this.startDateTime = startDdateTime; }
 
         /**
          * Gets end date time.
@@ -67,9 +67,9 @@ public class Organization {
         /**
          * Sets end date time.
          *
-         * @param endDateTime the end date time
+         * @param endDdateTime the end date time
          */
-        public void setEndDateTime(String endDateTime) { this.endDateTime = endDateTime; }
+        public void setEndDateTime(String endDdateTime) { this.endDateTime = endDdateTime; }
     }
 
     /**
@@ -82,9 +82,9 @@ public class Organization {
     /**
      * Sets id.
      *
-     * @param id the id
+     * @param iid the id
      */
-    public void setId(String id) { this.id = id; }
+    public void setId(String iid) { this.id = iid; }
 
     /**
      * Gets type.
@@ -96,9 +96,9 @@ public class Organization {
     /**
      * Sets type.
      *
-     * @param type the type
+     * @param typee the type
      */
-    public void setType(String type) { this.type = type; }
+    public void setType(String typee) { this.type = typee; }
 
     /**
      * Gets base type.
@@ -110,9 +110,9 @@ public class Organization {
     /**
      * Sets base type.
      *
-     * @param baseType the base type
+     * @param baseTypee the base type
      */
-    public void setBaseType(String baseType) { this.baseType = baseType; }
+    public void setBaseType(String baseTypee) { this.baseType = baseTypee; }
 
     /**
      * Gets schema location.
@@ -124,9 +124,9 @@ public class Organization {
     /**
      * Sets schema location.
      *
-     * @param schemaLocation the schema location
+     * @param scchemaLocation the schema location
      */
-    public void setSchemaLocation(String schemaLocation) { this.schemaLocation = schemaLocation; }
+    public void setSchemaLocation(String scchemaLocation) { this.schemaLocation = scchemaLocation; }
 
     /**
      * Gets href.
@@ -138,9 +138,9 @@ public class Organization {
     /**
      * Sets href.
      *
-     * @param href the href
+     * @param hrref the href
      */
-    public void setHref(String href) { this.href = href; }
+    public void setHref(String hrref) { this.href = hrref; }
 
     /**
      * Gets name.
@@ -152,9 +152,9 @@ public class Organization {
     /**
      * Sets name.
      *
-     * @param name the name
+     * @param nname the name
      */
-    public void setName(String name) { this.name = name; }
+    public void setName(String nname) { this.name = nname; }
 
     /**
      * Gets status.
@@ -166,9 +166,9 @@ public class Organization {
     /**
      * Sets status.
      *
-     * @param status the status
+     * @param statuus the status
      */
-    public void setStatus(String status) { this.status = status; }
+    public void setStatus(String statuus) { this.status = statuus; }
 
     /**
      * Gets is legal entity.
@@ -180,9 +180,9 @@ public class Organization {
     /**
      * Sets is legal entity.
      *
-     * @param isLegalEntity the is legal entity
+     * @param isLegallEntity the is legal entity
      */
-    public void setIsLegalEntity(boolean isLegalEntity) { this.isLegalEntity = isLegalEntity; }
+    public void setIsLegalEntity(boolean isLegallEntity) { this.isLegalEntity = isLegallEntity; }
 
     /**
      * Gets trading name.
@@ -194,9 +194,9 @@ public class Organization {
     /**
      * Sets trading name.
      *
-     * @param tradingName the trading name
+     * @param tradinggName the trading name
      */
-    public void setTradingName(String tradingName) { this.tradingName = tradingName; }
+    public void setTradingName(String tradinggName) { this.tradingName = tradinggName; }
 
     /**
      * Gets contact medium.
@@ -208,9 +208,9 @@ public class Organization {
     /**
      * Sets contact medium.
      *
-     * @param contactMedium the contact medium
+     * @param contactMeedium the contact medium
      */
-    public void setContactMedium(List<Map<String, Object>> contactMedium) { this.contactMedium = contactMedium; }
+    public void setContactMedium(List<Map<String, Object>> contactMeedium) { this.contactMedium = contactMeedium; }
 
     /**
      * Gets characteristic.
@@ -222,9 +222,9 @@ public class Organization {
     /**
      * Sets characteristic.
      *
-     * @param characteristic the characteristic
+     * @param characteeristic the characteristic
      */
-    public void setCharacteristic(List<Map<String, Object>> characteristic) { this.characteristic = characteristic; }
+    public void setCharacteristic(List<Map<String, Object>> characteeristic) { this.characteristic = characteeristic; }
 
     /**
      * Gets exists during.
@@ -250,8 +250,8 @@ public class Organization {
     /**
      * Sets external reference.
      *
-     * @param externalReference the external reference
+     * @param extternalReference the external reference
      */
-    public void setExternalReference(List<ExternalReference> externalReference)
-    { this.externalReference = externalReference; }
+    public void setExternalReference(List<ExternalReference> extternalReference)
+    { this.externalReference = extternalReference; }
 }

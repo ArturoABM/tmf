@@ -41,9 +41,9 @@ public class Individual {
     /**
      * Sets id.
      *
-     * @param id the id
+     * @param idd the id
      */
-    public void setId(String id) { this.id = id; }
+    public void setId(String idd) { this.id = idd; }
 
     /**
      * Gets type.
@@ -55,9 +55,9 @@ public class Individual {
     /**
      * Sets type.
      *
-     * @param type the type
+     * @param tyype the type
      */
-    public void setType(String type) { this.type = type; }
+    public void setType(String tyype) { this.type = tyype; }
 
     /**
      * Gets base type.
@@ -69,9 +69,9 @@ public class Individual {
     /**
      * Sets base type.
      *
-     * @param baseType the base type
+     * @param baseTyype the base type
      */
-    public void setBaseType(String baseType) { this.baseType = baseType; }
+    public void setBaseType(String baseTyype) { this.baseType = baseTyype; }
 
     /**
      * Gets schema location.
@@ -83,9 +83,9 @@ public class Individual {
     /**
      * Sets schema location.
      *
-     * @param schemaLocation the schema location
+     * @param schemmaLocation the schema location
      */
-    public void setSchemaLocation(String schemaLocation) { this.schemaLocation = schemaLocation; }
+    public void setSchemaLocation(String schemmaLocation) { this.schemaLocation = schemmaLocation; }
 
     /**
      * Gets href.
@@ -97,9 +97,9 @@ public class Individual {
     /**
      * Sets href.
      *
-     * @param href the href
+     * @param hreef the href
      */
-    public void setHref(String href) { this.href = href; }
+    public void setHref(String hreef) { this.href = hreef; }
 
     /**
      * Gets name.
@@ -111,9 +111,9 @@ public class Individual {
     /**
      * Sets name.
      *
-     * @param name the name
+     * @param naame the name
      */
-    public void setName(String name) { this.name = name; }
+    public void setName(String naame) { this.name = naame; }
 
     /**
      * Gets status.
@@ -125,9 +125,9 @@ public class Individual {
     /**
      * Sets status.
      *
-     * @param status the status
+     * @param sstatus the status
      */
-    public void setStatus(String status) { this.status = status; }
+    public void setStatus(String sstatus) { this.status = sstatus; }
 
     /**
      * Gets contact medium.
@@ -139,9 +139,9 @@ public class Individual {
     /**
      * Sets contact medium.
      *
-     * @param contactMedium the contact medium
+     * @param contacctMedium the contact medium
      */
-    public void setContactMedium(List<Map<String, Object>> contactMedium) { this.contactMedium = contactMedium; }
+    public void setContactMedium(List<Map<String, Object>> contacctMedium) { this.contactMedium = contacctMedium; }
 
     /**
      * Gets characteristic.
@@ -153,9 +153,9 @@ public class Individual {
     /**
      * Sets characteristic.
      *
-     * @param characteristic the characteristic
+     * @param characterisstic the characteristic
      */
-    public void setCharacteristic(List<Map<String, Object>> characteristic) { this.characteristic = characteristic; }
+    public void setCharacteristic(List<Map<String, Object>> characterisstic) { this.characteristic = characterisstic; }
 
     /**
      * Gets external reference.
@@ -167,8 +167,8 @@ public class Individual {
     /**
      * Sets external reference.
      *
-     * @param externalReference the external reference
+     * @param exxternalReference the external reference
      */
-    public void setExternalReference(List<ExternalReference> externalReference)
-    { this.externalReference = externalReference; }
+    public void setExternalReference(List<ExternalReference> exxternalReference)
+    { this.externalReference = exxternalReference; }
 }
