@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.*;
 import lombok.*;
 
 
+/**
+ * The type Party request.
+ */
 @JsonTypeInfo(
   use = JsonTypeInfo.Id.NAME,
   include = JsonTypeInfo.As.PROPERTY,

@@ -19,13 +19,13 @@ import org.springframework.context.annotation.ComponentScan;
     "mx.att.digital.api.tmf632.ports"
 })
 public class ManagementApplication {
-	
-	/**
-	 * The main method.
-	 *
-	 * @param args the arguments
-	 */
-	public static void main(String[] args) {
+
+    /**
+     * The main method.
+     *
+     * @param args the arguments
+     */
+    public static void main(String[] args) {
 		SpringApplication.run(ManagementApplication.class, args);
 	}
 }

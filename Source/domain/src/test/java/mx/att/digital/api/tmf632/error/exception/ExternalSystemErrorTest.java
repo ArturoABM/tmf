@@ -10,10 +10,10 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class ExternalSystemErrorTest {
 
-	/**
-	 * Test constructor and message.
-	 */
-	@Test
+    /**
+     * Test constructor and message.
+     */
+    @Test
 	void testConstructorAndMessage() {
 		String errorMessage = "External system failure";
 		ExternalSystemError error = new ExternalSystemError(errorMessage);
@@ -25,7 +25,10 @@ class ExternalSystemErrorTest {
 		assertInstanceOf(RuntimeException.class, error);
 	}
 
-	@Test
+    /**
+     * Test constructor with json processing exception.
+     */
+    @Test
 	void testConstructorWithJsonProcessingException() {
 		JsonProcessingException jpe = new JsonProcessingException("JSON parse error") {};
 		ExternalSystemError error = new ExternalSystemError(jpe);
@@ -35,21 +38,30 @@ class ExternalSystemErrorTest {
 		assertInstanceOf(RuntimeException.class, error);
 	}
 
-	@Test
+    /**
+     * Test get code.
+     */
+    @Test
 	void testGetCode() {
 		ExternalSystemError error = new ExternalSystemError("test error");
 
 		assertEquals("30", error.getCode());
 	}
 
-	@Test
+    /**
+     * Test get reason.
+     */
+    @Test
 	void testGetReason() {
 		ExternalSystemError error = new ExternalSystemError("test error");
 
 		assertEquals("Falló", error.getReason());
 	}
 
-	@Test
+    /**
+     * Test constructor with null message.
+     */
+    @Test
 	void testConstructorWithNullMessage() {
 		ExternalSystemError error = new ExternalSystemError((String) null);
 
@@ -58,7 +70,10 @@ class ExternalSystemErrorTest {
 		assertEquals("Falló", error.getReason());
 	}
 
-	@Test
+    /**
+     * Test constructor with empty message.
+     */
+    @Test
 	void testConstructorWithEmptyMessage() {
 		ExternalSystemError error = new ExternalSystemError("");
 
@@ -67,7 +82,10 @@ class ExternalSystemErrorTest {
 		assertEquals("Falló", error.getReason());
 	}
 
-	@Test
+    /**
+     * Test constructor with json processing exception and message.
+     */
+    @Test
 	void testConstructorWithJsonProcessingExceptionAndMessage() {
 		JsonProcessingException jpe = new JsonProcessingException("Detailed JSON error") {};
 		ExternalSystemError error = new ExternalSystemError(jpe);
@@ -76,7 +94,10 @@ class ExternalSystemErrorTest {
 		assertSame(jpe, error.getCause());
 	}
 
-	@Test
+    /**
+     * Test multiple instances have same code and reason.
+     */
+    @Test
 	void testMultipleInstances_haveSameCodeAndReason() {
 		ExternalSystemError error1 = new ExternalSystemError("error1");
 		ExternalSystemError error2 = new ExternalSystemError("error2");
@@ -86,7 +107,10 @@ class ExternalSystemErrorTest {
 		assertNotEquals(error1.getMessage(), error2.getMessage());
 	}
 
-	@Test
+    /**
+     * Test code is consistent across constructors.
+     */
+    @Test
 	void testCodeIsConsistentAcrossConstructors() {
 		ExternalSystemError errorString = new ExternalSystemError("string error");
 		JsonProcessingException jpe = new JsonProcessingException("json error") {};

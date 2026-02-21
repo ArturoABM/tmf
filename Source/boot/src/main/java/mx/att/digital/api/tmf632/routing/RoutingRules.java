@@ -9,16 +9,16 @@ import java.util.zip.CRC32;
 public final class RoutingRules {
   private RoutingRules() {}
 
-  /**
-   * Determines the platform segment for a given party identifier.
-   * Uses a deterministic rule based on CRC32 checksum:
-   * - Even checksum (% 2 == 0) routes to postpaid (Amdocs)
-   * - Odd checksum routes to prepaid (Matrixx)
-   *
-   * @param id the party identifier
-   * @return "postpaid" or "prepaid" segment identifier
-   */
-  public static String platformFor(String id) {
+    /**
+     * Determines the platform segment for a given party identifier.
+     * Uses a deterministic rule based on CRC32 checksum:
+     * - Even checksum (% 2 == 0) routes to postpaid (Amdocs)
+     * - Odd checksum routes to prepaid (Matrixx)
+     *
+     * @param id the party identifier
+     * @return "postpaid" or "prepaid" segment identifier
+     */
+    public static String platformFor(String id) {
     if (id == null) {
       return "postpaid";
     }

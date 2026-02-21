@@ -29,26 +29,26 @@ public class PartyResponseAdapter {
   private static final String ORGANIZATION_SCHEMA = "https://schemas.company.com/tmf632/Organization";
   private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-  /**
-   * Converts an Individual domain model to TMF632 API DTO.
-   *
-   * @param domain the individual domain object
-   * @param segment the segment identifier (prepaid/postpaid)
-   * @return the individual API DTO, or null if domain is null
-   */
-  public Individual toIndividualDto(IndividualDomain domain, String segment) {
+    /**
+     * Converts an Individual domain model to TMF632 API DTO.
+     *
+     * @param domain  the individual domain object
+     * @param segment the segment identifier (prepaid/postpaid)
+     * @return the individual API DTO, or null if domain is null
+     */
+    public Individual toIndividualDto(IndividualDomain domain, String segment) {
     return toIndividualDto(domain, segment, false);
   }
 
-  /**
-   * Converts an Individual domain model to TMF632 API DTO with optional isDefaultUser characteristic.
-   *
-   * @param domain the individual domain object
-   * @param segment the segment identifier (prepaid/postpaid)
-   * @param includeDefaultUser if true, adds random isDefaultUser characteristic
-   * @return the individual API DTO, or null if domain is null
-   */
-  public Individual toIndividualDto(IndividualDomain domain, String segment, boolean includeDefaultUser) {
+    /**
+     * Converts an Individual domain model to TMF632 API DTO with optional isDefaultUser characteristic.
+     *
+     * @param domain             the individual domain object
+     * @param segment            the segment identifier (prepaid/postpaid)
+     * @param includeDefaultUser if true, adds random isDefaultUser characteristic
+     * @return the individual API DTO, or null if domain is null
+     */
+    public Individual toIndividualDto(IndividualDomain domain, String segment, boolean includeDefaultUser) {
     if (domain == null) return null;
 
     Individual dto = new Individual();
@@ -102,14 +102,14 @@ public class PartyResponseAdapter {
     return dto;
   }
 
-  /**
-   * Converts an Organization domain model to TMF632 API DTO.
-   *
-   * @param domain the organization domain object
-   * @param segment the segment identifier (prepaid/postpaid)
-   * @return the organization API DTO, or null if domain is null
-   */
-  public Organization toOrganizationDto(OrganizationDomain domain, String segment) {
+    /**
+     * Converts an Organization domain model to TMF632 API DTO.
+     *
+     * @param domain  the organization domain object
+     * @param segment the segment identifier (prepaid/postpaid)
+     * @return the organization API DTO, or null if domain is null
+     */
+    public Organization toOrganizationDto(OrganizationDomain domain, String segment) {
     if (domain == null) return null;
     
     Organization dto = new Organization();
@@ -187,7 +187,14 @@ public class PartyResponseAdapter {
   }
 
 
-   public IndividualNew toIndividualDto(UserCIM2 userSCIM2, UserConnector userConnector) {
+    /**
+     * To individual dto individual new.
+     *
+     * @param userSCIM2     the user scim 2
+     * @param userConnector the user connector
+     * @return the individual new
+     */
+    public IndividualNew toIndividualDto(UserCIM2 userSCIM2, UserConnector userConnector) {
 
           IndividualNew dto = new IndividualNew();
           ContactMedium contactMed;
@@ -313,7 +320,13 @@ public class PartyResponseAdapter {
           return dto;
   }
 
-   public IndividualNew toIndividualDto(UserDeleteCIM2 userSCIM2) {
+    /**
+     * To individual dto individual new.
+     *
+     * @param userSCIM2 the user scim 2
+     * @return the individual new
+     */
+    public IndividualNew toIndividualDto(UserDeleteCIM2 userSCIM2) {
           IndividualNew dto = new IndividualNew();
           dto.setId(userSCIM2.userId());
           dto.setStatus("inacive");

@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * The type Tmf 632 party client test.
+ */
 @ExtendWith(MockitoExtension.class)
 class Tmf632PartyClientTest {
 
@@ -29,6 +32,9 @@ class Tmf632PartyClientTest {
     private ObjectMapper objectMapper;
     private String baseUrl = "http://localhost:8080";
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         client = new Tmf632PartyClient(restTemplate);
@@ -36,6 +42,11 @@ class Tmf632PartyClientTest {
         objectMapper = new ObjectMapper();
     }
 
+    /**
+     * Test retrieve individual success.
+     *
+     * @throws Exception the exception
+     */
     @Test
     void testRetrieveIndividual_Success() throws Exception {
         // Arrange
@@ -70,6 +81,9 @@ class Tmf632PartyClientTest {
         );
     }
 
+    /**
+     * Test retrieve individual null response.
+     */
     @Test
     void testRetrieveIndividual_NullResponse() {
         // Arrange
@@ -86,6 +100,11 @@ class Tmf632PartyClientTest {
         assertThrows(ConnectorRequestException.class, () -> client.retrieveIndividual(id));
     }
 
+    /**
+     * Test retrieve individual with empty names.
+     *
+     * @throws Exception the exception
+     */
     @Test
     void testRetrieveIndividual_WithEmptyNames() throws Exception {
         // Arrange
@@ -111,6 +130,11 @@ class Tmf632PartyClientTest {
         assertEquals("", result.getName());
     }
 
+    /**
+     * Test retrieve individual with missing fields.
+     *
+     * @throws Exception the exception
+     */
     @Test
     void testRetrieveIndividual_WithMissingFields() throws Exception {
         // Arrange
@@ -136,6 +160,9 @@ class Tmf632PartyClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Test retrieve individual connector exception.
+     */
     @Test
     void testRetrieveIndividual_ConnectorException() {
         // Arrange
@@ -157,6 +184,9 @@ class Tmf632PartyClientTest {
         assertTrue(exception.getMessage().contains("Error calling TMF632 connector"));
     }
 
+    /**
+     * Test retrieve organization returns null.
+     */
     @Test
     void testRetrieveOrganization_ReturnsNull() {
         // Act
@@ -167,6 +197,11 @@ class Tmf632PartyClientTest {
         verifyNoInteractions(restTemplate);
     }
 
+    /**
+     * Test retrieve individual with only given name.
+     *
+     * @throws Exception the exception
+     */
     @Test
     void testRetrieveIndividual_WithOnlyGivenName() throws Exception {
         // Arrange
@@ -192,6 +227,11 @@ class Tmf632PartyClientTest {
         assertEquals("Juan", result.getName());
     }
 
+    /**
+     * Test retrieve individual with only family name.
+     *
+     * @throws Exception the exception
+     */
     @Test
     void testRetrieveIndividual_WithOnlyFamilyName() throws Exception {
         // Arrange
@@ -217,6 +257,11 @@ class Tmf632PartyClientTest {
         assertEquals("Perez", result.getName());
     }
 
+    /**
+     * Test retrieve individual null body in response.
+     *
+     * @throws Exception the exception
+     */
     @Test
     void testRetrieveIndividual_NullBodyInResponse() throws Exception {
         // Arrange
@@ -244,6 +289,11 @@ class Tmf632PartyClientTest {
         }
     }
 
+    /**
+     * Test retrieve individual with whitespace names.
+     *
+     * @throws Exception the exception
+     */
     @Test
     void testRetrieveIndividual_WithWhitespaceNames() throws Exception {
         // Arrange
@@ -269,6 +319,11 @@ class Tmf632PartyClientTest {
         assertEquals("12345", result.getId());
     }
 
+    /**
+     * Test retrieve individual with different id.
+     *
+     * @throws Exception the exception
+     */
     @Test
     void testRetrieveIndividual_WithDifferentId() throws Exception {
         // Arrange

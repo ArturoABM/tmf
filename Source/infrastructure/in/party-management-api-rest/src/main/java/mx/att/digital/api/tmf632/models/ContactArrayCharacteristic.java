@@ -5,6 +5,9 @@ import java.util.Map;
 
 import lombok.*;
 
+/**
+ * The type Contact array characteristic.
+ */
 @Data @NoArgsConstructor @AllArgsConstructor
 public class ContactArrayCharacteristic extends PartyCharacteristicRequest {
 

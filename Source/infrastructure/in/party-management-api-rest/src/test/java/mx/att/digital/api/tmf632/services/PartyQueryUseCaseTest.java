@@ -14,6 +14,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * The type Party query use case test.
+ */
 public class PartyQueryUseCaseTest {
 
   private PrepaidConnectorPort prepaid;
@@ -23,7 +26,10 @@ public class PartyQueryUseCaseTest {
 
   private PartyQueryUseCase useCase;
 
-  @BeforeEach
+    /**
+     * Sets .
+     */
+    @BeforeEach
   void setup() {
     prepaid = mock(PrepaidConnectorPort.class);
     postpaid = mock(PostpaidConnectorPort.class);
@@ -33,7 +39,12 @@ public class PartyQueryUseCaseTest {
     useCase = new PartyQueryUseCase(prepaid, postpaid, customSCIM2, userConn);
   }
 
-  @Test
+    /**
+     * Individual only prepaid.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Individual: solo prepaid OK")
   void individual_only_prepaid() throws Exception {
     IndividualDomain pre = mock(IndividualDomain.class);
@@ -45,7 +56,12 @@ public class PartyQueryUseCaseTest {
     assertEquals(pre, result);
   }
 
-  @Test
+    /**
+     * Individual only postpaid.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Individual: solo postpaid OK")
   void individual_only_postpaid() throws Exception {
     IndividualDomain pos = mock(IndividualDomain.class);
@@ -57,7 +73,12 @@ public class PartyQueryUseCaseTest {
     assertEquals(pos, result);
   }
 
-  @Test
+    /**
+     * Individual both ok prepaid wins.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Individual: ambos OK → gana prepaid")
   void individual_both_ok_prepaid_wins() throws Exception {
     IndividualDomain pre = mock(IndividualDomain.class);
@@ -69,7 +90,12 @@ public class PartyQueryUseCaseTest {
     assertEquals(pre, result);
   }
 
-  @Test
+    /**
+     * Individual none ok.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Individual: ninguno OK → null (controlador debe responder 404)")
   void individual_none_ok() throws Exception {
     when(prepaid.retrieveIndividual("A")).thenReturn(null);
@@ -79,7 +105,12 @@ public class PartyQueryUseCaseTest {
     assertNull(result);
   }
 
-  @Test
+    /**
+     * Organization only prepaid.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Organization: solo prepaid OK")
   void organization_only_prepaid() throws Exception {
     OrganizationDomain pre = mock(OrganizationDomain.class);
@@ -91,7 +122,12 @@ public class PartyQueryUseCaseTest {
     assertEquals(pre, result);
   }
 
-  @Test
+    /**
+     * Organization only postpaid.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Organization: solo postpaid OK")
   void organization_only_postpaid() throws Exception {
     OrganizationDomain pos = mock(OrganizationDomain.class);
@@ -103,7 +139,12 @@ public class PartyQueryUseCaseTest {
     assertEquals(pos, result);
   }
 
-  @Test
+    /**
+     * Organization both ok prepaid wins.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Organization: ambos OK → gana prepaid")
   void organization_both_ok_prepaid_wins() throws Exception {
     OrganizationDomain pre = mock(OrganizationDomain.class);
@@ -115,7 +156,12 @@ public class PartyQueryUseCaseTest {
     assertEquals(pre, result);
   }
 
-  @Test
+    /**
+     * Organization none ok.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Organization: ninguno OK → null (controlador debe responder 404)")
   void organization_none_ok() throws Exception {
     when(prepaid.retrieveOrganization("B")).thenReturn(null);
@@ -125,7 +171,12 @@ public class PartyQueryUseCaseTest {
     assertNull(result);
   }
 
-  @Test
+    /**
+     * Forced segment prepaid.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Segment forzado: prepaid")
   void forced_segment_prepaid() throws Exception {
     IndividualDomain pre = mock(IndividualDomain.class);
@@ -135,7 +186,12 @@ public class PartyQueryUseCaseTest {
     verify(postpaid, never()).retrieveIndividual("X");
   }
 
-  @Test
+    /**
+     * Forced segment postpaid.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Segment forzado: postpaid")
   void forced_segment_postpaid() throws Exception {
     IndividualDomain pos = mock(IndividualDomain.class);
@@ -145,7 +201,10 @@ public class PartyQueryUseCaseTest {
     verify(prepaid, never()).retrieveIndividual("X");
   }
 
-  @Test
+    /**
+     * Invalid id.
+     */
+    @Test
   @DisplayName("ID inválido → null")
   void invalid_id() {
     var result = useCase.retrieveIndividual("", null);

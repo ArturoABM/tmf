@@ -9,20 +9,20 @@ import mx.att.digital.api.tmf632.models.IndividualDomain;
  */
 public interface PartyRepositoryPort {
 
-	/**
-	 * Saves an individual party to the repository.
-	 *
-	 * @param agreement the individual domain object to save
-	 * @return the saved individual domain object
-	 */
-	IndividualDomain saveIndividual(IndividualDomain agreement);
+    /**
+     * Saves an individual party to the repository.
+     *
+     * @param agreement the individual domain object to save
+     * @return the saved individual domain object
+     */
+    IndividualDomain saveIndividual(IndividualDomain agreement);
 
-	/**
-	 * Retrieves and updates an individual party by ID.
-	 *
-	 * @param id the individual identifier
-	 * @param agreementRequest the updated individual data
-	 * @return the updated individual domain object
-	 */
-	IndividualDomain getIndividualByUpdate(String id, IndividualDomain agreementRequest);
+    /**
+     * Retrieves and updates an individual party by ID.
+     *
+     * @param id               the individual identifier
+     * @param agreementRequest the updated individual data
+     * @return the updated individual domain object
+     */
+    IndividualDomain getIndividualByUpdate(String id, IndividualDomain agreementRequest);
 }

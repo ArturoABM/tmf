@@ -12,15 +12,30 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
+/**
+ * The type Party query use case segment test.
+ */
 @ExtendWith(MockitoExtension.class)
 class PartyQueryUseCaseSegmentTest {
 
-  @Mock PostpaidConnectorPort postpaid;
-  @Mock PrepaidConnectorPort  prepaid;
+    /**
+     * The Postpaid.
+     */
+    @Mock PostpaidConnectorPort postpaid;
+    /**
+     * The Prepaid.
+     */
+    @Mock PrepaidConnectorPort  prepaid;
 
-  @InjectMocks PartyQueryUseCase useCase;
+    /**
+     * The Use case.
+     */
+    @InjectMocks PartyQueryUseCase useCase;
 
-  // --- Variantes POSTPAID ---
+    /**
+     * Segment postpaid lowercase.
+     */
+// --- Variantes POSTPAID ---
   @Test
   void segment_postpaid_lowercase() {
     when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
@@ -30,7 +45,10 @@ class PartyQueryUseCaseSegmentTest {
     verifyNoInteractions(prepaid);
   }
 
-  @Test
+    /**
+     * Segment postpaid uppercase.
+     */
+    @Test
   void segment_postpaid_uppercase() {
     when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", "POSTPAID");
@@ -39,7 +57,10 @@ class PartyQueryUseCaseSegmentTest {
     verifyNoInteractions(prepaid);
   }
 
-  @Test
+    /**
+     * Segment postpaid with spaces.
+     */
+    @Test
   void segment_postpaid_with_spaces() {
     when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", " PostPaid ");
@@ -50,7 +71,10 @@ class PartyQueryUseCaseSegmentTest {
 
   // --- Default BOTH (invalid/blank/null) ---
 
-  @Test
+    /**
+     * Segment default both invalid value.
+     */
+    @Test
   void segment_default_both_invalid_value() {
     when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", "unknown");
@@ -59,7 +83,10 @@ class PartyQueryUseCaseSegmentTest {
     verifyNoInteractions(prepaid);
   }
 
-  @Test
+    /**
+     * Segment default both blank.
+     */
+    @Test
   void segment_default_both_blank() {
     when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", " ");
@@ -68,7 +95,10 @@ class PartyQueryUseCaseSegmentTest {
     verifyNoInteractions(prepaid);
   }
 
-  @Test
+    /**
+     * Segment default both null.
+     */
+    @Test
   void segment_default_both_null() {
     when(postpaid.retrieveIndividual("ID")).thenReturn(new IndividualDomain("ID", null, null, null, null, null, null, null));
     var out = useCase.retrieveIndividual("ID", null);

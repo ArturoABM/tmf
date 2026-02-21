@@ -16,9 +16,17 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Logging aspect roi auto smoke test top 10 r 5.
+ */
 @ExtendWith(MockitoExtension.class)
 class LoggingAspectRoiAutoSmokeTestTop10R5 {
-  @Test
+    /**
+     * Exercise public api by reflection.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.logging.LoggingAspect");
     Object instance = newInstance(clz);

@@ -18,19 +18,34 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * The type Api path rewrite filter config test.
+ */
 @ExtendWith(MockitoExtension.class)
 class ApiPathRewriteFilterConfigTest {
 
-  @Mock
+    /**
+     * The Request.
+     */
+    @Mock
   HttpServletRequest request;
 
-  @Mock
+    /**
+     * The Response.
+     */
+    @Mock
   HttpServletResponse response;
 
-  @Mock
+    /**
+     * The Chain.
+     */
+    @Mock
   FilterChain chain;
 
-  @Test
+    /**
+     * Api path rewrite filter is registered with highest precedence.
+     */
+    @Test
   void apiPathRewriteFilter_isRegisteredWithHighestPrecedence() {
     ApiPathRewriteFilterConfig cfg = new ApiPathRewriteFilterConfig();
 
@@ -44,7 +59,13 @@ class ApiPathRewriteFilterConfigTest {
     assertTrue(bean.getOrder() <= 0);
   }
 
-  @Test
+    /**
+     * Do filter internal when uri is null simply delegates to chain.
+     *
+     * @throws ServletException the servlet exception
+     * @throws IOException      the io exception
+     */
+    @Test
   void doFilterInternal_whenUriIsNull_simplyDelegatesToChain() throws ServletException, IOException {
     ApiPathRewriteFilterConfig cfg = new ApiPathRewriteFilterConfig();
     FilterRegistrationBean<OncePerRequestFilter> bean = cfg.apiPathRewriteFilter();
@@ -59,7 +80,13 @@ class ApiPathRewriteFilterConfigTest {
     verify(request, never()).getRequestDispatcher(any());
   }
 
-  @Test
+    /**
+     * Do filter internal when uri already normalized calls chain directly.
+     *
+     * @throws ServletException the servlet exception
+     * @throws IOException      the io exception
+     */
+    @Test
   void doFilterInternal_whenUriAlreadyNormalized_callsChainDirectly() throws ServletException, IOException {
     ApiPathRewriteFilterConfig cfg = new ApiPathRewriteFilterConfig();
     FilterRegistrationBean<OncePerRequestFilter> bean = cfg.apiPathRewriteFilter();
@@ -73,7 +100,12 @@ class ApiPathRewriteFilterConfigTest {
     verify(request, never()).getRequestDispatcher(any());
   }
 
-  @Test
+    /**
+     * Do filter internal when uri needs rewrite forwards to normalized target.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void doFilterInternal_whenUriNeedsRewrite_forwardsToNormalizedTarget() throws Exception {
     ApiPathRewriteFilterConfig cfg = new ApiPathRewriteFilterConfig();
     FilterRegistrationBean<OncePerRequestFilter> bean = cfg.apiPathRewriteFilter();

@@ -9,12 +9,12 @@ import mx.att.digital.api.tmf632.models.IndividualDomain;
  */
 public interface PartyServicePort {
 
-	/**
-	 * Creates a new individual party.
-	 *
-	 * @param individualDomain the individual domain object to create
-	 * @return the created individual domain object
-	 */
-	IndividualDomain createIndividual(IndividualDomain individualDomain);
+    /**
+     * Creates a new individual party.
+     *
+     * @param individualDomain the individual domain object to create
+     * @return the created individual domain object
+     */
+    IndividualDomain createIndividual(IndividualDomain individualDomain);
 
 }

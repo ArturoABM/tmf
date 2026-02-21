@@ -16,9 +16,17 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Individual state type domain roi auto smoke test top 10.
+ */
 @ExtendWith(MockitoExtension.class)
 class IndividualStateTypeDomainRoiAutoSmokeTestTop10 {
-  @Test
+    /**
+     * Exercise public api by reflection.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.models.IndividualStateTypeDomain");
     Object instance = newInstance(clz);

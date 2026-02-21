@@ -9,19 +9,24 @@ public class ConnectorRequestException extends RuntimeException {
 
   private final String requestInfo;
 
-  /**
-   * Constructs a new ConnectorRequestException with detailed error information.
-   *
-   * @param message the error message describing what went wrong
-   * @param requestInfo additional information about the failed request (e.g., URL, method)
-   * @param cause the underlying exception that caused this failure
-   */
-  public ConnectorRequestException(String message, String requestInfo, Throwable cause) {
+    /**
+     * Constructs a new ConnectorRequestException with detailed error information.
+     *
+     * @param message     the error message describing what went wrong
+     * @param requestInfo additional information about the failed request (e.g., URL, method)
+     * @param cause       the underlying exception that caused this failure
+     */
+    public ConnectorRequestException(String message, String requestInfo, Throwable cause) {
     super(message, cause);
     this.requestInfo = requestInfo;
   }
 
-  public String getRequestInfo() {
+    /**
+     * Gets request info.
+     *
+     * @return the request info
+     */
+    public String getRequestInfo() {
     return requestInfo;
   }
 }

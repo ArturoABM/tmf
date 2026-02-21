@@ -14,20 +14,26 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
-  /**
-   * Saca TODAS las rutas del filter chain de Spring Security.
-   * Efecto: no hay autenticación ni autorización en ninguna URL.
-   */
-  @Bean
+    /**
+     * Saca TODAS las rutas del filter chain de Spring Security.
+     * Efecto: no hay autenticación ni autorización en ninguna URL.
+     *
+     * @return the web security customizer
+     */
+    @Bean
   WebSecurityCustomizer webSecurityCustomizer() {
     return web -> web.ignoring().requestMatchers("/**");
   }
 
-  /**
-   * Filter chain "permite todo" (por si algún matcher no fuera ignorado).
-   * CSRF deshabilitado para poder invocar sin token desde Postman/curl.
-   */
-  @Bean
+    /**
+     * Filter chain "permite todo" (por si algún matcher no fuera ignorado).
+     * CSRF deshabilitado para poder invocar sin token desde Postman/curl.
+     *
+     * @param http the http
+     * @return the security filter chain
+     * @throws Exception the exception
+     */
+    @Bean
   SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
       .csrf(csrf -> csrf.disable())

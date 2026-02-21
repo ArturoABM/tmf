@@ -10,12 +10,12 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class ManagementValidationService {
-	/**
-	 * Validate agreement.
-	 *
-	 * @param individual the agreement
-	 */
-	public void validateIndividual(IndividualDomain individual) {
+    /**
+     * Validate agreement.
+     *
+     * @param individual the agreement
+     */
+    public void validateIndividual(IndividualDomain individual) {
 		// Implement validation logic here
 		if (individual == null) {
 			throw new IllegalArgumentException("Individual cannot be null");

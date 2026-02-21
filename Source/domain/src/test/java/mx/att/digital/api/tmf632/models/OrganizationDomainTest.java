@@ -5,8 +5,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Organization domain test.
+ */
 class OrganizationDomainTest {
 
+  /**
+   * Builder and getters.
+   */
   @Test
   void builder_and_getters() {
     OrganizationDomain d = OrganizationDomain.builder()

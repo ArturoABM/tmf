@@ -10,16 +10,25 @@ import org.springframework.web.client.RestTemplate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Rest template config 632 test.
+ */
 @ExtendWith(MockitoExtension.class)
 class RestTemplateConfig632Test {
 
     private RestTemplateConfig632 config;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         config = new RestTemplateConfig632();
     }
 
+    /**
+     * Test rest template 632 creation with valid trust store.
+     */
     @Test
     void testRestTemplate632CreationWithValidTrustStore() {
         // Arrange
@@ -34,6 +43,9 @@ class RestTemplateConfig632Test {
         assertNotNull(restTemplate, "RestTemplate should be created with valid truststore");
     }
 
+    /**
+     * Test rest template 632 throws exception on invalid trust store.
+     */
     @Test
     void testRestTemplate632ThrowsExceptionOnInvalidTrustStore() {
         // Arrange
@@ -50,6 +62,9 @@ class RestTemplateConfig632Test {
         assertEquals("Error configurando SSL para TMF632", exception.getMessage());
     }
 
+    /**
+     * Test rest template 632 throws exception on null password.
+     */
     @Test
     void testRestTemplate632ThrowsExceptionOnNullPassword() {
         // Arrange
@@ -61,6 +76,9 @@ class RestTemplateConfig632Test {
         assertThrows(Exception.class, () -> config.restTemplate632());
     }
 
+    /**
+     * Test rest template 632 throws exception on empty password.
+     */
     @Test
     void testRestTemplate632ThrowsExceptionOnEmptyPassword() {
         // Arrange
@@ -77,6 +95,9 @@ class RestTemplateConfig632Test {
         assertEquals("Error configurando SSL para TMF632", exception.getMessage());
     }
 
+    /**
+     * Test rest template 632 throws exception on invalid password.
+     */
     @Test
     void testRestTemplate632ThrowsExceptionOnInvalidPassword() {
         // Arrange
@@ -93,6 +114,9 @@ class RestTemplateConfig632Test {
         assertEquals("Error configurando SSL para TMF632", exception.getMessage());
     }
 
+    /**
+     * Test rest template 632 throws exception on null trust store.
+     */
     @Test
     void testRestTemplate632ThrowsExceptionOnNullTrustStore() {
         // Arrange
@@ -103,6 +127,9 @@ class RestTemplateConfig632Test {
         assertThrows(Exception.class, () -> config.restTemplate632());
     }
 
+    /**
+     * Test rest template 632 throws exception on invalid trust store path.
+     */
     @Test
     void testRestTemplate632ThrowsExceptionOnInvalidTrustStorePath() {
         // Arrange
@@ -120,6 +147,9 @@ class RestTemplateConfig632Test {
         assertNotNull(exception.getCause());
     }
 
+    /**
+     * Test rest template 632 with different trust store format.
+     */
     @Test
     void testRestTemplate632WithDifferentTrustStoreFormat() {
         // Arrange
@@ -136,6 +166,9 @@ class RestTemplateConfig632Test {
         assertEquals("Error configurando SSL para TMF632", exception.getMessage());
     }
 
+    /**
+     * Test rest template 632 success path with valid trust store.
+     */
     @Test
     void testRestTemplate632SuccessPath_WithValidTrustStore() {
         // Arrange - Use the real test truststore we created
@@ -152,6 +185,9 @@ class RestTemplateConfig632Test {
                      "RestTemplate should have a request factory configured");
     }
 
+    /**
+     * Test rest template 632 configures connection pooling.
+     */
     @Test
     void testRestTemplate632_ConfiguresConnectionPooling() {
         // Arrange
@@ -171,6 +207,9 @@ class RestTemplateConfig632Test {
                    "Request factory should be HttpComponentsClientHttpRequestFactory");
     }
 
+    /**
+     * Test rest template 632 has interceptors.
+     */
     @Test
     void testRestTemplate632_HasInterceptors() {
         // Arrange
@@ -186,6 +225,9 @@ class RestTemplateConfig632Test {
                      "Interceptors list should not be null");
     }
 
+    /**
+     * Test rest template 632 can make basic configuration.
+     */
     @Test
     void testRestTemplate632_CanMakeBasicConfiguration() {
         // Arrange

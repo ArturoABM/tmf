@@ -24,13 +24,13 @@ import java.util.Map;
 @AllArgsConstructor
 public class ControllerAdvice {
 
-	/**
-	 * Handle connection error exception.
-	 *
-	 * @param balancePlatformConnectionErrorException the balance platform connection error exception
-	 * @return the response entity
-	 */
-	@ExceptionHandler({ BalancePlatformConnectionErrorException.class })
+    /**
+     * Handle connection error exception.
+     *
+     * @param balancePlatformConnectionErrorException the balance platform connection error exception
+     * @return the response entity
+     */
+    @ExceptionHandler({ BalancePlatformConnectionErrorException.class })
 	public ResponseEntity<ErrorResponse> handleConnectionErrorException(
 			BalancePlatformConnectionErrorException balancePlatformConnectionErrorException) {
 		ErrorResponse errorResponse = ErrorResponse.builder()
@@ -40,26 +40,26 @@ public class ControllerAdvice {
 		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errorResponse);
 	}
 
-	/**
-	 * Handle external system error.
-	 *
-	 * @param externalSystemError the external system error
-	 * @return the response entity
-	 */
-	@ExceptionHandler({ ExternalSystemError.class })
+    /**
+     * Handle external system error.
+     *
+     * @param externalSystemError the external system error
+     * @return the response entity
+     */
+    @ExceptionHandler({ ExternalSystemError.class })
 	public ResponseEntity<ErrorResponse> handleExternalSystemError(ExternalSystemError externalSystemError) {
 		ErrorResponse errorResponse = ErrorResponse.builder().message(externalSystemError.getMessage())
 				.reason(externalSystemError.getReason()).code(externalSystemError.getCode()).build();
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
 	}
 
-	/**
-	 * Handle validation exceptions.
-	 *
-	 * @param ex the ex
-	 * @return the response entity
-	 */
-	// Maneja errores de validación de @Valid en @RequestBody
+    /**
+     * Handle validation exceptions.
+     *
+     * @param ex the ex
+     * @return the response entity
+     */
+// Maneja errores de validación de @Valid en @RequestBody
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<Map<String, Object>> handleValidationExceptions(MethodArgumentNotValidException ex) {
 		Map<String, Object> errors = new HashMap<>();
@@ -75,13 +75,13 @@ public class ControllerAdvice {
 		return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
 	}
 
-	/**
-	 * Handle validation exception.
-	 *
-	 * @param ex the ex
-	 * @return the response entity
-	 */
-	@ExceptionHandler(ValidationResponseException.class)
+    /**
+     * Handle validation exception.
+     *
+     * @param ex the ex
+     * @return the response entity
+     */
+    @ExceptionHandler(ValidationResponseException.class)
 	public ResponseEntity<Map<String, Object>> handleValidationException(ValidationResponseException ex) {
 		Map<String, Object> error = new HashMap<>();
 		error.put("code", ex.getCode());

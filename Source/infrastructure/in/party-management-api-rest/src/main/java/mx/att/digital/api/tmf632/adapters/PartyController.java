@@ -44,16 +44,16 @@ public class PartyController {
   private final PartyQueryPort queryPort;
   private final PartyResponseAdapter responseAdapter;
 
-  /**
-   * Retrieves an individual party by phone number (MSISDN).
-   * This endpoint must be declared BEFORE the generic /{id} endpoint
-   * to avoid path conflicts where "customer" would be interpreted as an ID.
-   *
-   * @param msisdn the mobile station international subscriber directory number (phone number)
-   * @return response entity containing the individual party data
-   * @throws ResourceNotFoundException if the individual is not found
-   */
-  @GetMapping("/individual/customer")
+    /**
+     * Retrieves an individual party by phone number (MSISDN).
+     * This endpoint must be declared BEFORE the generic /{id} endpoint
+     * to avoid path conflicts where "customer" would be interpreted as an ID.
+     *
+     * @param msisdn the mobile station international subscriber directory number (phone number)
+     * @return response entity containing the individual party data
+     * @throws ResourceNotFoundException if the individual is not found
+     */
+    @GetMapping("/individual/customer")
   public ResponseEntity<?> getIndividualByMsisdn(@RequestParam String msisdn) {
       log.info("[CONTROLLER] 📥 GET /individual/customer?msisdn={}", msisdn);
       IndividualDomain out = queryPort.retrieveIndividualByMsisdn(msisdn, null);
@@ -66,14 +66,14 @@ public class PartyController {
       return ResponseEntity.ok(dto);
   }
 
-  /**
-   * Retrieves an organization party by ID.
-   *
-   * @param id the organization party identifier
-   * @return response entity containing the organization party data
-   * @throws ResourceNotFoundException if the organization is not found
-   */
-  @GetMapping("/organization/{id}")
+    /**
+     * Retrieves an organization party by ID.
+     *
+     * @param id the organization party identifier
+     * @return response entity containing the organization party data
+     * @throws ResourceNotFoundException if the organization is not found
+     */
+    @GetMapping("/organization/{id}")
   public ResponseEntity<?> getOrganization(@PathVariable String id) {
       log.info("[CONTROLLER] 📥 GET /organization/{}", id);
       OrganizationDomain out = queryPort.retrieveOrganization(id, null);
@@ -86,14 +86,14 @@ public class PartyController {
       return ResponseEntity.ok(dto);
   }
 
-  /**
-   * Retrieves an individual party by ID.
-   *
-   * @param id the individual party identifier
-   * @return response entity containing the individual party data
-   * @throws ResourceNotFoundException if the individual is not found
-   */
-  @GetMapping("/individual/{id}")
+    /**
+     * Retrieves an individual party by ID.
+     *
+     * @param id the individual party identifier
+     * @return response entity containing the individual party data
+     * @throws ResourceNotFoundException if the individual is not found
+     */
+    @GetMapping("/individual/{id}")
   public ResponseEntity<?> getIndividualNew(@PathVariable String id) {
     log.info("[CONTROLLER] 📥 GET /individual/{}", id);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
@@ -119,7 +119,13 @@ public class PartyController {
       return ResponseEntity.ok(dto);
   }
 
-  @DeleteMapping("/individual/{id}")
+    /**
+     * Delete individual response entity.
+     *
+     * @param id the id
+     * @return the response entity
+     */
+    @DeleteMapping("/individual/{id}")
   public ResponseEntity<?> deleteIndividual(@PathVariable String id) {
     log.info("[CONTROLLER] 📥 DELETE /individual/{}", id);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
@@ -146,7 +152,13 @@ public class PartyController {
       return ResponseEntity.ok(dto);
   }
 
-  @PostMapping("/individual")
+    /**
+     * Create individual response entity.
+     *
+     * @param individual the individual
+     * @return the response entity
+     */
+    @PostMapping("/individual")
   public ResponseEntity<?> createIndividual(@RequestBody IndividualRequest individual) {
     log.info("[CONTROLLER] 📥 CREATE /individual/{}", individual);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
@@ -164,7 +176,14 @@ public class PartyController {
       return ResponseEntity.ok(individual);
   }
 
-  @PatchMapping("/individual/{id}")
+    /**
+     * Update individual response entity.
+     *
+     * @param id         the id
+     * @param individual the individual
+     * @return the response entity
+     */
+    @PatchMapping("/individual/{id}")
   public ResponseEntity<?> updateIndividual(@PathVariable String id, @RequestBody IndividualRequest individual) {
     log.info("[CONTROLLER] 📥 UPDATE /individual/{}", id);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());

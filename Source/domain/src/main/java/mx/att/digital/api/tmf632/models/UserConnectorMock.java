@@ -14,24 +14,71 @@ import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
 import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDeleteResponse;
 import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorGetResponse;
 
+/**
+ * The type User connector mock.
+ */
 @Slf4j
 public class UserConnectorMock {
 
+    /**
+     * The constant resp.
+     */
     public static UserConnectorGetResponse resp;
+    /**
+     * The constant user.
+     */
     public static UserConnector user;
+    /**
+     * The Interested ta gs.
+     */
     public static List<String> interestedTAGs;
+    /**
+     * The constant address1.
+     */
     public static AddressUserConnector address1;
+    /**
+     * The constant address2.
+     */
     public static AddressUserConnector address2;
+    /**
+     * The Addresses.
+     */
     public static List<AddressUserConnector> addresses;
+    /**
+     * The constant consent1.
+     */
     public static ConsentUserConnector consent1;
+    /**
+     * The constant consent2.
+     */
     public static ConsentUserConnector consent2;
+    /**
+     * The Consents.
+     */
     public static List<ConsentUserConnector> consents;
+    /**
+     * The constant contact1.
+     */
     public static ContactUserConnector contact1;
+    /**
+     * The constant contact2.
+     */
     public static ContactUserConnector contact2;
+    /**
+     * The Contacts.
+     */
     public static List<ContactUserConnector> contacts;
+    /**
+     * The constant mapper.
+     */
     public static ObjectMapper mapper;
 
-    
+
+    /**
+     * Get user by id user connector get response.
+     *
+     * @return the user connector get response
+     */
     public static UserConnectorGetResponse getUserById(){
              
            contact1 = new ContactUserConnector("1", "Val Yañez", "5515100151", true, "2022-12-06T14:52:00Z", "2022-12-06T14:52:00Z");
@@ -80,6 +127,11 @@ public class UserConnectorMock {
 
     }
 
+    /**
+     * Delete user user connector delete response.
+     *
+     * @return the user connector delete response
+     */
     public static UserConnectorDeleteResponse deleteUser(){
            UserConnectorDelete user = new UserConnectorDelete("00", "User deleted successfully","0bf1cbc9-0e00-455e-8a48-6f6c6e8bf0d8");
            return new UserConnectorDeleteResponse(user);

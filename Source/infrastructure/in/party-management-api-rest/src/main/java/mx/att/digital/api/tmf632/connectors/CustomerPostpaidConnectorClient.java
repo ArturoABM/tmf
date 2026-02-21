@@ -52,11 +52,40 @@ public class CustomerPostpaidConnectorClient implements PostpaidConnectorPort {
         // initialized with RestTemplate: " + (restTemplate632 != null ? "OK" : "NULL"));
     }
 
-    // Setters para tests
+    /**
+     * Sets base url.
+     *
+     * @param baseUrl the base url
+     */
+// Setters para tests
     public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
+
+    /**
+     * Sets path.
+     *
+     * @param path the path
+     */
     public void setPath(String path) { this.path = path; }
+
+    /**
+     * Sets username.
+     *
+     * @param username the username
+     */
     public void setUsername(String username) { this.username = username; }
+
+    /**
+     * Sets password.
+     *
+     * @param password the password
+     */
     public void setPassword(String password) { this.password = password; }
+
+    /**
+     * Sets rest template 632.
+     *
+     * @param restTemplate632 the rest template 632
+     */
     public void setRestTemplate632(RestTemplate restTemplate632) { this.restTemplate632 = restTemplate632; }
 
     @Override

@@ -6,23 +6,35 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+/**
+ * The type Management validation service test.
+ */
 class ManagementValidationServiceTest {
 
   private final ManagementValidationService svc = new ManagementValidationService();
 
-  @Test
+    /**
+     * Validate individual null throws.
+     */
+    @Test
   void validateIndividual_null_throws() {
     assertThrows(IllegalArgumentException.class, () -> svc.validateIndividual(null));
   }
 
-  @Test
+    /**
+     * Validate individual empty gender throws.
+     */
+    @Test
   void validateIndividual_empty_gender_throws() {
     IndividualDomain d = new IndividualDomain();
     d.setGender("");
     assertThrows(IllegalArgumentException.class, () -> svc.validateIndividual(d));
   }
 
-  @Test
+    /**
+     * Validate individual ok.
+     */
+    @Test
   void validateIndividual_ok() {
     IndividualDomain d = new IndividualDomain();
     d.setGender("male");

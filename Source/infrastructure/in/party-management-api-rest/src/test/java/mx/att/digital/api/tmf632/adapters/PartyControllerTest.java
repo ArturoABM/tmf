@@ -18,14 +18,29 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * The type Party controller test.
+ */
 @ExtendWith(MockitoExtension.class)
 class PartyControllerTest {
 
-  @Mock PartyQueryPort queryPort;
-  @Mock PartyResponseAdapter responseAdapter;
-  MockMvc mvc;
+    /**
+     * The Query port.
+     */
+    @Mock PartyQueryPort queryPort;
+    /**
+     * The Response adapter.
+     */
+    @Mock PartyResponseAdapter responseAdapter;
+    /**
+     * The Mvc.
+     */
+    MockMvc mvc;
 
-  @BeforeEach
+    /**
+     * Setup.
+     */
+    @BeforeEach
   void setup(){
     mvc = MockMvcBuilders
             .standaloneSetup(new PartyController(queryPort, responseAdapter))
@@ -33,7 +48,12 @@ class PartyControllerTest {
             .build();
   }
 
-  @Test
+    /**
+     * Organization not found.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void organization_not_found() throws Exception {
     when(queryPort.retrieveOrganization(eq("ACME"), isNull())).thenReturn(null);
 
@@ -44,7 +64,12 @@ class PartyControllerTest {
 
   // Tests for getIndividualByMsisdn
 
-  @Test
+    /**
+     * Individual by msisdn ok.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void individualByMsisdn_ok() throws Exception {
     IndividualDomain domain = new IndividualDomain();
     domain.setId("186180009");
@@ -65,7 +90,12 @@ class PartyControllerTest {
        .andExpect(jsonPath("$.name").value("Test User"));
   }
 
-  @Test
+    /**
+     * Individual by msisdn not found.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void individualByMsisdn_notFound() throws Exception {
     when(queryPort.retrieveIndividualByMsisdn(eq("9999999999"), isNull())).thenReturn(null);
 
@@ -75,7 +105,12 @@ class PartyControllerTest {
        .andExpect(jsonPath("$.code").value("notFound"));
   }
 
-  @Test
+    /**
+     * Individual by msisdn prepaid found.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void individualByMsisdn_prepaidFound() throws Exception {
     IndividualDomain domain = new IndividualDomain();
     domain.setId("0-1-5-1203");

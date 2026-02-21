@@ -2,17 +2,29 @@ package mx.att.digital.api.tmf632.models;
 
 import java.util.List;
 
+/**
+ * The type User connector record.
+ */
 public class UserConnectorRecord {
 
-        public record UserConnectorGetResponse(
+    /**
+     * The type User connector get response.
+     */
+    public record UserConnectorGetResponse(
                UserConnector user    
         ){}
 
-        public record UserConnectorDeleteResponse(
+    /**
+     * The type User connector delete response.
+     */
+    public record UserConnectorDeleteResponse(
                 UserConnectorDelete user
         ){}
 
-        public record UserConnector(
+    /**
+     * The type User connector.
+     */
+    public record UserConnector(
                 String userId,
                 String msisdn,
                 String email,
@@ -28,7 +40,10 @@ public class UserConnectorRecord {
 
         ){}
 
-        public record AddressUserConnector(
+    /**
+     * The type Address user connector.
+     */
+    public record AddressUserConnector(
                 String addressId,
                 String postalCode,
                 String neighborhood,
@@ -41,7 +56,10 @@ public class UserConnectorRecord {
                 String updatedAt
         ){}
 
-        public record ConsentUserConnector(
+    /**
+     * The type Consent user connector.
+     */
+    public record ConsentUserConnector(
 
                 String consentId,
                 String consentType,
@@ -51,7 +69,10 @@ public class UserConnectorRecord {
 
         ){}
 
-        public record ContactUserConnector(
+    /**
+     * The type Contact user connector.
+     */
+    public record ContactUserConnector(
 
                 String contactId,
                 String alias,
@@ -62,7 +83,10 @@ public class UserConnectorRecord {
 
         ){}
 
-        public record UserConnectorDelete(
+    /**
+     * The type User connector delete.
+     */
+    public record UserConnectorDelete(
                String code,
                String message,
                String customerId 

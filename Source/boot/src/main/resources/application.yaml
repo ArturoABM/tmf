@@ -41,13 +41,13 @@ tmf632:
 
 # Token wso2 
   wso2-token:
-    base-url: https://am-uat.mx.att.com:9443/oauth2/token
-    username: FbmHOQSj1ZlmQugv5wSx9BSCWmka
-    password: h6ytHtVUHw6V9xTkXGvaZpkxTLEa
+    base-url: https://cp-dev.pre-prod.mx.att.com:9443/oauth2/token
+    username: 59QZeI4vYK97ZMDMuWJFMqlM2rAa
+    password: RWYoBcjMF_URk0G0mgESf6UjNTMa
  
- # Conector CustomSCIM2 
+  # Conector CustomSCIM2 
   ciam2:
-    base-url: https://gateway-am-uat.mx.att.com:8243/CustomSCIM2/1.0.0/Users
+    base-url: https://gateway-dev-ext.pre-prod.mx.att.com/customscim2/1.0.0/Users/             
 
   # UserConnector
   user-connector:

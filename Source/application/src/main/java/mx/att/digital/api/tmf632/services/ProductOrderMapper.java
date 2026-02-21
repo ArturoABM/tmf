@@ -16,6 +16,7 @@ public final class ProductOrderMapper {
     private ProductOrderMapper() {}
 
     // ====== PREPAID ======
+
     /**
      * DTO representing the minimum payload from prepaid connector.
      */
@@ -87,6 +88,7 @@ public final class ProductOrderMapper {
     }
 
     // ====== POSTPAID ======
+
     /**
      * DTO representing the minimum payload from postpaid connector.
      */

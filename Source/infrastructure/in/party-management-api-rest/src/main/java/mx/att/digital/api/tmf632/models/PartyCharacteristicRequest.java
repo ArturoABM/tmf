@@ -3,6 +3,9 @@ package mx.att.digital.api.tmf632.models;
 import com.fasterxml.jackson.annotation.*;
 import lombok.*;
 
+/**
+ * The type Party characteristic request.
+ */
 @JsonTypeInfo(
   use = JsonTypeInfo.Id.NAME,
   include = JsonTypeInfo.As.PROPERTY,

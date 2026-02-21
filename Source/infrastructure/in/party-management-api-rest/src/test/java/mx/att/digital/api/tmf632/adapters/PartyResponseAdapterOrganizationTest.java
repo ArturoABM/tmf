@@ -12,11 +12,17 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * The type Party response adapter organization test.
+ */
 public class PartyResponseAdapterOrganizationTest {
 
   private final PartyResponseAdapter adapter = new PartyResponseAdapter();
 
-  @Test
+    /**
+     * Builds minimal org.
+     */
+    @Test
   @DisplayName("Organization: setea mínimos TMF y construye href")
   void builds_minimal_org() {
     OrganizationDomain domain = mock(OrganizationDomain.class);
@@ -31,7 +37,12 @@ public class PartyResponseAdapterOrganizationTest {
     assertEquals("ACME", dto.getName());
   }
 
-  @Test
+    /**
+     * Non empty omits status.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   @DisplayName("Organization: NON_EMPTY omite status cuando no viene")
   void non_empty_omits_status() throws Exception {
     OrganizationDomain domain = mock(OrganizationDomain.class);

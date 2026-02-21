@@ -26,28 +26,30 @@ class DomainExceptionHandlerTest {
  /** The closeable. */
  private AutoCloseable closeable;
 
-	/**
-	 * Setup.
-	 */
- @BeforeEach
+    /**
+     * Setup.
+     */
+    @BeforeEach
  void setup() {
      handler = new DomainExceptionHandler();
  }
 
-	/**
-	 * Tear down.
-	 *
-	 * @throws Exception the exception
-	 */
-	@AfterEach
+    /**
+     * Tear down.
+     *
+     * @throws Exception the exception
+     */
+    @AfterEach
  void tearDown() throws Exception {
         // no-op
     }
 
-	/**
-	 * Test handle validation exceptions.
-	 */
-	@Test
+    /**
+     * Test handle validation exceptions.
+     *
+     * @throws Exception the exception
+     */
+    @Test
  void testHandleValidationExceptions() throws Exception {
         // Construir un BindingResult real con errores de campo
         Object target = new Object();
@@ -77,10 +79,10 @@ class DomainExceptionHandlerTest {
 		assertEquals("size must be between 1 and 10", details.get("field2"));
 	}
 
-	/**
-	 * Test handle validation exception.
-	 */
-	@Test
+    /**
+     * Test handle validation exception.
+     */
+    @Test
 	void testHandleValidationException() {
 		ValidationResponseException ex = new ValidationResponseException("20", "Invalid Data", "invalid");
 
@@ -95,10 +97,10 @@ class DomainExceptionHandlerTest {
 		assertEquals("invalid", body.get("details"));
 	}
 
-	/**
-	 * Test handle all exceptions.
-	 */
-	@Test
+    /**
+     * Test handle all exceptions.
+     */
+    @Test
 	void testHandleAllExceptions() {
 		Exception ex = new Exception("Some internal error");
 
@@ -113,10 +115,12 @@ class DomainExceptionHandlerTest {
 		assertEquals("Some internal error", body.get("details"));
 	}
 
-	/**
-	 * Test handle validation exceptions with no errors.
-	 */
-	@Test
+    /**
+     * Test handle validation exceptions with no errors.
+     *
+     * @throws Exception the exception
+     */
+    @Test
 	void testHandleValidationExceptionsWithNoErrors() throws Exception {
 		Object target = new Object();
 		BeanPropertyBindingResult realBindingResult = new BeanPropertyBindingResult(target, "objectName");
@@ -139,10 +143,12 @@ class DomainExceptionHandlerTest {
 		assertEquals(0, details.size());
 	}
 
-	/**
-	 * Test handle validation exceptions with single error.
-	 */
-	@Test
+    /**
+     * Test handle validation exceptions with single error.
+     *
+     * @throws Exception the exception
+     */
+    @Test
 	void testHandleValidationExceptionsWithSingleError() throws Exception {
 		Object target = new Object();
 		BeanPropertyBindingResult realBindingResult = new BeanPropertyBindingResult(target, "objectName");
@@ -166,10 +172,10 @@ class DomainExceptionHandlerTest {
 		assertEquals("must be a valid email", details.get("email"));
 	}
 
-	/**
-	 * Test handle validation exception with null details.
-	 */
-	@Test
+    /**
+     * Test handle validation exception with null details.
+     */
+    @Test
 	void testHandleValidationExceptionWithNullDetails() {
 		ValidationResponseException ex = new ValidationResponseException("40", "Validation Error", null);
 
@@ -184,10 +190,10 @@ class DomainExceptionHandlerTest {
 		assertEquals(null, body.get("details"));
 	}
 
-	/**
-	 * Test handle validation exception with empty code.
-	 */
-	@Test
+    /**
+     * Test handle validation exception with empty code.
+     */
+    @Test
 	void testHandleValidationExceptionWithEmptyCode() {
 		ValidationResponseException ex = new ValidationResponseException("", "Empty Code Error", "empty");
 
@@ -201,10 +207,10 @@ class DomainExceptionHandlerTest {
 		assertEquals("Empty Code Error", body.get("reason"));
 	}
 
-	/**
-	 * Test handle all exceptions with null message.
-	 */
-	@Test
+    /**
+     * Test handle all exceptions with null message.
+     */
+    @Test
 	void testHandleAllExceptionsWithNullMessage() {
 		Exception ex = new Exception((String) null);
 
@@ -219,10 +225,10 @@ class DomainExceptionHandlerTest {
 		assertEquals(null, body.get("details"));
 	}
 
-	/**
-	 * Test handle all exceptions with runtime exception.
-	 */
-	@Test
+    /**
+     * Test handle all exceptions with runtime exception.
+     */
+    @Test
 	void testHandleAllExceptionsWithRuntimeException() {
 		RuntimeException ex = new RuntimeException("Runtime error occurred");
 
@@ -237,10 +243,10 @@ class DomainExceptionHandlerTest {
 		assertEquals("Runtime error occurred", body.get("details"));
 	}
 
-	/**
-	 * Test handle all exceptions with illegal argument exception.
-	 */
-	@Test
+    /**
+     * Test handle all exceptions with illegal argument exception.
+     */
+    @Test
 	void testHandleAllExceptionsWithIllegalArgumentException() {
 		IllegalArgumentException ex = new IllegalArgumentException("Invalid argument provided");
 
@@ -255,10 +261,12 @@ class DomainExceptionHandlerTest {
 		assertEquals("Invalid argument provided", body.get("details"));
 	}
 
-	/**
-	 * Test handle validation exceptions with multiple field errors.
-	 */
-	@Test
+    /**
+     * Test handle validation exceptions with multiple field errors.
+     *
+     * @throws Exception the exception
+     */
+    @Test
 	void testHandleValidationExceptionsWithMultipleFieldErrors() throws Exception {
 		Object target = new Object();
 		BeanPropertyBindingResult realBindingResult = new BeanPropertyBindingResult(target, "user");
@@ -285,10 +293,10 @@ class DomainExceptionHandlerTest {
 		assertEquals("must be greater than 0", details.get("age"));
 	}
 
-	/**
-	 * Test constant values.
-	 */
-	@Test
+    /**
+     * Test constant values.
+     */
+    @Test
 	void testConstantValues() {
 		assertEquals("reason", DomainExceptionHandler.REASON);
 		assertEquals("details", DomainExceptionHandler.DETAILS);

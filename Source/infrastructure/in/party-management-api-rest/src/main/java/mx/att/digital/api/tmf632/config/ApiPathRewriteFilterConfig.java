@@ -22,14 +22,14 @@ import java.util.Collections;
 public class ApiPathRewriteFilterConfig {
   private static final String MGMT_PREFIX = "/partyManagement";
 
-  /**
-   * Creates and configures a filter that rewrites API paths.
-   * The filter intercepts requests to /v5/** and forwards them to /partyManagement/v5/**
-   * while preserving the original request parameters and body.
-   *
-   * @return the configured filter registration bean
-   */
-  @Bean
+    /**
+     * Creates and configures a filter that rewrites API paths.
+     * The filter intercepts requests to /v5/** and forwards them to /partyManagement/v5/**
+     * while preserving the original request parameters and body.
+     *
+     * @return the configured filter registration bean
+     */
+    @Bean
   public FilterRegistrationBean<OncePerRequestFilter> apiPathRewriteFilter() {
     FilterRegistrationBean<OncePerRequestFilter> reg = new FilterRegistrationBean<>();
     reg.setFilter(new OncePerRequestFilter() {

@@ -16,9 +16,15 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * The type Time period mapper roi api rest push cov r 3 test.
+ */
 @ExtendWith(MockitoExtension.class)
 class TimePeriodMapperRoiApiRestPushCovR3Test {
-  @Test
+    /**
+     * Exercise by reflection.
+     */
+    @Test
   void exercise_byReflection() {
     try {
       Class<?> clz = Class.forName("mx.att.digital.api.tmf632.mappers.TimePeriodMapper");

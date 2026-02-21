@@ -12,11 +12,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * The type Party response adapter individual test.
+ */
 public class PartyResponseAdapterIndividualTest {
 
   private final PartyResponseAdapter adapter = new PartyResponseAdapter();
 
-  @Test
+    /**
+     * Jackson non empty serialization.
+     *
+     * @throws Exception the exception
+     */
+    @Test
 @DisplayName("Individual: serialización NON_EMPTY omite claves nulas")
 void jackson_non_empty_serialization() throws Exception {
     IndividualDomain domain = mock(IndividualDomain.class);

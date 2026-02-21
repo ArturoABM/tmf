@@ -5,11 +5,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Party response adapter test.
+ */
 class PartyResponseAdapterTest {
 
   private final PartyResponseAdapter adapter = new PartyResponseAdapter();
 
-  @Test
+    /**
+     * To individual dto with null segment builds basic structure.
+     */
+    @Test
   void toIndividualDto_withNullSegment_buildsBasicStructure() {
     IndividualDomain domain = IndividualDomain.builder()
         .gender("M")
@@ -38,7 +44,10 @@ class PartyResponseAdapterTest {
     assertEquals("amdocs", er.getOwner());
   }
 
-  @Test
+    /**
+     * To organization dto with explicit segment builds basic structure.
+     */
+    @Test
   void toOrganizationDto_withExplicitSegment_buildsBasicStructure() {
     OrganizationDomain domain = OrganizationDomain.builder()
         .id("ORG-001")
@@ -78,7 +87,10 @@ class PartyResponseAdapterTest {
 
   // Tests for toIndividualDto with isDefaultUser
 
-  @Test
+    /**
+     * To individual dto with is default user false does not include characteristic.
+     */
+    @Test
   void toIndividualDto_withIsDefaultUserFalse_doesNotIncludeCharacteristic() {
     IndividualDomain domain = IndividualDomain.builder()
         .id("123")
@@ -99,7 +111,10 @@ class PartyResponseAdapterTest {
     assertEquals("platform", dto.getCharacteristic().get(0).get("name"));
   }
 
-  @Test
+    /**
+     * To individual dto with is default user true includes characteristic.
+     */
+    @Test
   void toIndividualDto_withIsDefaultUserTrue_includesCharacteristic() {
     IndividualDomain domain = IndividualDomain.builder()
         .id("123")
@@ -136,7 +151,10 @@ class PartyResponseAdapterTest {
     assertTrue(foundIsDefaultUser);
   }
 
-  @Test
+    /**
+     * To individual dto default method does not include is default user.
+     */
+    @Test
   void toIndividualDto_defaultMethod_doesNotIncludeIsDefaultUser() {
     IndividualDomain domain = IndividualDomain.builder()
         .id("456")
@@ -156,7 +174,10 @@ class PartyResponseAdapterTest {
     assertEquals("platform", dto.getCharacteristic().get(0).get("name"));
   }
 
-  @Test
+    /**
+     * To individual dto with is default user true random value.
+     */
+    @Test
   void toIndividualDto_withIsDefaultUserTrue_randomValue() {
     IndividualDomain domain = IndividualDomain.builder()
         .id("789")

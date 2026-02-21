@@ -12,23 +12,24 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @Slf4j
 public class ManagementPersistenceService {
-	/**
-	 * Persist individual.
-	 *
-	 * @param individual the individual
-	 * @return the individual domain
-	 */
-	public IndividualDomain persistIndividual(IndividualDomain individual) {
+    /**
+     * Persist individual.
+     *
+     * @param individual the individual
+     * @return the individual domain
+     */
+    public IndividualDomain persistIndividual(IndividualDomain individual) {
 		return null;
 	}
-	/**
-	 * Gets the individual by update.
-	 *
-	 * @param id               the id
-	 * @param individualRequest the individual request
-	 * @return the individual by update
-	 */
-	public IndividualDomain getindividualByUpdate(String id, IndividualDomain individualRequest) {
+
+    /**
+     * Gets the individual by update.
+     *
+     * @param id                the id
+     * @param individualRequest the individual request
+     * @return the individual by update
+     */
+    public IndividualDomain getindividualByUpdate(String id, IndividualDomain individualRequest) {
 		return null;
 	}
 
