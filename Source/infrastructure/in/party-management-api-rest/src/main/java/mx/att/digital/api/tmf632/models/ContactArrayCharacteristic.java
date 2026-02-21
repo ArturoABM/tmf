@@ -9,7 +9,7 @@ import lombok.*;
  * The type Contact array characteristic.
  */
 @Data @NoArgsConstructor @AllArgsConstructor
-public class ContactArrayCharacteristic extends PartyCharacteristicRequest {
+public class ContactArrayCharacteristic extends AbstractPartyCharacteristicRequest{
 
   private List<Map<String, Contact>> value;
 
