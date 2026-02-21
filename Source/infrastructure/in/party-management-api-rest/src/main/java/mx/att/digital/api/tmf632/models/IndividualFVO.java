@@ -30,9 +30,9 @@ public class IndividualFVO {
     /**
      * Sets id.
      *
-     * @param id the id
+     * @param identificador the id
      */
-    public void setId(String id) { this.id = id; }
+    public void setId(String identificador) { this.id = identificador; }
 
     /**
      * Gets type.
@@ -44,9 +44,9 @@ public class IndividualFVO {
     /**
      * Sets type.
      *
-     * @param type the type
+     * @param typpe the type
      */
-    public void setType(String type) { this.type = type; }
+    public void setType(String typpe) { this.type = typpe; }
 
     /**
      * Gets base type.
@@ -58,14 +58,14 @@ public class IndividualFVO {
     /**
      * Sets base type.
      *
-     * @param baseType the base type
+     * @param baseTyppe the base type
      */
-    public void setBaseType(String baseType) { this.baseType = baseType; }
+    public void setBaseType(String baseTyppe) { this.baseType = baseTyppe; }
 
     /**
      * Gets name.
      *
-     * @return the name
+     * @return the namme
      */
     public String getName() { return name; }
 
@@ -74,7 +74,7 @@ public class IndividualFVO {
      *
      * @param name the name
      */
-    public void setName(String name) { this.name = name; }
+    public void setName(String namme) { this.name = namme; }
 
     /**
      * Gets status.
@@ -86,9 +86,9 @@ public class IndividualFVO {
     /**
      * Sets status.
      *
-     * @param status the status
+     * @param stattus the status
      */
-    public void setStatus(String status) { this.status = status; }
+    public void setStatus(String stattus) { this.status = stattus; }
 
     /**
      * Gets contact medium.
@@ -100,7 +100,7 @@ public class IndividualFVO {
     /**
      * Sets contact medium.
      *
-     * @param contactMedium the contact medium
+     * @param contactMeddium the contact medium
      */
-    public void setContactMedium(List<Map<String, Object>> contactMedium) { this.contactMedium = contactMedium; }
+    public void setContactMedium(List<Map<String, Object>> contactMeddium) { this.contactMedium = contactMeddium; }
 }
