@@ -9,7 +9,7 @@ import lombok.*;
  * The type Consent array characteristic.
  */
 @Data @NoArgsConstructor @AllArgsConstructor
-public class ConsentArrayCharacteristic extends PartyCharacteristicRequest {
+public class ConsentArrayCharacteristic extends AbstractPartyCharacteristicRequest {
 
   private List<Map<String, Consent>> value;
 

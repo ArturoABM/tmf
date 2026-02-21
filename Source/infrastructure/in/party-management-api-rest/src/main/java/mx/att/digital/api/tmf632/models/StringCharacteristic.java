@@ -6,7 +6,7 @@ import lombok.*;
  * The type String characteristic.
  */
 @Data @NoArgsConstructor @AllArgsConstructor
-public class StringCharacteristic extends PartyCharacteristicRequest {
+public class StringCharacteristic extends AbstractPartyCharacteristicRequest {
 
   private String value;
   
