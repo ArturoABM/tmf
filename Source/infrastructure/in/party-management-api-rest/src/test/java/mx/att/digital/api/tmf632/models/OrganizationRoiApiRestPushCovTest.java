@@ -16,9 +16,15 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * The type Organization roi api rest push cov test.
+ */
 @ExtendWith(MockitoExtension.class)
 class OrganizationRoiApiRestPushCovTest {
-  @Test
+    /**
+     * Exercise by reflection.
+     */
+    @Test
   void exercise_byReflection() {
     try {
       Class<?> clz = Class.forName("mx.att.digital.api.tmf632.models.Organization");

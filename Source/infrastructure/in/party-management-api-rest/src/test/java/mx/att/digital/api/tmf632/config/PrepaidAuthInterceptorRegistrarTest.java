@@ -11,10 +11,16 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Prepaid auth interceptor registrar test.
+ */
 class PrepaidAuthInterceptorRegistrarTest {
 
     private PrepaidAuthInterceptorRegistrar registrar;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         registrar = new PrepaidAuthInterceptorRegistrar();
@@ -22,6 +28,9 @@ class PrepaidAuthInterceptorRegistrarTest {
         ReflectionTestUtils.setField(registrar, "password", "testpass");
     }
 
+    /**
+     * Test post process after initialization with rest template adds interceptor.
+     */
     @Test
     void testPostProcessAfterInitialization_WithRestTemplate_AddsInterceptor() {
         // Arrange
@@ -40,6 +49,9 @@ class PrepaidAuthInterceptorRegistrarTest {
         assertTrue(interceptors.get(0) instanceof PrepaidAuthInterceptor);
     }
 
+    /**
+     * Test post process after initialization with rest template does not add duplicate.
+     */
     @Test
     void testPostProcessAfterInitialization_WithRestTemplate_DoesNotAddDuplicate() {
         // Arrange
@@ -62,6 +74,9 @@ class PrepaidAuthInterceptorRegistrarTest {
         assertTrue(interceptors.get(0) instanceof PrepaidAuthInterceptor);
     }
 
+    /**
+     * Test post process after initialization with non rest template returns unmodified.
+     */
     @Test
     void testPostProcessAfterInitialization_WithNonRestTemplate_ReturnsUnmodified() {
         // Arrange
@@ -76,6 +91,9 @@ class PrepaidAuthInterceptorRegistrarTest {
         assertEquals(nonRestTemplateBean, result);
     }
 
+    /**
+     * Test post process after initialization with null returns null.
+     */
     @Test
     void testPostProcessAfterInitialization_WithNull_ReturnsNull() {
         // Arrange
@@ -88,6 +106,9 @@ class PrepaidAuthInterceptorRegistrarTest {
         assertNull(result);
     }
 
+    /**
+     * Test post process after initialization with rest template with existing interceptors.
+     */
     @Test
     void testPostProcessAfterInitialization_WithRestTemplateWithExistingInterceptors() {
         // Arrange
@@ -110,6 +131,9 @@ class PrepaidAuthInterceptorRegistrarTest {
         assertTrue(interceptors.get(1) instanceof PrepaidAuthInterceptor);
     }
 
+    /**
+     * Test post process after initialization with empty bean name.
+     */
     @Test
     void testPostProcessAfterInitialization_WithEmptyBeanName() {
         // Arrange
@@ -125,6 +149,9 @@ class PrepaidAuthInterceptorRegistrarTest {
         assertEquals(1, restTemplate.getInterceptors().size());
     }
 
+    /**
+     * Test post process after initialization with null bean name.
+     */
     @Test
     void testPostProcessAfterInitialization_WithNullBeanName() {
         // Arrange
@@ -139,6 +166,9 @@ class PrepaidAuthInterceptorRegistrarTest {
         assertEquals(1, restTemplate.getInterceptors().size());
     }
 
+    /**
+     * Test post process after initialization with default credentials.
+     */
     @Test
     void testPostProcessAfterInitialization_WithDefaultCredentials() {
         // Arrange
@@ -156,6 +186,9 @@ class PrepaidAuthInterceptorRegistrarTest {
         assertEquals(1, restTemplate.getInterceptors().size());
     }
 
+    /**
+     * Test post process after initialization preserves existing interceptor order.
+     */
     @Test
     void testPostProcessAfterInitialization_PreservesExistingInterceptorOrder() {
         // Arrange

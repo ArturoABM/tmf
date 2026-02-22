@@ -5,9 +5,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+/**
+ * The type Validation response exception test.
+ */
 class ValidationResponseExceptionTest {
 
-  @Test
+    /**
+     * Simple constructor sets fields and message.
+     */
+    @Test
   void simple_constructor_sets_fields_and_message() {
     ValidationResponseException ex =
         new ValidationResponseException("400", "Bad data", "Missing name");
@@ -19,7 +25,10 @@ class ValidationResponseExceptionTest {
     assertEquals("Bad data", ex.getMessage());
   }
 
-  @Test
+    /**
+     * Null pointer constructor preserves cause and fields.
+     */
+    @Test
   void nullPointer_constructor_preserves_cause_and_fields() {
     NullPointerException npe = new NullPointerException("root");
 
@@ -34,7 +43,10 @@ class ValidationResponseExceptionTest {
     assertSame(npe, ex.getCause());
   }
 
-  @Test
+    /**
+     * Reflective operation constructor preserves cause and fields.
+     */
+    @Test
   void reflectiveOperation_constructor_preserves_cause_and_fields() {
     ReflectiveOperationException roe =
         new ReflectiveOperationException("reflection failed");
@@ -49,7 +61,10 @@ class ValidationResponseExceptionTest {
     assertSame(roe, ex.getCause());
   }
 
-  @Test
+    /**
+     * Constructor with null code.
+     */
+    @Test
   void constructor_withNullCode() {
     ValidationResponseException ex =
         new ValidationResponseException(null, "Error", "details");
@@ -59,7 +74,10 @@ class ValidationResponseExceptionTest {
     assertEquals("details", ex.getDetails());
   }
 
-  @Test
+    /**
+     * Constructor with empty strings.
+     */
+    @Test
   void constructor_withEmptyStrings() {
     ValidationResponseException ex =
         new ValidationResponseException("", "", "");
@@ -70,7 +88,10 @@ class ValidationResponseExceptionTest {
     assertEquals("", ex.getMessage());
   }
 
-  @Test
+    /**
+     * Constructor with null details.
+     */
+    @Test
   void constructor_withNullDetails() {
     ValidationResponseException ex =
         new ValidationResponseException("400", "Error", null);
@@ -80,7 +101,10 @@ class ValidationResponseExceptionTest {
     assertEquals(null, ex.getDetails());
   }
 
-  @Test
+    /**
+     * Constructor with cause and null values.
+     */
+    @Test
   void constructor_withCause_andNullValues() {
     NullPointerException cause = new NullPointerException("test");
     ValidationResponseException ex =
@@ -92,7 +116,10 @@ class ValidationResponseExceptionTest {
     assertSame(cause, ex.getCause());
   }
 
-  @Test
+    /**
+     * Constructor with null pointer exception and empty strings.
+     */
+    @Test
   void constructor_withNullPointerException_andEmptyStrings() {
     NullPointerException npe = new NullPointerException();
     ValidationResponseException ex =
@@ -104,7 +131,10 @@ class ValidationResponseExceptionTest {
     assertSame(npe, ex.getCause());
   }
 
-  @Test
+    /**
+     * Constructor with reflective operation exception and null values.
+     */
+    @Test
   void constructor_withReflectiveOperationException_andNullValues() {
     ReflectiveOperationException cause = new ReflectiveOperationException("test");
     ValidationResponseException ex =
@@ -116,7 +146,10 @@ class ValidationResponseExceptionTest {
     assertSame(cause, ex.getCause());
   }
 
-  @Test
+    /**
+     * Constructor with reflective operation exception and empty strings.
+     */
+    @Test
   void constructor_withReflectiveOperationException_andEmptyStrings() {
     ReflectiveOperationException roe = new ReflectiveOperationException();
     ValidationResponseException ex =
@@ -128,7 +161,10 @@ class ValidationResponseExceptionTest {
     assertSame(roe, ex.getCause());
   }
 
-  @Test
+    /**
+     * Constructor with null reason.
+     */
+    @Test
   void constructor_withNullReason() {
     ValidationResponseException ex =
         new ValidationResponseException("400", null, "details");
@@ -139,7 +175,10 @@ class ValidationResponseExceptionTest {
     assertEquals(null, ex.getMessage());
   }
 
-  @Test
+    /**
+     * Constructor with all null values.
+     */
+    @Test
   void constructor_withAllNullValues() {
     ValidationResponseException ex =
         new ValidationResponseException(null, null, null);
@@ -150,7 +189,10 @@ class ValidationResponseExceptionTest {
     assertEquals(null, ex.getMessage());
   }
 
-  @Test
+    /**
+     * Constructor with null pointer exception and null reason.
+     */
+    @Test
   void constructor_withNullPointerException_andNullReason() {
     NullPointerException npe = new NullPointerException();
     ValidationResponseException ex =
@@ -162,7 +204,10 @@ class ValidationResponseExceptionTest {
     assertSame(npe, ex.getCause());
   }
 
-  @Test
+    /**
+     * Constructor with reflective operation exception and null details.
+     */
+    @Test
   void constructor_withReflectiveOperationException_andNullDetails() {
     ReflectiveOperationException roe = new ReflectiveOperationException();
     ValidationResponseException ex =

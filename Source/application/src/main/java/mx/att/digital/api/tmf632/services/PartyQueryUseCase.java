@@ -2,14 +2,20 @@ package mx.att.digital.api.tmf632.services;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
 import mx.att.digital.api.tmf632.ports.in.PartyQueryPort;
+import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
+import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
+
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
-
 
 
 /**
@@ -25,6 +31,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
 
     private final PostpaidConnectorPort postpaid;
     private final PrepaidConnectorPort prepaid;
+    private final CustomSCIM2ConnectorPort customSCIM2;
+    private final UserConnectorPort userConnector;
 
     @Override
     public IndividualDomain retrieveIndividual(String id, String segment) {
@@ -109,5 +117,50 @@ public class PartyQueryUseCase implements PartyQueryPort {
         }
     }
 
+    @Override
+    public   UserCIM2 retrieveUserFromSCIM2(String id){
+        log.info("[USE CASE] retrieveUserFromSCIM2 id={}", id);
+
+        if (id == null || id.isBlank()) {
+            log.warn("[USE CASE] Blank id -> returning null");
+            return null;
+        }
+
+        if(id.length() > 30){
+           return customSCIM2.retrieveUserInfoById(id);
+        }else{
+           return customSCIM2.retrieveUserInfoByName(id);
+        }
+       
+    }
+    
+  @Override
+  public UserDeleteCIM2 deleteUserFromSCIM2(String id){
+     log.info("[USE CASE] deleteUserFromSCIM2 id={}", id);
+         if (id == null || id.isBlank()) {
+            log.warn("[USE CASE] Blank id -> returning null");
+            return null;
+         }
+    return customSCIM2.deleteUserById(id);
+  }
+
+  @Override
+  public UserConnector retrieveUserByIdFromConnector(String id){
+    log.info("[USE CASE] retrieveUserByIdFromConnector id={}", id);
+         if (id == null || id.isBlank()) {
+            log.warn("[USE CASE] Blank id -> returning null");
+            return null;
+         }
+    return userConnector.retrieveUserById(id).user();
+  }
+  @Override
+  public UserConnectorDelete deleteUserByIdFromConnector(String id){
+    log.info("[USE CASE]  deleteUserByIdFromConnector id={}", id);
+         if (id == null || id.isBlank()) {
+            log.warn("[USE CASE] Blank id -> returning null");
+            return null;
+         }
+    return userConnector.deleteUserById(id).user();
+  }
 
 }

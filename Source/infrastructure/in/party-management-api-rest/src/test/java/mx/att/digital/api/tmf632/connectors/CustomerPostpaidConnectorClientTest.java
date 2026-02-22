@@ -14,17 +14,26 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * The type Customer postpaid connector client test.
+ */
 class CustomerPostpaidConnectorClientTest {
 
     private RestTemplate restTemplate632;
     private CustomerPostpaidConnectorClient client;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         restTemplate632 = mock(RestTemplate.class);
         client = new CustomerPostpaidConnectorClient(restTemplate632);
     }
 
+    /**
+     * Test retrieve individual success.
+     */
     @Test
     void testRetrieveIndividual_Success() {
         // Given
@@ -49,6 +58,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Test User", result.getName());
     }
 
+    /**
+     * Test retrieve individual null response.
+     */
     @Test
     void testRetrieveIndividual_NullResponse() {
         // Given
@@ -68,6 +80,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual non individual type.
+     */
     @Test
     void testRetrieveIndividual_NonIndividualType() {
         // Given
@@ -90,6 +105,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual http error.
+     */
     @Test
     void testRetrieveIndividual_HttpError() {
         // Given
@@ -109,6 +127,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve organization success.
+     */
     @Test
     void testRetrieveOrganization_Success() {
         // Given
@@ -133,6 +154,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Test Corp", result.getName());
     }
 
+    /**
+     * Test retrieve organization non organization type.
+     */
     @Test
     void testRetrieveOrganization_NonOrganizationType() {
         // Given
@@ -155,6 +179,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual invalid json.
+     */
     @Test
     void testRetrieveIndividual_InvalidJson() {
         // Given
@@ -174,6 +201,9 @@ class CustomerPostpaidConnectorClientTest {
         assertThrows(Exception.class, () -> client.retrieveIndividual(customerId));
     }
 
+    /**
+     * Test retrieve individual empty body.
+     */
     @Test
     void testRetrieveIndividual_EmptyBody() {
         // Given
@@ -195,6 +225,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual blank body.
+     */
     @Test
     void testRetrieveIndividual_BlankBody() {
         // Given
@@ -216,6 +249,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual missing customer node.
+     */
     @Test
     void testRetrieveIndividual_MissingCustomerNode() {
         // Given
@@ -238,6 +274,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve organization empty body.
+     */
     @Test
     void testRetrieveOrganization_EmptyBody() {
         // Given
@@ -259,6 +298,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve organization blank body.
+     */
     @Test
     void testRetrieveOrganization_BlankBody() {
         // Given
@@ -280,6 +322,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve organization missing customer node.
+     */
     @Test
     void testRetrieveOrganization_MissingCustomerNode() {
         // Given
@@ -302,6 +347,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve organization http error.
+     */
     @Test
     void testRetrieveOrganization_HttpError() {
         // Given
@@ -321,6 +369,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve organization null response.
+     */
     @Test
     void testRetrieveOrganization_NullResponse() {
         // Given
@@ -340,6 +391,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual with alternative name field.
+     */
     @Test
     void testRetrieveIndividual_WithAlternativeNameField() {
         // Given
@@ -364,6 +418,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Alternative Name", result.getName());
     }
 
+    /**
+     * Test retrieve organization with alternative name field.
+     */
     @Test
     void testRetrieveOrganization_WithAlternativeNameField() {
         // Given
@@ -388,6 +445,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Alternative Corp", result.getName());
     }
 
+    /**
+     * Test retrieve individual with formatted name.
+     */
     @Test
     void testRetrieveIndividual_WithFormattedName() {
         // Given
@@ -411,6 +471,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Formatted Name", result.getName());
     }
 
+    /**
+     * Test retrieve individual with legal name.
+     */
     @Test
     void testRetrieveIndividual_WithLegalName() {
         // Given
@@ -434,6 +497,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Legal Name", result.getName());
     }
 
+    /**
+     * Test retrieve individual with no valid name.
+     */
     @Test
     void testRetrieveIndividual_WithNoValidName() {
         // Given
@@ -458,6 +524,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Test retrieve organization with formatted name.
+     */
     @Test
     void testRetrieveOrganization_WithFormattedName() {
         // Given
@@ -481,6 +550,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Formatted Org", result.getName());
     }
 
+    /**
+     * Test retrieve organization with full name.
+     */
     @Test
     void testRetrieveOrganization_WithFullName() {
         // Given
@@ -504,6 +576,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Full Org Name", result.getName());
     }
 
+    /**
+     * Test retrieve organization with no valid name.
+     */
     @Test
     void testRetrieveOrganization_WithNoValidName() {
         // Given
@@ -528,6 +603,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Test retrieve individual with blank name fields.
+     */
     @Test
     void testRetrieveIndividual_WithBlankNameFields() {
         // Given
@@ -553,6 +631,9 @@ class CustomerPostpaidConnectorClientTest {
 
     // Tests for retrieveIndividualByCustomerdn
 
+    /**
+     * Test retrieve individual by customerdn success.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_Success() {
         // Given
@@ -577,6 +658,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Test User", result.getName());
     }
 
+    /**
+     * Test retrieve individual by customerdn empty response.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_EmptyResponse() {
         // Given
@@ -598,6 +682,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual by customerdn missing customer node.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_MissingCustomerNode() {
         // Given
@@ -620,6 +707,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual by customerdn http error.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_HttpError() {
         // Given
@@ -639,6 +729,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual by customerdn null response.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_NullResponse() {
         // Given
@@ -658,6 +751,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual by customerdn blank body.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_BlankBody() {
         // Given
@@ -679,6 +775,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result);
     }
 
+    /**
+     * Test retrieve individual by customerdn with customer id and no name.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_WithCustomerIdAndNoName() {
         // Given
@@ -703,6 +802,9 @@ class CustomerPostpaidConnectorClientTest {
         assertNull(result.getName());
     }
 
+    /**
+     * Test retrieve individual by customerdn invalid json.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_InvalidJson() {
         // Given
@@ -722,6 +824,9 @@ class CustomerPostpaidConnectorClientTest {
         assertThrows(Exception.class, () -> client.retrieveIndividualByCustomerdn(customerdn));
     }
 
+    /**
+     * Test retrieve individual by customerdn with alternative name fields.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_WithAlternativeNameFields() {
         // Given
@@ -746,6 +851,9 @@ class CustomerPostpaidConnectorClientTest {
         assertEquals("Alternative Name", result.getName());
     }
 
+    /**
+     * Test retrieve individual by customerdn with formatted name.
+     */
     @Test
     void testRetrieveIndividualByCustomerdn_WithFormattedName() {
         // Given

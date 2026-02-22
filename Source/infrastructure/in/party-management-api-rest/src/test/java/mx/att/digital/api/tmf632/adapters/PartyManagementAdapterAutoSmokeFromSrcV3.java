@@ -16,9 +16,17 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Party management adapter auto smoke from src v 3.
+ */
 @ExtendWith(MockitoExtension.class)
 class PartyManagementAdapterAutoSmokeFromSrcV3 {
-  @Test
+    /**
+     * Exercise public api by reflection.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.adapters.PartyManagementAdapter");
     Object instance = newInstance(clz);

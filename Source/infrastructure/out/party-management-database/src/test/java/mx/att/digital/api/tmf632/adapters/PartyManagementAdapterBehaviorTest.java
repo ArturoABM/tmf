@@ -13,15 +13,30 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
+/**
+ * The type Party management adapter behavior test.
+ */
 @ExtendWith(MockitoExtension.class)
 class PartyManagementAdapterBehaviorTest {
 
-  @Mock ManagementValidationService validation;
-  @Mock ManagementPersistenceService persistence;
+    /**
+     * The Validation.
+     */
+    @Mock ManagementValidationService validation;
+    /**
+     * The Persistence.
+     */
+    @Mock ManagementPersistenceService persistence;
 
-  @InjectMocks PartyManagementAdapter adapter;
+    /**
+     * The Adapter.
+     */
+    @InjectMocks PartyManagementAdapter adapter;
 
-  @Test
+    /**
+     * Save individual calls validation then persistence.
+     */
+    @Test
   void saveIndividual_calls_validation_then_persistence() {
     IndividualDomain req = new IndividualDomain();
     // call
@@ -31,7 +46,10 @@ class PartyManagementAdapterBehaviorTest {
     verify(persistence).persistIndividual(req);
   }
 
-  @Test
+    /**
+     * Save individual when validation throws does not call persistence.
+     */
+    @Test
   void saveIndividual_when_validation_throws_does_not_call_persistence() {
     IndividualDomain bad = new IndividualDomain();
     doThrow(new IllegalArgumentException("invalid")).when(validation).validateIndividual(bad);
@@ -41,7 +59,10 @@ class PartyManagementAdapterBehaviorTest {
     verify(persistence, never()).persistIndividual(any());
   }
 
-  @Test
+    /**
+     * Gets individual by update delegates.
+     */
+    @Test
   void getIndividualByUpdate_delegates() {
     IndividualDomain req = new IndividualDomain();
     when(persistence.getindividualByUpdate("ID1", req)).thenReturn(req);

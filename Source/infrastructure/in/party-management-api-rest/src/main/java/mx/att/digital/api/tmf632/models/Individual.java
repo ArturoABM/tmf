@@ -31,34 +31,144 @@ public class Individual {
     private List<Map<String, Object>> characteristic;
     private List<ExternalReference> externalReference;
 
+    /**
+     * Gets id.
+     *
+     * @return the id
+     */
     public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
 
+    /**
+     * Sets id.
+     *
+     * @param idd the id
+     */
+    public void setId(String idd) { this.id = idd; }
+
+    /**
+     * Gets type.
+     *
+     * @return the type
+     */
     public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
 
+    /**
+     * Sets type.
+     *
+     * @param tyype the type
+     */
+    public void setType(String tyype) { this.type = tyype; }
+
+    /**
+     * Gets base type.
+     *
+     * @return the base type
+     */
     public String getBaseType() { return baseType; }
-    public void setBaseType(String baseType) { this.baseType = baseType; }
 
+    /**
+     * Sets base type.
+     *
+     * @param baseTyype the base type
+     */
+    public void setBaseType(String baseTyype) { this.baseType = baseTyype; }
+
+    /**
+     * Gets schema location.
+     *
+     * @return the schema location
+     */
     public String getSchemaLocation() { return schemaLocation; }
-    public void setSchemaLocation(String schemaLocation) { this.schemaLocation = schemaLocation; }
 
+    /**
+     * Sets schema location.
+     *
+     * @param schemmaLocation the schema location
+     */
+    public void setSchemaLocation(String schemmaLocation) { this.schemaLocation = schemmaLocation; }
+
+    /**
+     * Gets href.
+     *
+     * @return the href
+     */
     public String getHref() { return href; }
-    public void setHref(String href) { this.href = href; }
 
+    /**
+     * Sets href.
+     *
+     * @param hreef the href
+     */
+    public void setHref(String hreef) { this.href = hreef; }
+
+    /**
+     * Gets name.
+     *
+     * @return the name
+     */
     public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
 
+    /**
+     * Sets name.
+     *
+     * @param naame the name
+     */
+    public void setName(String naame) { this.name = naame; }
+
+    /**
+     * Gets status.
+     *
+     * @return the status
+     */
     public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
 
+    /**
+     * Sets status.
+     *
+     * @param sstatus the status
+     */
+    public void setStatus(String sstatus) { this.status = sstatus; }
+
+    /**
+     * Gets contact medium.
+     *
+     * @return the contact medium
+     */
     public List<Map<String, Object>> getContactMedium() { return contactMedium; }
-    public void setContactMedium(List<Map<String, Object>> contactMedium) { this.contactMedium = contactMedium; }
 
+    /**
+     * Sets contact medium.
+     *
+     * @param contacctMedium the contact medium
+     */
+    public void setContactMedium(List<Map<String, Object>> contacctMedium) { this.contactMedium = contacctMedium; }
+
+    /**
+     * Gets characteristic.
+     *
+     * @return the characteristic
+     */
     public List<Map<String, Object>> getCharacteristic() { return characteristic; }
-    public void setCharacteristic(List<Map<String, Object>> characteristic) { this.characteristic = characteristic; }
 
+    /**
+     * Sets characteristic.
+     *
+     * @param characterisstic the characteristic
+     */
+    public void setCharacteristic(List<Map<String, Object>> characterisstic) { this.characteristic = characterisstic; }
+
+    /**
+     * Gets external reference.
+     *
+     * @return the external reference
+     */
     public List<ExternalReference> getExternalReference() { return externalReference; }
-    public void setExternalReference(List<ExternalReference> externalReference)
-    { this.externalReference = externalReference; }
+
+    /**
+     * Sets external reference.
+     *
+     * @param exxternalReference the external reference
+     */
+    public void setExternalReference(List<ExternalReference> exxternalReference)
+    { this.externalReference = exxternalReference; }
 }

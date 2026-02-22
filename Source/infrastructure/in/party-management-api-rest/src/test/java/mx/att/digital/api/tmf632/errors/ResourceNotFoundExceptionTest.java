@@ -5,9 +5,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Resource not found exception test.
+ */
 class ResourceNotFoundExceptionTest {
 
-  @Test
+    /**
+     * Constructor sets message.
+     */
+    @Test
   void constructor_setsMessage() {
     ResourceNotFoundException ex = new ResourceNotFoundException("ORG-001 not found");
 

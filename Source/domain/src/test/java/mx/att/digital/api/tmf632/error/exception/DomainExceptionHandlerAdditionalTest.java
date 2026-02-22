@@ -7,9 +7,15 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * The type Domain exception handler additional test.
+ */
 class DomainExceptionHandlerAdditionalTest {
 
-  @Test
+    /**
+     * Handle all exceptions returns 500 and payload.
+     */
+    @Test
   void handleAllExceptions_returns_500_and_payload() {
     DomainExceptionHandler handler = new DomainExceptionHandler();
     ResponseEntity<Map<String, Object>> resp = handler.handleAllExceptions(new RuntimeException("oops"));

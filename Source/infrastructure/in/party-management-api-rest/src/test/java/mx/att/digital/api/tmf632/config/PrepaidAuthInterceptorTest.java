@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * The type Prepaid auth interceptor test.
+ */
 @ExtendWith(MockitoExtension.class)
 class PrepaidAuthInterceptorTest {
 
@@ -34,6 +37,9 @@ class PrepaidAuthInterceptorTest {
     private PrepaidAuthInterceptor interceptor;
     private HttpHeaders headers;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         interceptor = new PrepaidAuthInterceptor("testuser", "testpass");
@@ -41,6 +47,11 @@ class PrepaidAuthInterceptorTest {
         lenient().when(request.getHeaders()).thenReturn(headers);
     }
 
+    /**
+     * Test intercept with prepaid connector url adds auth header.
+     *
+     * @throws IOException the io exception
+     */
     @Test
     void testIntercept_WithPrepaidConnectorUrl_AddsAuthHeader() throws IOException {
         // Arrange
@@ -64,6 +75,11 @@ class PrepaidAuthInterceptorTest {
         verify(execution).execute(request, new byte[0]);
     }
 
+    /**
+     * Test intercept without prepaid connector url does not add auth header.
+     *
+     * @throws IOException the io exception
+     */
     @Test
     void testIntercept_WithoutPrepaidConnectorUrl_DoesNotAddAuthHeader() throws IOException {
         // Arrange
@@ -80,6 +96,11 @@ class PrepaidAuthInterceptorTest {
         verify(execution).execute(request, new byte[0]);
     }
 
+    /**
+     * Test intercept with existing auth header does not override.
+     *
+     * @throws IOException the io exception
+     */
     @Test
     void testIntercept_WithExistingAuthHeader_DoesNotOverride() throws IOException {
         // Arrange
@@ -100,6 +121,9 @@ class PrepaidAuthInterceptorTest {
         verify(execution).execute(request, new byte[0]);
     }
 
+    /**
+     * Test constructor with null username.
+     */
     @Test
     void testConstructor_WithNullUsername() {
         // Arrange & Act
@@ -109,6 +133,9 @@ class PrepaidAuthInterceptorTest {
         assertNotNull(interceptor);
     }
 
+    /**
+     * Test constructor with null password.
+     */
     @Test
     void testConstructor_WithNullPassword() {
         // Arrange & Act
@@ -118,6 +145,9 @@ class PrepaidAuthInterceptorTest {
         assertNotNull(interceptor);
     }
 
+    /**
+     * Test constructor with both null.
+     */
     @Test
     void testConstructor_WithBothNull() {
         // Arrange & Act
@@ -127,6 +157,11 @@ class PrepaidAuthInterceptorTest {
         assertNotNull(interceptor);
     }
 
+    /**
+     * Test intercept with empty body.
+     *
+     * @throws IOException the io exception
+     */
     @Test
     void testIntercept_WithEmptyBody() throws IOException {
         // Arrange
@@ -144,6 +179,11 @@ class PrepaidAuthInterceptorTest {
         verify(execution).execute(request, emptyBody);
     }
 
+    /**
+     * Test intercept with non empty body.
+     *
+     * @throws IOException the io exception
+     */
     @Test
     void testIntercept_WithNonEmptyBody() throws IOException {
         // Arrange
@@ -161,6 +201,11 @@ class PrepaidAuthInterceptorTest {
         verify(execution).execute(request, body);
     }
 
+    /**
+     * Test intercept with url containing prepaid in path.
+     *
+     * @throws IOException the io exception
+     */
     @Test
     void testIntercept_WithUrlContainingPrepaidInPath() throws IOException {
         // Arrange
@@ -177,6 +222,11 @@ class PrepaidAuthInterceptorTest {
         verify(execution).execute(request, new byte[0]);
     }
 
+    /**
+     * Test intercept with url containing prepaid as query param.
+     *
+     * @throws IOException the io exception
+     */
     @Test
     void testIntercept_WithUrlContainingPrepaidAsQueryParam() throws IOException {
         // Arrange
@@ -193,6 +243,11 @@ class PrepaidAuthInterceptorTest {
         verify(execution).execute(request, new byte[0]);
     }
 
+    /**
+     * Test intercept execution throws io exception.
+     *
+     * @throws IOException the io exception
+     */
     @Test
     void testIntercept_ExecutionThrowsIOException() throws IOException {
         // Arrange

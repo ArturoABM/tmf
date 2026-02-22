@@ -9,14 +9,20 @@ import com.fasterxml.jackson.annotation.JsonValue;
  */
 public enum IndividualStateTypeDomain {
 
-	  /** Individual has been initialized but not yet validated */
-	  INITIALIZED("initialized"),
+    /**
+     * Individual has been initialized but not yet validated
+     */
+    INITIALIZED("initialized"),
 
-	  /** Individual has been validated and confirmed */
-	  VALIDATED("validated"),
+    /**
+     * Individual has been validated and confirmed
+     */
+    VALIDATED("validated"),
 
-	  /** Individual is marked as deceased */
-	  DECEASED("deceased");
+    /**
+     * Individual is marked as deceased
+     */
+    DECEASED("deceased");
 
 	  private final String value;
 
@@ -24,29 +30,34 @@ public enum IndividualStateTypeDomain {
 	    this.value = value;
 	  }
 
-	  /**
-	   * Gets the string value of this state type.
-	   *
-	   * @return the state value as a string
-	   */
-	  @JsonValue
+    /**
+     * Gets the string value of this state type.
+     *
+     * @return the state value as a string
+     */
+    @JsonValue
 	  public String getValue() {
 	    return value;
 	  }
 
-	  @Override
+    /**
+     * To string string.
+     *
+     * @return the string
+     */
+    @Override
 	  public String toString() {
 	    return String.valueOf(value);
 	  }
 
-	  /**
-	   * Creates an IndividualStateTypeDomain from its string value.
-	   *
-	   * @param value the string value to convert
-	   * @return the corresponding IndividualStateTypeDomain enum value
-	   * @throws IllegalArgumentException if the value does not match any enum constant
-	   */
-	  @JsonCreator
+    /**
+     * Creates an IndividualStateTypeDomain from its string value.
+     *
+     * @param value the string value to convert
+     * @return the corresponding IndividualStateTypeDomain enum value
+     * @throws IllegalArgumentException if the value does not match any enum constant
+     */
+    @JsonCreator
 	  public static IndividualStateTypeDomain fromValue(String value) {
 	    for (IndividualStateTypeDomain b : IndividualStateTypeDomain.values()) {
 	      if (b.value.equals(value)) {

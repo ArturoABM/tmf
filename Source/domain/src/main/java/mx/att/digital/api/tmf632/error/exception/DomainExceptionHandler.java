@@ -17,13 +17,19 @@ import java.util.Map;
 @RestControllerAdvice
 public class DomainExceptionHandler {
 
-	/** The Constant REASON. */
+	/**
+	 * The Constant REASON.
+	 */
 	public static final String REASON = "reason";
-	
-	/** The Constant DETAILS. */
+
+	/**
+	 * The Constant DETAILS.
+	 */
 	public static final String DETAILS = "details";
-	
-	/** The Constant CODE. */
+
+	/**
+	 * The Constant CODE.
+	 */
 	public static final String CODE = "code";
 
 	/**
@@ -32,7 +38,7 @@ public class DomainExceptionHandler {
 	 * @param ex the ex
 	 * @return the response entity
 	 */
-	// Maneja errores de validación de @Valid en @RequestBody
+// Maneja errores de validación de @Valid en @RequestBody
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<Map<String, Object>> handleValidationExceptions(MethodArgumentNotValidException ex) {
 		Map<String, Object> errors = new HashMap<>();
@@ -70,7 +76,7 @@ public class DomainExceptionHandler {
 	 * @param ex the ex
 	 * @return the response entity
 	 */
-	// Maneja otras excepciones no controladas
+// Maneja otras excepciones no controladas
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<Map<String, Object>> handleAllExceptions(Exception ex) {
 		Map<String, Object> error = new HashMap<>();

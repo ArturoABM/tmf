@@ -4,16 +4,24 @@ package mx.att.digital.api.tmf632.models.enums;
  * The Enum State.
  */
 public enum State {
-    
-    /** The created. */
+
+    /**
+     * The created.
+     */
     CREATED,
-    
-    /** The failed. */
+
+    /**
+     * The failed.
+     */
     FAILED,
-    
-    /** The completed. */
+
+    /**
+     * The completed.
+     */
     COMPLETED,
-    
-    /** The cancelled. */
+
+    /**
+     * The cancelled.
+     */
     CANCELLED
 }

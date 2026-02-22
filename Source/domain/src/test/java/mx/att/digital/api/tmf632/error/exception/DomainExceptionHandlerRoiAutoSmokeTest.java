@@ -11,9 +11,17 @@ import java.lang.reflect.Modifier;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Domain exception handler roi auto smoke test.
+ */
 @ExtendWith(MockitoExtension.class)
 class DomainExceptionHandlerRoiAutoSmokeTest {
-  @Test
+    /**
+     * Exercise public api by reflection.
+     *
+     * @throws Exception the exception
+     */
+    @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.error.exception.DomainExceptionHandler");
     Object instance = newInstance(clz);

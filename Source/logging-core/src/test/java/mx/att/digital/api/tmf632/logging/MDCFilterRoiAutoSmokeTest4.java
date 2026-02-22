@@ -16,8 +16,16 @@ import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * The type Mdc filter roi auto smoke test 4.
+ */
 @ExtendWith(MockitoExtension.class)
 class MDCFilterRoiAutoSmokeTest4 {
+  /**
+   * Exercise public api by reflection.
+   *
+   * @throws Exception the exception
+   */
   @Test
   void exercisePublicApi_byReflection() throws Exception {
     Class<?> clz = Class.forName("mx.att.digital.api.tmf632.logging.MDCFilter");

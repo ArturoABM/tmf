@@ -53,7 +53,12 @@ class LoggingAspectTest {
         assertEquals("response", result);
         verify(joinPoint, times(1)).proceed();
     }
-    
+
+    /**
+     * Test log controller when sanitizing flag is true.
+     *
+     * @throws Throwable the throwable
+     */
     @Test
     void testLogController_whenSanitizingFlagIsTrue() throws Throwable {
         // Establecer el flag isSanitizing a true para simular que el aspecto ya está en proceso de sanitización

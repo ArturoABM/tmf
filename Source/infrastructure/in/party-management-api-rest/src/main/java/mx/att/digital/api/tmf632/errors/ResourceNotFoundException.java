@@ -6,12 +6,12 @@ package mx.att.digital.api.tmf632.errors;
  */
 public class ResourceNotFoundException extends RuntimeException {
 
-  /**
-   * Constructs a new ResourceNotFoundException with the specified message.
-   *
-   * @param msg the detail message
-   */
-  public ResourceNotFoundException(String msg) {
+    /**
+     * Constructs a new ResourceNotFoundException with the specified message.
+     *
+     * @param msg the detail message
+     */
+    public ResourceNotFoundException(String msg) {
     super(msg);
   }
 }

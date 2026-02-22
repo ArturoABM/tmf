@@ -15,23 +15,92 @@ public class IndividualFVO {
     private String status;
     private List<Map<String, Object>> contactMedium;
 
+    /**
+     * Instantiates a new Individual fvo.
+     */
     public IndividualFVO() {}
 
+    /**
+     * Gets id.
+     *
+     * @return the id
+     */
     public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
 
+    /**
+     * Sets id.
+     *
+     * @param identificador the id
+     */
+    public void setId(String identificador) { this.id = identificador; }
+
+    /**
+     * Gets type.
+     *
+     * @return the type
+     */
     public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
 
+    /**
+     * Sets type.
+     *
+     * @param typpe the type
+     */
+    public void setType(String typpe) { this.type = typpe; }
+
+    /**
+     * Gets base type.
+     *
+     * @return the base type
+     */
     public String getBaseType() { return baseType; }
-    public void setBaseType(String baseType) { this.baseType = baseType; }
 
+    /**
+     * Sets base type.
+     *
+     * @param baseTyppe the base type
+     */
+    public void setBaseType(String baseTyppe) { this.baseType = baseTyppe; }
+
+    /**
+     * Gets name.
+     *
+     * @return the namme
+     */
     public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
 
+    /**
+     * Sets name.
+     *
+     * @param name the name
+     */
+    public void setName(String namme) { this.name = namme; }
+
+    /**
+     * Gets status.
+     *
+     * @return the status
+     */
     public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
 
+    /**
+     * Sets status.
+     *
+     * @param stattus the status
+     */
+    public void setStatus(String stattus) { this.status = stattus; }
+
+    /**
+     * Gets contact medium.
+     *
+     * @return the contact medium
+     */
     public List<Map<String, Object>> getContactMedium() { return contactMedium; }
-    public void setContactMedium(List<Map<String, Object>> contactMedium) { this.contactMedium = contactMedium; }
+
+    /**
+     * Sets contact medium.
+     *
+     * @param contactMeddium the contact medium
+     */
+    public void setContactMedium(List<Map<String, Object>> contactMeddium) { this.contactMedium = contactMeddium; }
 }

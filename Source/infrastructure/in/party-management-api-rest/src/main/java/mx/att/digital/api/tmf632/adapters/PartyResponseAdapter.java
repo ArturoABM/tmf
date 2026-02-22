@@ -2,6 +2,10 @@ package mx.att.digital.api.tmf632.adapters;
 
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.models.*;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
+
 import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;
@@ -12,8 +16,8 @@ import java.util.Map;
 
 /**
  * Adapter for transforming domain models into TMF632 API response DTOs.
- * Handles enrichment with TMF-compliant metadata, schemas, external references,
- * and business logic for characteristic derivation.
+ * Handles enrichment with TMF-compliant metadata, schemas, external references, and business logic for
+ * characteristic derivation.
  */
 @Slf4j
 @Component
@@ -23,30 +27,29 @@ public class PartyResponseAdapter {
   private static final String ORGANIZATION_SCHEMA = "https://schemas.company.com/tmf632/Organization";
   private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-  /**
-   * Converts an Individual domain model to TMF632 API DTO.
-   *
-   * @param domain the individual domain object
-   * @param segment the segment identifier (prepaid/postpaid)
-   * @return the individual API DTO, or null if domain is null
-   */
-  public Individual toIndividualDto(IndividualDomain domain, String segment) {
+    /**
+     * Converts an Individual domain model to TMF632 API DTO.
+     *
+     * @param domain  the individual domain object
+     * @param segment the segment identifier (prepaid/postpaid)
+     * @return the individual API DTO, or null if domain is null
+     */
+    public Individual toIndividualDto(IndividualDomain domain, String segment) {
     return toIndividualDto(domain, segment, false);
   }
 
-  /**
-   * Converts an Individual domain model to TMF632 API DTO with optional isDefaultUser characteristic.
-   *
-   * @param domain the individual domain object
-   * @param segment the segment identifier (prepaid/postpaid)
-   * @param includeDefaultUser if true, adds random isDefaultUser characteristic
-   * @return the individual API DTO, or null if domain is null
-   */
-  public Individual toIndividualDto(IndividualDomain domain, String segment, boolean includeDefaultUser) {
+    /**
+     * Converts an Individual domain model to TMF632 API DTO with optional isDefaultUser characteristic.
+     *
+     * @param domain             the individual domain object
+     * @param segment            the segment identifier (prepaid/postpaid)
+     * @param includeDefaultUser if true, adds random isDefaultUser characteristic
+     * @return the individual API DTO, or null if domain is null
+     */
+    public Individual toIndividualDto(IndividualDomain domain, String segment, boolean includeDefaultUser) {
     if (domain == null) return null;
 
     Individual dto = new Individual();
-
     // ID y HREF - siempre presentes
     String id = domain.getId();
     dto.setId(id);
@@ -96,14 +99,14 @@ public class PartyResponseAdapter {
     return dto;
   }
 
-  /**
-   * Converts an Organization domain model to TMF632 API DTO.
-   *
-   * @param domain the organization domain object
-   * @param segment the segment identifier (prepaid/postpaid)
-   * @return the organization API DTO, or null if domain is null
-   */
-  public Organization toOrganizationDto(OrganizationDomain domain, String segment) {
+    /**
+     * Converts an Organization domain model to TMF632 API DTO.
+     *
+     * @param domain  the organization domain object
+     * @param segment the segment identifier (prepaid/postpaid)
+     * @return the organization API DTO, or null if domain is null
+     */
+    public Organization toOrganizationDto(OrganizationDomain domain, String segment) {
     if (domain == null) return null;
     
     Organization dto = new Organization();
@@ -173,10 +176,50 @@ public class PartyResponseAdapter {
     return (id.length() % 2 == 0) ? "prepaid" : "postpaid";
   }
 
-  // ELIMINADOS todos los métodos de helper problemáticos
-  // Los tests no deberían depender de métodos internos privados
-
+  // ELIMINADOS todos los métodos de helper problemáticos, Los tests no deberían depender de métodos internos privados
   private static boolean isNotBlank(String s) {
     return s != null && !s.trim().isEmpty();
   }
+
+          /**
+     * To individual dto individual new.
+     *
+     * @param userSCIM2     the user scim 2
+     * @param userConnector the user connector
+     * @return the individual new
+     */
+    public IndividualNew toIndividualDto(UserCIM2 userSCIM2, UserConnector userConnector) {
+          IndividualNew dto = new IndividualNew();
+
+          dto.setId(userSCIM2.userId());
+          dto.setHref("/partyManagement/v5/individual/" + userSCIM2.userId());
+          dto.setType("Individual");
+          dto.setBaseType("Party");
+          dto.setSchemaLocation(INDIVIDUAL_SCHEMA);
+          //TODO validar con Mike Barroso - ciam.accountStatus
+          dto.setStatus(userSCIM2.isAdmin());
+        
+          // TODO dto.setBirthDate(userConnector.);
+          
+          PartyIndividualUtil util = new PartyIndividualUtil(userConnector);
+          dto.setPartyCharacteristic(util.buildPartyCharacteristic());
+          dto.setContactMedium(util.buildListContactMedium());
+
+          return dto;
+  }
+
+    /**
+     * To individual dto individual new.
+     *
+     * @param userSCIM2 the user scim 2
+     * @return the individual new
+     */
+    public IndividualNew toIndividualDto(UserDeleteCIM2 userSCIM2) {
+          IndividualNew dto = new IndividualNew();
+          dto.setId(userSCIM2.userId());
+          dto.setStatus("inacive");
+          return dto;
+   
+        }
+
 }

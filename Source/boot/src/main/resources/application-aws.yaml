@@ -35,3 +35,19 @@ tmf632:
     path: /v1/customer
     username: userCustomerPods
     password: Pa55w0rd123
+
+  # Token wso2 
+  wso2-token:
+    base-url: https://cp-dev.pre-prod.mx.att.com/oauth2/token
+    username: 59QZeI4vYK97ZMDMuWJFMqlM2rAa
+    password: RWYoBcjMF_URk0G0mgESf6UjNTMa
+ 
+  # Conector CustomSCIM2 
+  ciam2:
+    base-url: https://gateway-dev-ext.pre-prod.mx.att.com/customscim2/1.0.0/Users/
+
+  # UserConnector
+  user-connector:
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/user-connector/users/
+    username: userCustomerPods
+    password: Pa55w0rd123

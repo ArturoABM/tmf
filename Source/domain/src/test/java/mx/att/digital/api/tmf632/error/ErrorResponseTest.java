@@ -4,8 +4,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * The type Error response test.
+ */
 class ErrorResponseTest {
 
+  /**
+   * Builder and getters.
+   */
   @Test
   void builder_and_getters() {
     ErrorResponse er = ErrorResponse.builder()

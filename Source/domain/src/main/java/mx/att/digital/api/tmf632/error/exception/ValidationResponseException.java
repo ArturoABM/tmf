@@ -21,17 +21,16 @@ public class ValidationResponseException extends RuntimeException {
 	/** The details. */
 	private final String details;
 
-	/**
-	 * Instantiates a new validation response exception type NullPointerException.
-	 *
-	 * @param code the code
-	 * @param reason the reason
-	 * @param details the details
-	 * @param cause the underlying exception/NullPointerException that triggered this validation error; 
-	 * used to preserve
-	 *                the original stack trace for better error tracking
-	 */
-	public ValidationResponseException(String code, String reason, String details, 
+    /**
+     * Instantiates a new validation response exception type NullPointerException.
+     *
+     * @param code    the code
+     * @param reason  the reason
+     * @param details the details
+     * @param cause   the underlying exception/NullPointerException that triggered 
+     * this validation error;  used to preserve the original stack trace for better error tracking
+     */
+    public ValidationResponseException(String code, String reason, String details,
 			NullPointerException cause) {
 		super(reason, cause); // Llamada explícita al constructor de RuntimeException con el mensaje
 		this.code = code;
@@ -39,18 +38,17 @@ public class ValidationResponseException extends RuntimeException {
 		this.details = details;
 	}
 
-	/**
-	 * Constructs a new ValidationResponseException type ReflectiveOperationException 
-	 * with the specified code, reason, details, and cause.
-	 * 
-	 * @param code    the error code representing the specific validation error
-	 * @param reason  a brief explanation of the validation failure
-	 * @param details additional context or information about the error
-	 * @param cause   the underlying exception/ReflectiveOperationException that triggered 
-	 * this validation error; used to preserve
-	 *                the original stack trace for better error tracking
-	 */
-	public ValidationResponseException(String code, String reason, 
+    /**
+     * Constructs a new ValidationResponseException type ReflectiveOperationException
+     * with the specified code, reason, details, and cause.
+     *
+     * @param code    the error code representing the specific validation error
+     * @param reason  a brief explanation of the validation failure
+     * @param details additional context or information about the error
+     * @param cause   the underlying exception/ReflectiveOperationException that triggered  this 
+     *                validation error; used to preserve the original stack trace for better error tracking
+     */
+    public ValidationResponseException(String code, String reason,
 			String details, ReflectiveOperationException cause) {
 		super(reason, cause); // Llamada explícita al constructor de RuntimeException con el mensaje
 		this.code = code;
@@ -58,14 +56,14 @@ public class ValidationResponseException extends RuntimeException {
 		this.details = details;
 	}
 
-	/**
-	 * Instantiates a new validation response exception simple.
-	 *
-	 * @param code the code
-	 * @param reason the reason
-	 * @param details the details
-	 */
-	public ValidationResponseException(String code, String reason, 
+    /**
+     * Instantiates a new validation response exception simple.
+     *
+     * @param code    the code
+     * @param reason  the reason
+     * @param details the details
+     */
+    public ValidationResponseException(String code, String reason,
 			String details) {
 		super(reason); // Llamada explícita al constructor de RuntimeException con el mensaje
 		this.code = code;
