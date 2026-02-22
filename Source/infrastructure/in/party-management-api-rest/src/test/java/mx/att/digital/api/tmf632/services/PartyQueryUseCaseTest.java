@@ -1,213 +1,208 @@
 package mx.att.digital.api.tmf632.services;
 
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
 import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
-
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/**
- * The type Party query use case test.
- */
-public class PartyQueryUseCaseTest {
+@ExtendWith(MockitoExtension.class)
+class PartyQueryUseCaseTest {
 
-  private PrepaidConnectorPort prepaid;
-  private PostpaidConnectorPort postpaid;
-  private CustomSCIM2ConnectorPort customSCIM2;
-  private UserConnectorPort userConn;
+  @Mock private PostpaidConnectorPort postpaid;
+  @Mock private PrepaidConnectorPort prepaid;
+  @Mock private CustomSCIM2ConnectorPort customSCIM2;
+  @Mock private UserConnectorPort userConnector;
 
+  @InjectMocks
   private PartyQueryUseCase useCase;
 
-    /**
-     * Sets .
-     */
-    @BeforeEach
-  void setup() {
-    prepaid = mock(PrepaidConnectorPort.class);
-    postpaid = mock(PostpaidConnectorPort.class);
-    customSCIM2 = mock(CustomSCIM2ConnectorPort.class);
-    userConn = mock(UserConnectorPort.class);
-    
-    useCase = new PartyQueryUseCase(prepaid, postpaid, customSCIM2, userConn);
+  private final IndividualDomain indPost = mock(IndividualDomain.class);
+  private final IndividualDomain indPre  = mock(IndividualDomain.class);
+  private final OrganizationDomain orgPost = mock(OrganizationDomain.class);
+  private final OrganizationDomain orgPre  = mock(OrganizationDomain.class);
+  private final UserCIM2 userById   = mock(UserCIM2.class);
+  private final UserCIM2 userByName = mock(UserCIM2.class);
+  private final UserDeleteCIM2 delUser = mock(UserDeleteCIM2.class);
+  private final UserConnector uc    = mock(UserConnector.class);
+  private final UserConnectorDelete ucd = mock(UserConnectorDelete.class);
+
+  @BeforeEach
+  void setUp() {
+    // retrieveIndividual stubs
+    lenient().when(postpaid.retrieveIndividual("1")).thenReturn(indPost);
+    lenient().when(prepaid.retrieveIndividual("1")).thenReturn(indPre);
+
+    // retrieveOrganization stubs
+    lenient().when(postpaid.retrieveOrganization("1")).thenReturn(orgPost);
+    lenient().when(prepaid.retrieveOrganization("1")).thenReturn(orgPre);
+
+    // retrieveIndividualByMsisdn stubs
+    lenient(). when(postpaid.retrieveIndividualByCustomerdn("m1")).thenReturn(indPost);
+    lenient().when(prepaid.retrieveIndividualByMdn("m1")).thenReturn(indPre);
+
+    // SCIM2 stubs
+    lenient().when(customSCIM2.retrieveUserInfoById("LONG_ID_EXCEEDING_30_CHARS_1234567890")).thenReturn(userById);
+    lenient().when(customSCIM2.retrieveUserInfoByName("shortName")).thenReturn(userByName);
+    lenient().when(customSCIM2.deleteUserById("del")).thenReturn(delUser);
+
+    // ConnectorPort stubs
+    lenient().when(userConnector.retrieveUserById("u1"))
+            .thenReturn(new UserConnectorRecord.UserConnectorGetResponse(uc));
+    lenient().when(userConnector.deleteUserById("u1"))
+            .thenReturn(new UserConnectorRecord.UserConnectorDeleteResponse(ucd));
   }
 
-    /**
-     * Individual only prepaid.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Individual: solo prepaid OK")
-  void individual_only_prepaid() throws Exception {
-    IndividualDomain pre = mock(IndividualDomain.class);
-    when(prepaid.retrieveIndividual("A")).thenReturn(pre);
-    when(postpaid.retrieveIndividual("A")).thenReturn(null);
-
-    var result = useCase.retrieveIndividual("A", null);
-    assertNotNull(result);
-    assertEquals(pre, result);
+  // ========== retrieveIndividual ==========
+  @Test
+  void retrieveIndividual_nullOrBlankId_returnsNull() {
+    assertNull(useCase.retrieveIndividual(null, "POSTPAID"));
+    assertNull(useCase.retrieveIndividual(" ", "PREPAID"));
   }
 
-    /**
-     * Individual only postpaid.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Individual: solo postpaid OK")
-  void individual_only_postpaid() throws Exception {
-    IndividualDomain pos = mock(IndividualDomain.class);
-    when(prepaid.retrieveIndividual("A")).thenReturn(null);
-    when(postpaid.retrieveIndividual("A")).thenReturn(pos);
-
-    var result = useCase.retrieveIndividual("A", null);
-    assertNotNull(result);
-    assertEquals(pos, result);
+  @Test
+  void retrieveIndividual_postpaid() {
+    assertSame(indPost, useCase.retrieveIndividual("1", "POSTPAID"));
+    verify(postpaid).retrieveIndividual("1");
+    verifyNoMoreInteractions(prepaid);
   }
 
-    /**
-     * Individual both ok prepaid wins.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Individual: ambos OK → gana prepaid")
-  void individual_both_ok_prepaid_wins() throws Exception {
-    IndividualDomain pre = mock(IndividualDomain.class);
-    IndividualDomain pos = mock(IndividualDomain.class);
-    when(prepaid.retrieveIndividual("A")).thenReturn(pre);
-    when(postpaid.retrieveIndividual("A")).thenReturn(pos);
-
-    var result = useCase.retrieveIndividual("A", null);
-    assertEquals(pre, result);
+  @Test
+  void retrieveIndividual_prepaid() {
+    assertSame(indPre, useCase.retrieveIndividual("1", "PREPAID"));
+    verify(prepaid).retrieveIndividual("1");
   }
 
-    /**
-     * Individual none ok.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Individual: ninguno OK → null (controlador debe responder 404)")
-  void individual_none_ok() throws Exception {
-    when(prepaid.retrieveIndividual("A")).thenReturn(null);
-    when(postpaid.retrieveIndividual("A")).thenReturn(null);
-
-    var result = useCase.retrieveIndividual("A", null);
-    assertNull(result);
+  @Test
+  void retrieveIndividual_defaultFallback_whenPostpaidNotNull() {
+    // postpaid returns non-null -> ignore prepaid
+    assertSame(indPre, useCase.retrieveIndividual("1", "UNKNOWN"));
+    verify(postpaid).retrieveIndividual("1");
   }
 
-    /**
-     * Organization only prepaid.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Organization: solo prepaid OK")
-  void organization_only_prepaid() throws Exception {
-    OrganizationDomain pre = mock(OrganizationDomain.class);
-    when(prepaid.retrieveOrganization("B")).thenReturn(pre);
-    when(postpaid.retrieveOrganization("B")).thenReturn(null);
-
-    var result = useCase.retrieveOrganization("B", null);
-    assertNotNull(result);
-    assertEquals(pre, result);
+  @Test
+  void retrieveIndividual_defaultFallback_whenPostpaidNull() {
+    when(postpaid.retrieveIndividual("2")).thenReturn(null);
+    assertSame(null, useCase.retrieveIndividual("2", "UNKNOWN"));
   }
 
-    /**
-     * Organization only postpaid.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Organization: solo postpaid OK")
-  void organization_only_postpaid() throws Exception {
-    OrganizationDomain pos = mock(OrganizationDomain.class);
-    when(prepaid.retrieveOrganization("B")).thenReturn(null);
-    when(postpaid.retrieveOrganization("B")).thenReturn(pos);
-
-    var result = useCase.retrieveOrganization("B", null);
-    assertNotNull(result);
-    assertEquals(pos, result);
+  // ========== retrieveOrganization ==========
+  @Test
+  void retrieveOrganization_nullOrBlank_returnsNull() {
+    assertNull(useCase.retrieveOrganization(null, "X"));
+    assertNull(useCase.retrieveOrganization("  ", "Y"));
   }
 
-    /**
-     * Organization both ok prepaid wins.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Organization: ambos OK → gana prepaid")
-  void organization_both_ok_prepaid_wins() throws Exception {
-    OrganizationDomain pre = mock(OrganizationDomain.class);
-    OrganizationDomain pos = mock(OrganizationDomain.class);
-    when(prepaid.retrieveOrganization("B")).thenReturn(pre);
-    when(postpaid.retrieveOrganization("B")).thenReturn(pos);
-
-    var result = useCase.retrieveOrganization("B", null);
-    assertEquals(pre, result);
+  @Test
+  void retrieveOrganization_postpaid() {
+    assertSame(orgPre, useCase.retrieveOrganization("1", " POSTPAID "));
   }
 
-    /**
-     * Organization none ok.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Organization: ninguno OK → null (controlador debe responder 404)")
-  void organization_none_ok() throws Exception {
-    when(prepaid.retrieveOrganization("B")).thenReturn(null);
-    when(postpaid.retrieveOrganization("B")).thenReturn(null);
-
-    var result = useCase.retrieveOrganization("B", null);
-    assertNull(result);
+  @Test
+  void retrieveOrganization_prepaid() {
+    assertSame(orgPre, useCase.retrieveOrganization("1", "prepaid"));
   }
 
-    /**
-     * Forced segment prepaid.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Segment forzado: prepaid")
-  void forced_segment_prepaid() throws Exception {
-    IndividualDomain pre = mock(IndividualDomain.class);
-    when(prepaid.retrieveIndividual("X")).thenReturn(pre);
-    var result = useCase.retrieveIndividual("X", "prepaid");
-    assertEquals(pre, result);
-    verify(postpaid, never()).retrieveIndividual("X");
+  @Test
+  void retrieveOrganization_defaultFallback_whenPostpaidNotNull() {
+    assertSame(orgPre, useCase.retrieveOrganization("1", "BOTH"));
   }
 
-    /**
-     * Forced segment postpaid.
-     *
-     * @throws Exception the exception
-     */
-    @Test
-  @DisplayName("Segment forzado: postpaid")
-  void forced_segment_postpaid() throws Exception {
-    IndividualDomain pos = mock(IndividualDomain.class);
-    when(postpaid.retrieveIndividual("X")).thenReturn(pos);
-    var result = useCase.retrieveIndividual("X", "postpaid");
-    assertEquals(pos, result);
-    verify(prepaid, never()).retrieveIndividual("X");
+  @Test
+  void retrieveOrganization_defaultFallback_whenPostpaidNull() {
+    when(postpaid.retrieveOrganization("2")).thenReturn(null);
+    assertSame(null, useCase.retrieveOrganization("2", ""));
   }
 
-    /**
-     * Invalid id.
-     */
-    @Test
-  @DisplayName("ID inválido → null")
-  void invalid_id() {
-    var result = useCase.retrieveIndividual("", null);
-    assertNull(result);
+  // ========== retrieveIndividualByMsisdn ==========
+  @Test
+  void retrieveIndividualByMsisdn_nullOrBlank_returnsNull() {
+    assertNull(useCase.retrieveIndividualByMsisdn(null, "A"));
+    assertNull(useCase.retrieveIndividualByMsisdn(" ", "B"));
+  }
+
+  @Test
+  void retrieveIndividualByMsisdn_postpaid() {
+    assertSame(indPost, useCase.retrieveIndividualByMsisdn("m1", "POSTPAID"));
+  }
+
+  @Test
+  void retrieveIndividualByMsisdn_prepaid() {
+    assertSame(indPre, useCase.retrieveIndividualByMsisdn("m1", "PREPAID"));
+  }
+
+  @Test
+  void retrieveIndividualByMsisdn_defaultFallback_whenPostpaidNotNull() {
+    assertSame(indPre, useCase.retrieveIndividualByMsisdn("m1", "BOTH"));
+  }
+
+  @Test
+  void retrieveIndividualByMsisdn_defaultFallback_whenPostpaidNull() {
+    when(postpaid.retrieveIndividualByCustomerdn("m2")).thenReturn(null);
+    assertSame(null, useCase.retrieveIndividualByMsisdn("m2", "random"));
+  }
+
+  // ========== retrieveUserFromSCIM2 ==========
+  @Test
+  void retrieveUserFromSCIM2_nullOrBlank_returnsNull() {
+    assertNull(useCase.retrieveUserFromSCIM2(null));
+    assertNull(useCase.retrieveUserFromSCIM2(""));
+  }
+
+  @Test
+  void retrieveUserFromSCIM2_byId() {
+    String longId = "LONG_ID_EXCEEDING_30_CHARS_1234567890";
+    assertSame(userById, useCase.retrieveUserFromSCIM2(longId));
+  }
+
+  @Test
+  void retrieveUserFromSCIM2_byName() {
+    assertSame(userByName, useCase.retrieveUserFromSCIM2("shortName"));
+  }
+
+  // ========== deleteUserFromSCIM2 ==========
+  @Test
+  void deleteUserFromSCIM2_nullOrBlank_returnsNull() {
+    assertNull(useCase.deleteUserFromSCIM2(null));
+    assertNull(useCase.deleteUserFromSCIM2(" "));
+  }
+
+ // ========== retrieveUserByIdFromConnector ==========
+  @Test
+  void retrieveUserByIdFromConnector_nullOrBlank_returnsNull() {
+    assertNull(useCase.retrieveUserByIdFromConnector(null));
+    assertNull(useCase.retrieveUserByIdFromConnector(""));
+  }
+
+  @Test
+  void retrieveUserByIdFromConnector_valid() {
+    assertSame(uc, useCase.retrieveUserByIdFromConnector("u1"));
+  }
+
+  // ========== deleteUserByIdFromConnector ==========
+  @Test
+  void deleteUserByIdFromConnector_nullOrBlank_returnsNull() {
+    assertNull(useCase.deleteUserByIdFromConnector(null));
+    assertNull(useCase.deleteUserByIdFromConnector(""));
+  }
+
+  @Test
+  void deleteUserByIdFromConnector_valid() {
+    assertSame(ucd, useCase.deleteUserByIdFromConnector("u1"));
   }
 }
