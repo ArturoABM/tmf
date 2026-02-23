@@ -87,11 +87,12 @@ public class PartyController {
      * Retrieves an individual party by ID.
      *
      * @param id the individual party identifier
+     * @param role app from is calling
      * @return response entity containing the individual party data
      * @throws ResourceNotFoundException if the individual is not found
      */
-    @GetMapping("/individual/{id}")
-  public ResponseEntity<?> getIndividualNew(@PathVariable String id) {
+  @GetMapping("/individual/{id}")
+  public ResponseEntity<?> getIndividualNew(@PathVariable String id, @RequestParam String role) {
     log.info("[CONTROLLER] 📥 GET /individual/{}", id);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
     log.info("[CONTROLLER] 🔍 PartyQueryPort toString: {}", queryPort);
@@ -100,14 +101,14 @@ public class PartyController {
               queryPort != null ? queryPort.getClass().getSimpleName() : "NULL");
 
       UserCIM2 userCIM2 = queryPort.retrieveUserFromSCIM2(id);
-      UserConnector userConn = queryPort.retrieveUserByIdFromConnector(id);
 
       if (userCIM2 == null) {
           log.info("[CONTROLLER] ❌ Individual not found: {}", id);
           throw new ResourceNotFoundException("Individual not found: " + id);
       }
       log.info("[CONTROLLER] ✅ IndividualCIM2 found: {}", id);
-
+      
+      UserConnector userConn = queryPort.retrieveUserByIdFromConnector(id);
         if (userConn == null) {
         } else {
             log.info("[CONTROLLER] ✅ IndividualConnectorfound: {}", id);
@@ -122,10 +123,11 @@ public class PartyController {
      * Delete individual response entity.
      *
      * @param id the id
+     * @param role app from is calling
      * @return the response entity
      */
     @DeleteMapping("/individual/{id}")
-  public ResponseEntity<?> deleteIndividual(@PathVariable String id) {
+  public ResponseEntity<?> deleteIndividual(@PathVariable String id, @RequestParam String role) {
     log.info("[CONTROLLER] 📥 DELETE /individual/{}", id);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
     log.info("[CONTROLLER] 🔍 PartyQueryPort toString: {}", queryPort);
@@ -157,10 +159,11 @@ public class PartyController {
      * Create individual response entity.
      *
      * @param individual the individual
+     * @param role app from is calling
      * @return the response entity
      */
     @PostMapping("/individual")
-  public ResponseEntity<?> createIndividual(@RequestBody IndividualRequest individual) {
+  public ResponseEntity<?> createIndividual(@RequestBody IndividualRequest individual, @RequestParam String role) {
     log.info("[CONTROLLER] 📥 CREATE /individual/{}", individual);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
     log.info("[CONTROLLER] 🔍 PartyQueryPort toString: {}", queryPort);
@@ -180,12 +183,14 @@ public class PartyController {
     /**
      * Update individual response entity.
      *
-     * @param id         the id
+     * @param id the id
+     * @param role app from is calling
      * @param individual the individual
      * @return the response entity
      */
     @PatchMapping("/individual/{id}")
-  public ResponseEntity<?> updateIndividual(@PathVariable String id, @RequestBody IndividualRequest individual) {
+  public ResponseEntity<?> updateIndividual(@PathVariable String id, @RequestParam String role, 
+                                            @RequestBody IndividualRequest individual) {
     log.info("[CONTROLLER] 📥 UPDATE /individual/{}", id);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
     log.info("[CONTROLLER] 🔍 PartyQueryPort toString: {}", queryPort);

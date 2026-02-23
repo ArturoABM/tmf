@@ -75,12 +75,11 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 headers.setBearerAuth(validToken.access_token());
                 headers.add("IDAD" , IDAD_BILBAO);
-            
-            log.error("WSO2_temp {} \n", validToken.access_token());
                 
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
             String urlCustomSCIM2 = baseUrl+"?userName="+userName;
+            log.error("retrieveUserInfoByName:::" + urlCustomSCIM2);
 
             ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.GET, 
                                                 entity, String.class);
@@ -112,8 +111,6 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 headers.setBearerAuth(validToken.access_token());
                 headers.add("IDAD" , IDAD_BILBAO);
-            
-            log.error("WSO2 {} \n", validToken.access_token());
                 
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
