@@ -15,10 +15,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
-
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorObj;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorResponse;
+import mx.att.digital.api.tmf632.models.UserConnectorMock;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDeleteResponse;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorGetResponse;
 import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
 
 
@@ -52,206 +51,42 @@ public class UserConnectorClient implements UserConnectorPort{
     }
 
      @Override
-    public UserConnector retrieveUserById(String id) {
-        log.info("[{}] [UserConnector] Calling UserConnector service retrieveUserById URL={}", id, baseUrl);
+    public UserConnectorGetResponse retrieveUserById(String id) {
+        log.info("[UserConnector] Calling UserConnector service retrieveUserByName URL={} userName={}", baseUrl, id);
 
         try {
 
-            HttpHeaders headers = new HttpHeaders();
+            /*HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 headers.set("Authorization", createBasicAuthHeader());
             
               
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
-            String urlUserConnector= baseUrl+"/"+id;
+            String urlUserConnector= baseUrl+userName;
 
             ResponseEntity<String> respEntity = restTemplate632.exchange(urlUserConnector,
             HttpMethod.GET, entity, String.class);
             
             log.error("$RESPUESTA GET:::: {}", respEntity.getBody());
 
-            UserConnectorObj response = mapper.readValue(respEntity.getBody(), UserConnectorObj.class); 
+            UserConnectorGetResponse response = mapper.readValue(respEntity.getBody(), UserConnectorGetResponse.class); 
             
             return response.user();
-
-
-        } catch (Exception e) {
-            log.error("[{}] [UserConnector]  Error calling user connector url={}", id, baseUrl, e);
-            return null;
-            /*throw new ConnectorRequestException(
-                "Failed to retrieveUserById from UserConnector ",
-                "url=" + baseUrl, e );*/
-        }
-    }
-
-    @Override
-    public UserConnectorResponse updateUser(String id, UserConnectorObj request){
-          log.info("[{}] [UserConnector] Calling UserConnector service updateUser URL={}", id, baseUrl);
-
-        try {
-
-            HttpHeaders headers = new HttpHeaders();
-                headers.setContentType(MediaType.APPLICATION_JSON);
-                headers.set("Authorization", createBasicAuthHeader());
-            
-              
-             HttpEntity<String> entity = new HttpEntity<>(mapper.writeValueAsString(request), headers);
-
-            String urlUserConnector= baseUrl+"/"+id;
-
-            ResponseEntity<String> respEntity = restTemplate632.exchange(urlUserConnector,
-                                                HttpMethod.PATCH, entity, String.class);
-            
-            log.error("RESPUESTA PATCH:::: {}", respEntity.getBody());
-
-            UserConnectorResponse response = mapper.readValue(respEntity.getBody(), UserConnectorResponse.class); 
-            
-            return response;
-
+            */
+           return UserConnectorMock.getUserById();
 
         } catch (Exception e) {
-            log.error("[{}] [UserConnector]  Error calling user connector url={}", id, baseUrl, e);
+            log.error("[UserConnector] Error calling connector url={} userName={}", baseUrl, id, e);
             throw new ConnectorRequestException(
-                "Failed to updateUser from UserConnector",
+                "Failed to retrieveUserById from UserConnector",
                 "url=" + baseUrl + ", userName=" + id, e );
         }
     }
 
     @Override
-    public UserConnectorResponse updateResource(String id, String idResource, String typeResource, 
-                                                UserConnectorObj request){
-
-          log.info("[{}] [UserConnector] Calling UserConnector service updateResource "+
-                  "idResource={}, typeResource={}, URL={}", id, idResource, typeResource, baseUrl);
-
-        try {
-
-            HttpHeaders headers = new HttpHeaders();
-                headers.setContentType(MediaType.APPLICATION_JSON);
-                headers.set("Authorization", createBasicAuthHeader());
-            
-              
-            HttpEntity<String> entity = new HttpEntity<>(mapper.writeValueAsString(request), headers);
-
-            StringBuffer urlUserConnector = new StringBuffer(baseUrl).append("/").append(id)
-                                            .append("/").append(typeResource).append(idResource);
-            
-            log.error("URL ::: " + urlUserConnector.toString());
-
-            ResponseEntity<String> respEntity = restTemplate632.exchange(urlUserConnector.toString(),
-                                                HttpMethod.PATCH, entity, String.class);
-            
-            log.error("RESPUESTA PATCH:::: {}", respEntity.getBody());
-
-            UserConnectorResponse response = mapper.readValue(respEntity.getBody(), UserConnectorResponse.class); 
-            
-            return response;
-
-
-        } catch (Exception e) {
-            log.error("[{}] [UserConnector] Calling UserConnector service updateResource "+
-                  "idResource={}, typeResource={}, URL={}", id, idResource, typeResource, baseUrl, e);
-            throw new ConnectorRequestException(
-                "Failed to updateResource from UserConnector update ",
-                "url=" + baseUrl, e );
-        }
-    }
-
-    @Override
-    public  UserConnectorResponse createUser(UserConnectorObj request){
-        log.info("[{}] [UserConnector] Calling UserConnector service createUser URL={}", 
-                request.user().userId(), baseUrl);
-        try {
-
-            HttpHeaders headers = new HttpHeaders();
-                headers.setContentType(MediaType.APPLICATION_JSON);
-                headers.set("Authorization", createBasicAuthHeader());
-            
-              
-             HttpEntity<String> entity = new HttpEntity<>(mapper.writeValueAsString(request), headers);
-
-            ResponseEntity<String> respEntity = restTemplate632.exchange(baseUrl,
-                                                HttpMethod.POST, entity, String.class);
-            
-            log.error("RESPUESTA POST:::: {}", respEntity.getBody());
-
-            UserConnectorResponse response = mapper.readValue(respEntity.getBody(), UserConnectorResponse.class); 
-            
-            return response;
-
-
-        } catch (Exception e) {
-            log.error("[{}] [UserConnector]  Error calling user connector url={}", 
-                      request.user().userId(), baseUrl, e);
-            throw new ConnectorRequestException(
-                "Failed to createUser from UserConnector ",
-                "url=" + baseUrl, e );
-        }
-    }
-
-    @Override
-    public UserConnectorResponse deleteUser(String id){
-        log.info("[{}] [UserConnector] Calling UserConnector service deleteUserById URL={}", id, baseUrl);
-
-        try {
-
-            HttpHeaders headers = new HttpHeaders();
-                headers.setContentType(MediaType.APPLICATION_JSON);
-                headers.set("Authorization", createBasicAuthHeader());
-            
-              
-            HttpEntity<String> entity = new HttpEntity<>(headers);
-
-            String urlUserConnector= baseUrl+"/"+id;
-
-            ResponseEntity<String> respEntity = restTemplate632.exchange(urlUserConnector,
-                                                HttpMethod.DELETE, entity, String.class);
-            
-            log.error("$RESPUESTA DELETE:::: {}", respEntity.getBody());
-
-            return mapper.readValue(respEntity.getBody(), UserConnectorResponse.class); 
-
-        } catch (Exception e) {
-            log.error("[{}] [UserConnector]  Error calling user connector url={}", id, baseUrl, e);
-            throw new ConnectorRequestException(
-                 "Failed to deleteUser from UserConnector ",
-                "url=" + baseUrl, e );
-        }
-    }
-
-    @Override
-    public UserConnectorResponse deleteResource(String id, String idResource, String typeResource){
-        log.info("[{}] [UserConnector] Calling UserConnector service deleteUserById URL={}", id, baseUrl);
-
-        try {
-
-            HttpHeaders headers = new HttpHeaders();
-                headers.setContentType(MediaType.APPLICATION_JSON);
-                headers.set("Authorization", createBasicAuthHeader());
-            
-              
-            HttpEntity<String> entity = new HttpEntity<>(headers);
-
-
-            StringBuffer urlUserConnector = new StringBuffer(baseUrl).append("/").append(id)
-                                                .append("/").append(typeResource).append(idResource);
-        
-            log.error("URL ::: " + urlUserConnector.toString());            
-
-            ResponseEntity<String> respEntity = restTemplate632.exchange(urlUserConnector.toString(),
-                                                HttpMethod.DELETE, entity, String.class);
-            
-            log.error("$RESPUESTA DELETE-{}:::: {}", typeResource, respEntity.getBody());
-
-            return mapper.readValue(respEntity.getBody(), UserConnectorResponse.class); 
-
-        } catch (Exception e) {
-            log.error("[{}] [UserConnector]  Error calling user connector url={}", id, baseUrl, e);
-            throw new ConnectorRequestException(
-                 "Failed to deleteResource from UserConnector ",
-                "url=" + baseUrl, e );
-        }
+    public UserConnectorDeleteResponse deleteUserById(String id){
+           return UserConnectorMock.deleteUser();
     }
 
     private String createBasicAuthHeader() {

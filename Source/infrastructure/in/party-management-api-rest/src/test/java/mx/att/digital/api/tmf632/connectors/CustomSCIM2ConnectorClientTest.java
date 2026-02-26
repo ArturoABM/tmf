@@ -1,13 +1,13 @@
 package mx.att.digital.api.tmf632.connectors;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
-import mx.att.digital.api.tmf632.models.DeleteSCIM2Response;
-import mx.att.digital.api.tmf632.models.SCIM2Response;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomSCIM2DelResponse;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomSCIM2GetResponse;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 import mx.att.digital.api.tmf632.models.TokenRecord.Token;
-import mx.att.digital.api.tmf632.models.UserSCIM2;
-import mx.att.digital.api.tmf632.models.UserSCIM2Delete;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -123,13 +123,13 @@ class CustomSCIM2ConnectorClientTest {
         // stub mapping
         ObjectMapper mockMapper = mock(ObjectMapper.class);
         ReflectionTestUtils.setField(spyClient, "mapper", mockMapper);
-        SCIM2Response fakeResp = mock(SCIM2Response.class);
-        UserSCIM2 dummyUser = mock(UserSCIM2.class);
-        when(fakeResp.getUser()).thenReturn(dummyUser);
-        when(mockMapper.readValue(anyString(), eq(SCIM2Response.class)))
+        CustomSCIM2GetResponse fakeResp = mock(CustomSCIM2GetResponse.class);
+        UserCIM2 dummyUser = mock(UserCIM2.class);
+        when(fakeResp.user()).thenReturn(dummyUser);
+        when(mockMapper.readValue(anyString(), eq(CustomSCIM2GetResponse.class)))
             .thenReturn(fakeResp);
 
-        UserSCIM2 result = spyClient.retrieveUserInfoByName("john");
+        UserCIM2 result = spyClient.retrieveUserInfoByName("john");
         assertSame(dummyUser, result);
     }
 
@@ -178,10 +178,10 @@ class CustomSCIM2ConnectorClientTest {
 
         ObjectMapper mm = mock(ObjectMapper.class);
         ReflectionTestUtils.setField(spyClient, "mapper", mm);
-        SCIM2Response fr = mock(SCIM2Response.class);
-        UserSCIM2 du = mock(UserSCIM2.class);
-        when(fr.getUser()).thenReturn(du);
-        when(mm.readValue(anyString(), eq(SCIM2Response.class))).thenReturn(fr);
+        CustomSCIM2GetResponse fr = mock(CustomSCIM2GetResponse.class);
+        UserCIM2 du = mock(UserCIM2.class);
+        when(fr.user()).thenReturn(du);
+        when(mm.readValue(anyString(), eq(CustomSCIM2GetResponse.class))).thenReturn(fr);
 
         assertSame(du, spyClient.retrieveUserInfoById("123"));
     }
@@ -225,10 +225,10 @@ class CustomSCIM2ConnectorClientTest {
 
         ObjectMapper mm = mock(ObjectMapper.class);
         ReflectionTestUtils.setField(spyClient, "mapper", mm);
-        DeleteSCIM2Response fr = mock(DeleteSCIM2Response.class);
-        UserSCIM2Delete du = mock(UserSCIM2Delete.class);
-        when(fr.getUser()).thenReturn(du);
-        when(mm.readValue(anyString(), eq(DeleteSCIM2Response.class))).thenReturn(fr);
+        CustomSCIM2DelResponse fr = mock(CustomSCIM2DelResponse.class);
+        UserDeleteCIM2 du = mock(UserDeleteCIM2.class);
+        when(fr.user()).thenReturn(du);
+        when(mm.readValue(anyString(), eq(CustomSCIM2DelResponse.class))).thenReturn(fr);
 
         assertSame(du, spyClient.deleteUserById("321"));
     }

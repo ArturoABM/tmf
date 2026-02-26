@@ -1,9 +1,12 @@
 package mx.att.digital.api.tmf632.routing;
 
 import lombok.RequiredArgsConstructor;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
-import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
 import mx.att.digital.api.tmf632.ports.in.PartyQueryPort;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -36,23 +39,23 @@ public class MockRoutingQueryPort implements PartyQueryPort {
     }
 
     @Override
-    public  IndividualNewDomain retrieveUser(String id){
+    public UserCIM2 retrieveUserFromSCIM2(String id) {
         return null;
-    }
-    
-    @Override
-    public IndividualNewDomain deleteUser(String id){
-        return null;    
-    }
-    
-    @Override
-    public IndividualNewDomain createUser(String id, IndividualNewDomain individualRequest){
-        return null;    
     }
 
     @Override
-    public IndividualNewDomain updateUser(String id, IndividualNewDomain individualNewDomain){
-       return null;    
+    public UserDeleteCIM2 deleteUserFromSCIM2(String id){
+        return null;
+    }
+
+    @Override
+     public UserConnector retrieveUserByIdFromConnector(String id){
+        return null;
+     }
+
+    @Override
+    public UserConnectorDelete deleteUserByIdFromConnector(String id){
+        return null;
     }
      
 }

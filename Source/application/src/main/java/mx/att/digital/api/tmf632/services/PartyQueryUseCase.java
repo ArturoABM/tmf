@@ -2,14 +2,12 @@ package mx.att.digital.api.tmf632.services;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import mx.att.digital.api.tmf632.models.AbstractCharacteristicDomain;
-import mx.att.digital.api.tmf632.models.ContactMediumDomain;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
-import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
-import mx.att.digital.api.tmf632.models.StringCharacteristicDomain;
-import mx.att.digital.api.tmf632.models.UserSCIM2;
-import mx.att.digital.api.tmf632.models.UserSCIM2Delete;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
 import mx.att.digital.api.tmf632.ports.in.PartyQueryPort;
 import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
@@ -119,139 +117,50 @@ public class PartyQueryUseCase implements PartyQueryPort {
         }
     }
 
-  @Override
-  public  IndividualNewDomain retrieveUser(String id){
+    @Override
+    public   UserCIM2 retrieveUserFromSCIM2(String id){
+        log.info("[USE CASE] retrieveUserFromSCIM2 id={}", id);
+
         if (id == null || id.isBlank()) {
-            log.warn("[USE CASE - retrieveUser] Blank id -> returning null");
+            log.warn("[USE CASE] Blank id -> returning null");
             return null;
         }
-          IndividualNewDomain individual = new IndividualNewDomain();
-          UserSCIM2 userSCIM2;
-          // TODO User UserConnector
 
-            // TODO <VALIDAR CON ARQ> condicion para identificar si se invoca por id o por userName
-            // 1. Busqueda en SCIM2
-            if(id.length() > 30){
-                userSCIM2 = customSCIM2.retrieveUserInfoById(id);
-            }else{
-                userSCIM2 = customSCIM2.retrieveUserInfoByName(id);
-            }
-
-            individual.setId(userSCIM2.getUserId());
-            // No encontrdo en CIAM - user-connector.user.profile.birthDay
-            individual.setBirthDate("");
-            individual.setGivenName(userSCIM2.getFirstName());
-            // no encontrado en CIAM - ciam.user.profileName
-            individual.setPreferredGivenName("");
-            individual.setFamilyName(userSCIM2.getLastName());
-            individual.setFullName(userSCIM2.getFirstName() + " " + userSCIM2.getLastName());
-            // no encontrado en CIAM - ciam.accountStatus
-            individual.setStatus("");
-
-            //TODO Foto de perfil
-            //TODO set userConnector
-
-          return individual;
-          }
-
-  @Override
-  public IndividualNewDomain deleteUser(String id){
-        if (id == null || id.isBlank()) {
-            log.warn("[USE CASE - deleteUser] Blank id -> returning null");
-            return null;
-        }
-    UserSCIM2Delete resp;
-      if (id.length() < 30) {           
-          resp = customSCIM2.deleteUserById(customSCIM2.retrieveUserInfoById(id).getUserId());
-      } else {
-          resp = customSCIM2.deleteUserById(id);
-      }
-
-      IndividualNewDomain individual = new IndividualNewDomain();
-      if(resp != null && resp.getDeleted()){
-         individual.setId(resp.getUserId());
-         individual.setStatus("inactive");
-      }
-      return individual;
-  }
-
-  @Override
-  public IndividualNewDomain createUser(String id, IndividualNewDomain individualRequest){
-        if (id == null || id.isBlank()) {
-                log.warn("[USE CASE - createUser] Blank id -> returning null");
-                return null;
-        }
-    return null;
-  }
-
-  @Override
-  public IndividualNewDomain updateUser(String id, IndividualNewDomain individualNewDomain){
-         IndividualNewDomain response = null;
-        if (id == null || id.isBlank()) {
-            log.warn("[USE CASE - updateUser] Blank id -> returning null");
-            return null;
+        if(id.length() > 30){
+           return customSCIM2.retrieveUserInfoById(id);
+        }else{
+           return customSCIM2.retrieveUserInfoByName(id);
         }
        
-        UserSCIM2 requestCIM2 = individualToUserSCIM2(individualNewDomain, id);
-
-        if(requestCIM2 != null){
-           UserSCIM2 userCIM2reponse = customSCIM2.updateUserById(id, requestCIM2);
-          
-           if(userCIM2reponse != null){
-               individualNewDomain.setId(userCIM2reponse.getUserId());
-               individualNewDomain.setFullName(userCIM2reponse.getFirstName() + " " + userCIM2reponse.getLastName());
-               response = individualNewDomain;
-            }     
-        } else{
-          log.warn("[USE CASE - updateUserFromSCIM2] Invalid individual id");
-        }
-        return response;
+    }
+    
+  @Override
+  public UserDeleteCIM2 deleteUserFromSCIM2(String id){
+     log.info("[USE CASE] deleteUserFromSCIM2 id={}", id);
+         if (id == null || id.isBlank()) {
+            log.warn("[USE CASE] Blank id -> returning null");
+            return null;
+         }
+    return customSCIM2.deleteUserById(id);
   }
 
-  private UserSCIM2 individualToUserSCIM2(IndividualNewDomain individual, String id){
-          String email = null; 
-          String phone = null;         
-          String urlPhoto = null;   
-          
-          UserSCIM2 userSCIM2 = customSCIM2.retrieveUserInfoById(id);
-
-          // Duda... Se puede hacer actualización por null o vacío?
-          if(individual.getContactMedium() != null){
-             for(ContactMediumDomain cm : individual.getContactMedium()){
-                 if(cm.getType().equals("PhoneContactMedium")){
-                    phone = cm.getPhoneNumber();
-                 }
-                 if(cm.getType().equals("EmailContactMedium")){
-                    email = cm.getEmailAddress();
-                 }
-             }
-          }
-
-          if(individual.getPartyCharacteristic() != null){
-             for(AbstractCharacteristicDomain ch: individual.getPartyCharacteristic()){
-                if(ch.getName().equals("avatarPicture")){
-                   urlPhoto = ((StringCharacteristicDomain)ch).getValue();
-                }
-             }
-          }
-          
-          if(individual.getGivenName() != null){
-             userSCIM2.setFirstName(individual.getGivenName());
-          }
-          if(individual.getFamilyName() != null){
-            userSCIM2.setLastName(individual.getFamilyName());
-          }
-          if(phone != null){
-             userSCIM2.setPhone(phone);
-          }
-          if(email != null){
-            userSCIM2.setEmail(email);
-          }
-          if(urlPhoto!= null){
-            userSCIM2.setUrlPhoto(urlPhoto);
-          }        
-             
-          return userSCIM2;  
-          }       
+  @Override
+  public UserConnector retrieveUserByIdFromConnector(String id){
+    log.info("[USE CASE] retrieveUserByIdFromConnector id={}", id);
+         if (id == null || id.isBlank()) {
+            log.warn("[USE CASE] Blank id -> returning null");
+            return null;
+         }
+    return userConnector.retrieveUserById(id).user();
+  }
+  @Override
+  public UserConnectorDelete deleteUserByIdFromConnector(String id){
+    log.info("[USE CASE]  deleteUserByIdFromConnector id={}", id);
+         if (id == null || id.isBlank()) {
+            log.warn("[USE CASE] Blank id -> returning null");
+            return null;
+         }
+    return userConnector.deleteUserById(id).user();
+  }
 
 }
