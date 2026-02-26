@@ -52,8 +52,8 @@ tmf632:
   # UserConnector
   user-connector:
     base-url: https://coremgmtdev.pre-prod.mx.att.com/user-connector/users
-    username: userCustomerPods
-    password: Pa55w0rd123
+    username: userConnectorDynamo
+    password: Pa55wordU5erDynam0
     
 # Configuración de Springdoc para Swagger/OpenAPI
 springdoc:
