@@ -10,15 +10,17 @@ public class UserConnectorRecord {
     /**
      * The type User connector get response.
      */
-    public record UserConnectorGetResponse(
+    public record UserConnectorObj(
                UserConnector user    
         ){}
 
     /**
      * The type User connector delete response.
      */
-    public record UserConnectorDeleteResponse(
-                UserConnectorDelete user
+    public record UserConnectorResponse(
+                String code,
+                String message,
+                String customerId 
         ){}
 
     /**
@@ -83,13 +85,5 @@ public class UserConnectorRecord {
 
         ){}
 
-    /**
-     * The type User connector delete.
-     */
-    public record UserConnectorDelete(
-               String code,
-               String message,
-               String customerId 
-        ){}
 
 }

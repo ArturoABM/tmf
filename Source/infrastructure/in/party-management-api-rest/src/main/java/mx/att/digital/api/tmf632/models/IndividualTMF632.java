@@ -7,7 +7,7 @@ import lombok.*;
  * The type Individual request.
  */
 @Data @NoArgsConstructor @AllArgsConstructor
-public class IndividualRequest extends AbstractPartyRequest {
+public class IndividualTMF632 extends AbstractPartyRequest {
   private String id;
   private String status;
   private String birthDate;

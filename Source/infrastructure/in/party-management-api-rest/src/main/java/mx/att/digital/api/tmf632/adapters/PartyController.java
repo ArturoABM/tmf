@@ -5,15 +5,11 @@ import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.errors.ResourceNotFoundException;
 import mx.att.digital.api.tmf632.models.Individual;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
-import mx.att.digital.api.tmf632.models.IndividualNew;
-import mx.att.digital.api.tmf632.models.IndividualRequest;
+import mx.att.digital.api.tmf632.models.IndividualNewDomain;
+import mx.att.digital.api.tmf632.models.IndividualTMF632;
 import mx.att.digital.api.tmf632.models.Organization;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
 import mx.att.digital.api.tmf632.ports.in.PartyQueryPort;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -100,23 +96,15 @@ public class PartyController {
     log.info("[CONTROLLER] ✅ INITIALIZED - PartyQueryPort: {}",
               queryPort != null ? queryPort.getClass().getSimpleName() : "NULL");
 
-      UserCIM2 userCIM2 = queryPort.retrieveUserFromSCIM2(id);
+      IndividualNewDomain individual =queryPort.retrieveUser(id);
 
-      if (userCIM2 == null) {
+      if (individual == null) {
           log.info("[CONTROLLER] ❌ Individual not found: {}", id);
           throw new ResourceNotFoundException("Individual not found: " + id);
       }
       log.info("[CONTROLLER] ✅ IndividualCIM2 found: {}", id);
       
-      UserConnector userConn = queryPort.retrieveUserByIdFromConnector(id);
-        if (userConn == null) {
-        } else {
-            log.info("[CONTROLLER] ✅ IndividualConnectorfound: {}", id);
-        }
-
-        IndividualNew dto = responseAdapter.toIndividualDto(userCIM2, userConn);
-
-      return ResponseEntity.ok(dto);
+      return ResponseEntity.ok(individual);
   }
 
     /**
@@ -135,24 +123,13 @@ public class PartyController {
     log.info("[CONTROLLER] ✅ INITIALIZED - PartyQueryPort: {}",
                                    queryPort != null ? queryPort.getClass().getSimpleName() : "NULL");
 
-      UserDeleteCIM2 userCIM2 = queryPort.deleteUserFromSCIM2(id);
-      if (userCIM2 == null) {
+      IndividualNewDomain individual = queryPort.deleteUser(id);
+      if (individual == null) {
           log.info("[CONTROLLER] ❌ Individual not found: {}", id);
           throw new ResourceNotFoundException("Individual not found: " + id);
       }
 
-      UserConnectorDelete userConn = queryPort.deleteUserByIdFromConnector(userCIM2.userId());
-      
-      log.info("[CONTROLLER] ✅ IndividualCIM2 delete: {}", id);
-
-        if (userConn == null) {
-        } else {
-            log.info("[CONTROLLER] ✅ IndividualConnector delete: {}", id);
-        }
-
-        IndividualNew dto = responseAdapter.toIndividualDto(userCIM2);
-
-      return ResponseEntity.ok(dto);
+      return ResponseEntity.ok(individual);
   }
 
     /**
@@ -163,7 +140,7 @@ public class PartyController {
      * @return the response entity
      */
     @PostMapping("/individual")
-  public ResponseEntity<?> createIndividual(@RequestBody IndividualRequest individual, @RequestParam String role) {
+  public ResponseEntity<?> createIndividual(@RequestBody IndividualTMF632 individual, @RequestParam String role) {
     log.info("[CONTROLLER] 📥 CREATE /individual/{}", individual);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
     log.info("[CONTROLLER] 🔍 PartyQueryPort toString: {}", queryPort);
@@ -180,30 +157,33 @@ public class PartyController {
       return ResponseEntity.ok(individual);
   }
 
-    /**
-     * Update individual response entity.
-     *
-     * @param id the id
-     * @param role app from is calling
-     * @param individual the individual
-     * @return the response entity
-     */
-    @PatchMapping("/individual/{id}")
+  /**
+   * Update individual response entity.
+   *
+   * @param id the id
+   * @param role app from is calling
+   * @param individual the individual
+   * @return the response entity
+  */
+  @PatchMapping("/individual/{id}")
   public ResponseEntity<?> updateIndividual(@PathVariable String id, @RequestParam String role, 
-                                            @RequestBody IndividualRequest individual) {
+                                            @RequestBody IndividualTMF632 individual) {
     log.info("[CONTROLLER] 📥 UPDATE /individual/{}", id);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
     log.info("[CONTROLLER] 🔍 PartyQueryPort toString: {}", queryPort);
     log.info("[CONTROLLER] 🔍 PartyQueryPort package: {}", queryPort.getClass().getPackage());
     log.info("[CONTROLLER] ✅ INITIALIZED - PartyQueryPort: {}",
                                    queryPort != null ? queryPort.getClass().getSimpleName() : "NULL");
+  
+    IndividualNewDomain individualDomain = queryPort.updateUser(
+                                    id, responseAdapter. individualTMF632toIndividualDomain(individual));
 
-      // TODO MOCK
-         individual.setFullName(individual.getGivenName() + " " + individual.getFamilyName());     
-         individual.setStatus("active");                        
-         individual.setId(id);
-         individual.setHref("/partyManagement/v5/individual/" + id);
-      return ResponseEntity.ok(individual);
+    if (individualDomain == null) {
+          log.info("[CONTROLLER] ❌ Individual not found: {}", id);
+          throw new ResourceNotFoundException("Individual not found: " + id);
+     }
+
+      return ResponseEntity.ok(individualDomain);
   }
 
 }

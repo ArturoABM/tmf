@@ -5,12 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.TokenRecord.Token;
-
-
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomSCIM2DelResponse;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomSCIM2GetResponse;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
+import mx.att.digital.api.tmf632.models.UserSCIM2;
+import mx.att.digital.api.tmf632.models.UserSCIM2Delete;
+import mx.att.digital.api.tmf632.models.DeleteSCIM2Response;
+import mx.att.digital.api.tmf632.models.Reference;
+import mx.att.digital.api.tmf632.models.SCIM2Response;
+import mx.att.digital.api.tmf632.models.UpdateSCIM2Request;
 import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
 
 import java.nio.charset.StandardCharsets;
@@ -64,8 +64,8 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
 
     
     @Override
-    public UserCIM2 retrieveUserInfoByName(String userName) {
-        log.info("[CustomSCIM2] Calling CustomSCIM2 service retrieveUserInfoByName URL={}"+ 
+    public UserSCIM2 retrieveUserInfoByName(String userName) {
+        log.info("[" + userName + "][CustomSCIM2] Calling CustomSCIM2 service retrieveUserInfoByName URL={}"+ 
                   "userName={}", baseUrl, userName);
 
         try {
@@ -84,15 +84,16 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.GET, 
                                                 entity, String.class);
             
-            log.error("$RESPUESTA GET:::: {}", respEntity.getBody());
+            log.info("[" + userName + "][CustomSCIM2] Calling CustomSCIM2 service " +
+                                                       "retrieveUserInfoByName " +respEntity.getBody());
 
-            CustomSCIM2GetResponse response = mapper.readValue(respEntity.getBody(), 
-                                                               CustomSCIM2GetResponse.class); 
+            SCIM2Response resp = mapper.readValue(respEntity.getBody(), SCIM2Response.class); 
             
-            return response.user();
-
+            return resp.getUser();
+            
         } catch (Exception e) {
-            log.error("[CustomSCIM2] Error calling connector url={} userName={}", baseUrl, userName, e);
+            log.error("[" + userName + "][CustomSCIM2 Error calling connector url={} userName={}", 
+                            baseUrl, userName, e);
             throw new ConnectorRequestException(
                 "Failed to retrieve individual from CustomSCIM2 connector",
                 "url=" + baseUrl + ", userName=" + userName, e );
@@ -100,10 +101,9 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
     }
 
     @Override
-    public UserCIM2 retrieveUserInfoById(String id) {
-        log.info("[CustomSCIM2] Calling CustomSCIM2 service retrieveUserInfoById URL={} id={}",
-                          baseUrl, id);
-
+    public UserSCIM2 retrieveUserInfoById(String id) {
+        log.info("[" + id + "][CustomSCIM2 Calling CustomSCIM2 service retrieveUserInfoById URL={}",
+                  baseUrl);
         try {
              getValidToken();
 
@@ -119,14 +119,16 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.GET, 
                                                 entity, String.class);
             
-            log.error("$RESPUESTA GET:::: {}", respEntity.getBody());
+            log.info("[" + id + "][CustomSCIM2] Calling CustomSCIM2 service " +
+                                                       "retrieveUserInfoById " + respEntity.getBody());
 
-            CustomSCIM2GetResponse response = mapper.readValue(respEntity.getBody(), CustomSCIM2GetResponse.class); 
+                                                       
+            SCIM2Response resp = mapper.readValue(respEntity.getBody(), SCIM2Response.class); 
             
-            return response.user();
-
+            return resp.getUser();
+            
         } catch (Exception e) {
-            log.error("[CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, e);
+            log.error("[" + id + "][CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, e);
             throw new ConnectorRequestException(
                 "Failed to retrieve individual from CustomSCIM2 connector",
                 "url=" + baseUrl + ", id=" + id, e );
@@ -134,8 +136,8 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
     }
 
     @Override
-    public UserDeleteCIM2 deleteUserById(String id) {
-        log.info("[CustomSCIM2] Calling CustomSCIM2 service deleteUserById URL={} id={}", baseUrl, id);
+    public UserSCIM2Delete deleteUserById(String id) {
+        log.info("[" + id + "][CustomSCIM2] Calling CustomSCIM2 service deleteUserById URL={} id={}", baseUrl, id);
 
         try {
              getValidToken();
@@ -144,8 +146,6 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 headers.setBearerAuth(validToken.access_token());
                 headers.add("IDAD" , IDAD_BILBAO);
-            
-            log.error("WSO2 {} \n", validToken.access_token());
                 
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
@@ -154,16 +154,55 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.DELETE, 
                                                 entity, String.class);
             
-            log.error("$RESPUESTA DELETE:::: {}", respEntity.getBody());
+            log.info("[" + id + "][CustomSCIM2] Calling CustomSCIM2 service " +
+                                                       "deleteUserById " + respEntity.getBody());
 
-            CustomSCIM2DelResponse response = mapper.readValue(respEntity.getBody(), CustomSCIM2DelResponse.class); 
-            
-            return response.user();
+            DeleteSCIM2Response resp = mapper.readValue(respEntity.getBody(), DeleteSCIM2Response.class); 
 
+            return resp.getUser();
         } catch (Exception e) {
-            log.error("[CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, e);
+            log.error("[" + id + "][CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, e);
             throw new ConnectorRequestException(
                 "Failed to retrieve individual from CustomSCIM2 connector",
+                "url=" + baseUrl + ", id=" + id, e );
+        }
+    }
+
+    @Override
+    public UserSCIM2 updateUserById(String id, UserSCIM2 user) {
+        log.info("[" + id + "][CustomSCIM2] Calling CustomSCIM2 service putUserById URL={} id={}", baseUrl, id);
+
+        try {
+             getValidToken();
+
+            HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.setBearerAuth(validToken.access_token());
+
+            Reference reference = new Reference();  
+                      reference.setIdad(IDAD_BILBAO);  
+            UpdateSCIM2Request request = new UpdateSCIM2Request();
+                      request.setReference(reference);
+                      request.setUser(user);
+                           
+            HttpEntity<String> entity = new HttpEntity<>(mapper.writeValueAsString(request), headers);
+
+            String urlCustomSCIM2 = baseUrl+"/"+id;
+            
+            ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.PUT, 
+                                                entity, String.class);
+            
+            log.info("[" + id + "][CustomSCIM2] Calling CustomSCIM2 service " +
+                                                            "updateUserById " + respEntity.getBody());
+
+            SCIM2Response resp = mapper.readValue(respEntity.getBody(), SCIM2Response.class); 
+            
+            return resp.getUser();
+
+        } catch (Exception e) {
+            log.error("[" + id + "][CustomSCIM2] Error calling putUserById url={} id={}", baseUrl, id, e);
+            throw new ConnectorRequestException(
+                "Failed to update individual from CustomSCIM2 connector",
                 "url=" + baseUrl + ", id=" + id, e );
         }
     }
