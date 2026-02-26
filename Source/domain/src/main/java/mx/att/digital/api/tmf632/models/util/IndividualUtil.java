@@ -47,9 +47,12 @@ public class IndividualUtil {
            individual.setPreferredGivenName("PreferedName");
            individual.setFamilyName(userSCIM2.getLastName());
            individual.setFullName(userSCIM2.getFirstName() + " " + userSCIM2.getLastName());
-           // TODO revisar campo con ARQ [ciam.accountStatus]
-           individual.setStatus(userConnector.isActive() ? "active":"inactive");
-
+            // TODO revisar campo con ARQ [ciam.accountStatus]
+           if(userConnector != null){
+              individual.setStatus(userConnector.isActive() ? "active":"inactive");
+           } else{
+               individual.setStatus("active");
+           }
              //TODO no viene el atributo en la respuesta de UserConnector
              // [user-connector.user.profile.birthDay]
              
