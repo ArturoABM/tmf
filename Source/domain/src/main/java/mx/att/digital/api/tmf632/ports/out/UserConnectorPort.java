@@ -22,17 +22,19 @@ public interface UserConnectorPort {
     /**
      * Update user by id user connector.
      *
-     * @param id the id
+     * @param id      the id
      * @param request the user to add
      * @return the user connector update response
      */
     UserConnectorResponse updateUser(String id, UserConnectorObj request);
 
-        /**
+    /**
      * Update conset by id user connector.
      *
-     * @param id the id
-     * @param request the user to add
+     * @param id           the id
+     * @param idResource   the id resource
+     * @param typeResource the type resource
+     * @param request      the user to add
      * @return the user connector update response
      */
     UserConnectorResponse updateResource(String id, String idResource, String typeResource, UserConnectorObj request);
@@ -56,8 +58,8 @@ public interface UserConnectorPort {
     /**
      * DeleteUserResourceById user by id user connector delete response.
      *
-     * @param id the id user
-     * @param idResource the id resource  to delete
+     * @param id           the id user
+     * @param idResource   the id resource  to delete
      * @param typeResource the type resource to delete
      * @return the user connector delete response
      */

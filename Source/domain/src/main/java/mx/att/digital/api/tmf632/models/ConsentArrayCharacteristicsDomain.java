@@ -4,6 +4,9 @@ import java.util.List;
 
 import lombok.Data;
 
+/**
+ * The type Consent array characteristics domain.
+ */
 @Data
 public class ConsentArrayCharacteristicsDomain extends AbstractCharacteristicDomain {
 

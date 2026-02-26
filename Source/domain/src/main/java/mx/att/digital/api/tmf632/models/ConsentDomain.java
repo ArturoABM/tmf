@@ -3,6 +3,9 @@ package mx.att.digital.api.tmf632.models;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * The type Consent domain.
+ */
 @Getter
 @Setter
 public class ConsentDomain {

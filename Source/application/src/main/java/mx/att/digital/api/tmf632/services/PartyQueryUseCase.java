@@ -19,6 +19,8 @@ import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
+
 
 /**
  * Use case implementation for party query operations.
@@ -208,50 +210,38 @@ public class PartyQueryUseCase implements PartyQueryPort {
         return response;
   }
 
-  private UserSCIM2 individualToUserSCIM2(IndividualNewDomain individual, String id){
-          String email = null; 
-          String phone = null;         
-          String urlPhoto = null;   
-          
-          UserSCIM2 userSCIM2 = customSCIM2.retrieveUserInfoById(id);
+    private UserSCIM2 individualToUserSCIM2(IndividualNewDomain individual, String id) {
+        UserSCIM2 scim = customSCIM2.retrieveUserInfoById(id);
+        applyNames(individual, scim);
+        applyContacts(individual.getContactMedium(), scim);
+        applyPhoto(individual.getPartyCharacteristic(), scim);
+        return scim;
+    }
 
-          // Duda... Se puede hacer actualización por null o vacío?
-          if(individual.getContactMedium() != null){
-             for(ContactMediumDomain cm : individual.getContactMedium()){
-                 if(cm.getType().equals("PhoneContactMedium")){
-                    phone = cm.getPhoneNumber();
-                 }
-                 if(cm.getType().equals("EmailContactMedium")){
-                    email = cm.getEmailAddress();
-                 }
-             }
-          }
+    private void applyNames(IndividualNewDomain ind, UserSCIM2 scim) {
+        if (ind.getGivenName()   != null) {scim.setFirstName(ind.getGivenName());}
+        if (ind.getFamilyName()  != null) {scim.setLastName(ind.getFamilyName());}
+    }
 
-          if(individual.getPartyCharacteristic() != null){
-             for(AbstractCharacteristicDomain ch: individual.getPartyCharacteristic()){
-                if(ch.getName().equals("avatarPicture")){
-                   urlPhoto = ((StringCharacteristicDomain)ch).getValue();
-                }
-             }
-          }
-          
-          if(individual.getGivenName() != null){
-             userSCIM2.setFirstName(individual.getGivenName());
-          }
-          if(individual.getFamilyName() != null){
-            userSCIM2.setLastName(individual.getFamilyName());
-          }
-          if(phone != null){
-             userSCIM2.setPhone(phone);
-          }
-          if(email != null){
-            userSCIM2.setEmail(email);
-          }
-          if(urlPhoto!= null){
-            userSCIM2.setUrlPhoto(urlPhoto);
-          }        
-             
-          return userSCIM2;  
-          }       
+    private void applyContacts(Collection<ContactMediumDomain> cms, UserSCIM2 scim) {
+        if (cms == null) return;
+        for (ContactMediumDomain cm : cms) {
+            if(cm.getType().equals("PhoneContactMedium")) {
+                scim.setPhone(cm.getPhoneNumber());
+            }
+            if(cm.getType().equals("EmailContactMedium")){
+                scim.setEmail(cm.getEmailAddress());
+            }
+        }
+    }
+
+    private void applyPhoto(Collection<AbstractCharacteristicDomain> chars, UserSCIM2 scim) {
+        if (chars == null) return;
+        for (AbstractCharacteristicDomain ch : chars) {
+            if ("avatarPicture".equals(ch.getName()) && ch instanceof StringCharacteristicDomain sc) {
+                scim.setUrlPhoto(sc.getValue());
+            }
+        }
+    }
 
 }

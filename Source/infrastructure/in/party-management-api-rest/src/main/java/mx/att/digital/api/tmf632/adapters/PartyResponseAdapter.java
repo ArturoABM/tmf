@@ -25,26 +25,26 @@ public class PartyResponseAdapter {
   private static final String ORGANIZATION_SCHEMA = "https://schemas.company.com/tmf632/Organization";
   private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-    /**
-     * Converts an Individual domain model to TMF632 API DTO.
-     *
-     * @param domain  the individual domain object
-     * @param segment the segment identifier (prepaid/postpaid)
-     * @return the individual API DTO, or null if domain is null
-     */
-    public Individual toIndividualDto(IndividualDomain domain, String segment) {
+  /**
+   * Converts an Individual domain model to TMF632 API DTO.
+   *
+   * @param domain  the individual domain object
+   * @param segment the segment identifier (prepaid/postpaid)
+   * @return the individual API DTO, or null if domain is null
+   */
+  public Individual toIndividualDto(IndividualDomain domain, String segment) {
     return toIndividualDto(domain, segment, false);
   }
 
-    /**
-     * Converts an Individual domain model to TMF632 API DTO with optional isDefaultUser characteristic.
-     *
-     * @param domain             the individual domain object
-     * @param segment            the segment identifier (prepaid/postpaid)
-     * @param includeDefaultUser if true, adds random isDefaultUser characteristic
-     * @return the individual API DTO, or null if domain is null
-     */
-    public Individual toIndividualDto(IndividualDomain domain, String segment, boolean includeDefaultUser) {
+  /**
+   * Converts an Individual domain model to TMF632 API DTO with optional isDefaultUser characteristic.
+   *
+   * @param domain             the individual domain object
+   * @param segment            the segment identifier (prepaid/postpaid)
+   * @param includeDefaultUser if true, adds random isDefaultUser characteristic
+   * @return the individual API DTO, or null if domain is null
+   */
+  public Individual toIndividualDto(IndividualDomain domain, String segment, boolean includeDefaultUser) {
     if (domain == null) return null;
 
     Individual dto = new Individual();
@@ -97,14 +97,14 @@ public class PartyResponseAdapter {
     return dto;
   }
 
-    /**
-     * Converts an Organization domain model to TMF632 API DTO.
-     *
-     * @param domain  the organization domain object
-     * @param segment the segment identifier (prepaid/postpaid)
-     * @return the organization API DTO, or null if domain is null
-     */
-    public Organization toOrganizationDto(OrganizationDomain domain, String segment) {
+  /**
+   * Converts an Organization domain model to TMF632 API DTO.
+   *
+   * @param domain  the organization domain object
+   * @param segment the segment identifier (prepaid/postpaid)
+   * @return the organization API DTO, or null if domain is null
+   */
+  public Organization toOrganizationDto(OrganizationDomain domain, String segment) {
     if (domain == null) return null;
     
     Organization dto = new Organization();
@@ -193,21 +193,25 @@ public class PartyResponseAdapter {
   }
 
 
-    /** 
-     * @param individualTMF632 tmf632Request
-     * @return IndividualNewDomain
-     */
-    public IndividualNewDomain individualTMF632toIndividualDomain(IndividualTMF632 individualTMF632) {
+  /**
+   * Individual tmf 632 to individual domain individual new domain.
+   *
+   * @param individualTMF632 tmf632Request
+   * @return IndividualNewDomain individual new domain
+   */
+  public IndividualNewDomain individualTMF632toIndividualDomain(IndividualTMF632 individualTMF632) {
            PartyDomainUtil util = new PartyDomainUtil(individualTMF632);
            return util.individualReqToIndividualNewDomain();
   }
 
 
-    /** 
-     * @param domain the domain
-     * @return IndividualTMF632
-     */
-    public IndividualTMF632 individualDomainToIndividualTMF632(IndividualNewDomain domain){
+  /**
+   * Individual domain to individual tmf 632 individual tmf 632.
+   *
+   * @param domain the domain
+   * @return IndividualTMF632 individual tmf 632
+   */
+  public IndividualTMF632 individualDomainToIndividualTMF632(IndividualNewDomain domain){
            PartyIndividualUtil util = new PartyIndividualUtil(domain);
            return util.individualNewDomainToIndividualRequest();
     }

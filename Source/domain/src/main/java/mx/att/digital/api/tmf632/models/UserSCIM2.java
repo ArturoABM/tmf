@@ -2,6 +2,9 @@ package mx.att.digital.api.tmf632.models;
 
 import lombok.Data;
 
+/**
+ * The type User scim 2.
+ */
 @Data
 public class UserSCIM2 {
 

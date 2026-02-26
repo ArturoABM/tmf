@@ -4,6 +4,9 @@ import java.util.List;
 
 import lombok.Data;
 
+/**
+ * The type String array characteristic domain.
+ */
 @Data
 public class StringArrayCharacteristicDomain extends AbstractCharacteristicDomain{
 

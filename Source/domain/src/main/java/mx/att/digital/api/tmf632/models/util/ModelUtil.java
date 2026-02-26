@@ -5,14 +5,16 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
-* ModelUtil to transforms
-*/
+ * ModelUtil to transforms
+ */
 public class ModelUtil {
 
-    /** 
+    /**
+     * Build user scim 2 user scim 2.
+     *
      * @param individual the individual
-     * @param userSCIM2 the userSCIM2
-     * @return UserSCIM2 
+     * @param userSCIM2  the userSCIM2
+     * @return UserSCIM2 user scim 2
      */
     public UserSCIM2 buildUserSCIM2(IndividualNewDomain individual, UserSCIM2 userSCIM2) {
         setNames(individual, userSCIM2);

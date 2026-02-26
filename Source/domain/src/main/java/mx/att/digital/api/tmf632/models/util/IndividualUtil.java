@@ -1,7 +1,9 @@
 package mx.att.digital.api.tmf632.models.util;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 import mx.att.digital.api.tmf632.models.AbstractCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.ConsentArrayCharacteristicsDomain;
@@ -41,15 +43,17 @@ public class IndividualUtil {
            individual.setBaseType("Party");
            individual.setId(userSCIM2.getUserId());
            individual.setGivenName(userSCIM2.getFirstName());
-           // TODO revisar campo con ARQ
-           individual.setPreferredGivenName("ciam.user.profileName");
+           // TODO revisar campo con ARQ [ciam.user.profileName]
+           individual.setPreferredGivenName("PreferedName");
            individual.setFamilyName(userSCIM2.getLastName());
            individual.setFullName(userSCIM2.getFirstName() + " " + userSCIM2.getLastName());
-           // TODO revisar campo con ARQ
-           individual.setStatus("ciam.accountStatus");
+           // TODO revisar campo con ARQ [ciam.accountStatus]
+           individual.setStatus(userConnector.isActive() ? "active":"inactive");
 
              //TODO no viene el atributo en la respuesta de UserConnector
-           individual.setBirthDate("user-connector.user.profile.birthDay");
+             // [user-connector.user.profile.birthDay]
+             
+           individual.setBirthDate(generarFechaAleatoria());
            individual.setContactMedium(buildListContactMediumDomain(userConnector));
            individual.setPartyCharacteristic(buildPartyCharacteristic(userConnector, userSCIM2.getUrlPhoto()));
 
@@ -81,7 +85,7 @@ public class IndividualUtil {
                 contactMed.setType("EmailContactMedium");
                 contactMed.setPreferred(true);
                 contactMed.setMediumType("registerEmail");
-                contactMed.setPhoneNumber(userConnector.email());
+                contactMed.setEmailAddress(userConnector.email());
                 contactMedium.add(contactMed);
             }
 
@@ -181,6 +185,19 @@ public class IndividualUtil {
             }
           }
         return partyCharacteristics;
+    }
+
+    private String generarFechaAleatoria() {
+        Instant START = Instant.parse("1950-01-01T00:00:00Z");
+        Instant END   = Instant.parse("2008-12-31T00:00:00Z");
+        long startMillis = START.toEpochMilli();
+        long endMillis   = END.toEpochMilli();
+        
+        long randomMillis = ThreadLocalRandom
+                .current()
+                .nextLong(startMillis, endMillis);
+
+        return Instant.ofEpochMilli(randomMillis).toString();
     }
 
 }
