@@ -47,13 +47,13 @@ tmf632:
  
   # Conector CustomSCIM2 
   ciam2:
-    base-url: https://gateway-dev-ext.pre-prod.mx.att.com/customscim2/1.0.0/Users/
+    base-url: https://gateway-dev-ext.pre-prod.mx.att.com/customscim2/1.0.0/Users
     
   # UserConnector
   user-connector:
-    base-url: https://coremgmtdev.pre-prod.mx.att.com/user-connector/users/
-    username: userCustomerPods
-    password: Pa55w0rd123
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/user-connector/users
+    username: userConnectorDynamo
+    password: Pa55wordU5erDynam0
     
 # Configuración de Springdoc para Swagger/OpenAPI
 springdoc:

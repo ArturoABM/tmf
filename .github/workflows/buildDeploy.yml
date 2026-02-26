@@ -427,8 +427,8 @@ jobs:
         if: github.ref_name == 'PRODUCCION'
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{secrets.M42601_AWS_AK_980470869934}}
-          aws-secret-access-key: ${{secrets.M42601_AWS_SK_980470869934}}
+          aws-access-key-id: ${{secrets.M59702_AWS_AK_980470869934}}
+          aws-secret-access-key: ${{secrets.M59702_AWS_SK_980470869934}}
           aws-region: ${{vars.AWS_REGION_MX_CENTRAL_1}}
       
       - name: Configure AWS credentials PREPRODUCTIVO
@@ -543,7 +543,7 @@ jobs:
         run: |
           echo "============values-${{github.ref_name}}.yaml ORIGINAL============"
           cat values-${{github.ref_name}}.yaml
-          sed -i 's/repository:.*/repository:\ ${{vars.AWS_CUENTA_177890020059}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
+          sed -i 's/repository:.*/repository:\ ${{vars.AWS_CUENTA_RECURSOS_COMPARTIDOS}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
           sed -i 's/tag:.*/tag:\ \"${{env.TAG}}\"/g' "values-${{github.ref_name}}.yaml"
           echo -e "\n============values-${{github.ref_name}}.yaml ACTUALIZADO============"
           cat values-${{github.ref_name}}.yaml
@@ -690,7 +690,7 @@ jobs:
 #========================Failure Mail
   FailureMail:
     needs: [ OperationsLiberacionCC ]
-    if: always() && contains(needs.*.result, 'failure')
+    if: always() && ( contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') )
     runs-on: ATTDP12-OCI
     environment: ${{github.ref_name}}
     container:

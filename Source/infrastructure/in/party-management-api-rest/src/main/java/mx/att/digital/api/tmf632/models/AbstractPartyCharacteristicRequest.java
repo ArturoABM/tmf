@@ -14,13 +14,12 @@ import lombok.*;
 @JsonSubTypes({
   @JsonSubTypes.Type(value = StringArrayCharacteristic.class, name = "StringArrayCharacteristic"),
   @JsonSubTypes.Type(value = StringCharacteristic.class,      name = "StringCharacteristic"),
-  @JsonSubTypes.Type(value = ObjectArrayCharacteristic.class, name = "ConsentArrayCharacteristic"),
-  @JsonSubTypes.Type(value = ConsentArrayCharacteristic.class, name = "ConsentArrayCharacteristic"),
-  @JsonSubTypes.Type(value = ContactArrayCharacteristic.class, name = "ContactArrayCharacteristic")
+  @JsonSubTypes.Type(value = ObjectArrayCharacteristic.class, name = "ObjectArrayCharacteristic")
 })
 @Data @NoArgsConstructor @AllArgsConstructor
 public abstract class AbstractPartyCharacteristicRequest {
-  @JsonProperty("@type") private String type;
+  @JsonProperty("@type") 
+  private String type;
   private String valueType;
   private String name;
 }

@@ -1,11 +1,8 @@
 package mx.att.digital.api.tmf632.ports.in;
 
 import mx.att.digital.api.tmf632.models.IndividualDomain;
+import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 
 /**
  * Port interface for querying party information.
@@ -43,35 +40,37 @@ public interface PartyQueryPort {
 
 
     /**
-     * Retrieve user from scim 2 user cim 2.
+     * Retrieve user from scim2 and userConnector
      *
      * @param id the id
      * @return the user cim 2
      */
-    UserCIM2 retrieveUserFromSCIM2(String id);
+     IndividualNewDomain retrieveUser(String id);
 
     /**
-     * Delete user from scim 2 user delete cim 2.
+     * Delete user from scim2 and userConnector
      *
      * @param id the id
      * @return the user delete cim 2
      */
-    UserDeleteCIM2 deleteUserFromSCIM2(String id);
+    IndividualNewDomain deleteUser(String id);
 
-    /**
-     * Retrieve user by id from connector user connector.
+     /**
+     * Create user in SCIAM2 and DB UserConnector
      *
      * @param id the id
-     * @return the user connector
-     */
-    UserConnector retrieveUserByIdFromConnector(String id);
-
-    /**
-     * Delete user by id from connector user connector delete.
-     *
-     * @param id the id
+     * @param individualRequest indivual data
      * @return the user connector delete
      */
-    UserConnectorDelete deleteUserByIdFromConnector(String id);
+    IndividualNewDomain createUser(String id, IndividualNewDomain individualRequest);
+
+     /**
+     * updateuser in SCIAM2 and DB UserConnector
+     *
+     * @param id the id
+     * @param individualRequest indivual data
+     * @return the user connector delete
+     */
+    IndividualNewDomain updateUser(String id, IndividualNewDomain individualRequest);
 
 }
