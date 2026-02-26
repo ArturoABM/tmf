@@ -1,11 +1,12 @@
 package mx.att.digital.api.tmf632.services;
 
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.models.UserConnectorRecord;
 import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
-import mx.att.digital.api.tmf632.models.UserSCIM2;
-import mx.att.digital.api.tmf632.models.UserSCIM2Delete;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
 import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
@@ -35,10 +36,11 @@ class PartyQueryUseCaseTest {
   private final IndividualDomain indPre  = mock(IndividualDomain.class);
   private final OrganizationDomain orgPost = mock(OrganizationDomain.class);
   private final OrganizationDomain orgPre  = mock(OrganizationDomain.class);
-  private final UserSCIM2 userById   = mock(UserSCIM2.class);
-  private final UserSCIM2 userByName = mock(UserSCIM2.class);
-  private final UserSCIM2Delete delUser = mock(UserSCIM2Delete.class);
+  private final UserCIM2 userById   = mock(UserCIM2.class);
+  private final UserCIM2 userByName = mock(UserCIM2.class);
+  private final UserDeleteCIM2 delUser = mock(UserDeleteCIM2.class);
   private final UserConnector uc    = mock(UserConnector.class);
+  private final UserConnectorDelete ucd = mock(UserConnectorDelete.class);
 
   @BeforeEach
   void setUp() {
@@ -61,7 +63,9 @@ class PartyQueryUseCaseTest {
 
     // ConnectorPort stubs
     lenient().when(userConnector.retrieveUserById("u1"))
-            .thenReturn(new UserConnectorRecord.UserConnectorObj(uc).user());
+            .thenReturn(new UserConnectorRecord.UserConnectorGetResponse(uc));
+    lenient().when(userConnector.deleteUserById("u1"))
+            .thenReturn(new UserConnectorRecord.UserConnectorDeleteResponse(ucd));
   }
 
   // ========== retrieveIndividual ==========
@@ -153,17 +157,52 @@ class PartyQueryUseCaseTest {
     assertSame(null, useCase.retrieveIndividualByMsisdn("m2", "random"));
   }
 
+  // ========== retrieveUserFromSCIM2 ==========
   @Test
-  void retrieveUser_nullOrBlank_returnsNull() {
-    assertNull(useCase.retrieveUser(null));
-    assertNull(useCase.retrieveUser(""));
+  void retrieveUserFromSCIM2_nullOrBlank_returnsNull() {
+    assertNull(useCase.retrieveUserFromSCIM2(null));
+    assertNull(useCase.retrieveUserFromSCIM2(""));
   }
 
   @Test
-  void deleteUser_nullOrBlank_returnsNull() {
-    assertNull(useCase.deleteUser(null));
-    assertNull(useCase.deleteUser(" "));
+  void retrieveUserFromSCIM2_byId() {
+    String longId = "LONG_ID_EXCEEDING_30_CHARS_1234567890";
+    assertSame(userById, useCase.retrieveUserFromSCIM2(longId));
   }
 
- 
+  @Test
+  void retrieveUserFromSCIM2_byName() {
+    assertSame(userByName, useCase.retrieveUserFromSCIM2("shortName"));
+  }
+
+  // ========== deleteUserFromSCIM2 ==========
+  @Test
+  void deleteUserFromSCIM2_nullOrBlank_returnsNull() {
+    assertNull(useCase.deleteUserFromSCIM2(null));
+    assertNull(useCase.deleteUserFromSCIM2(" "));
+  }
+
+ // ========== retrieveUserByIdFromConnector ==========
+  @Test
+  void retrieveUserByIdFromConnector_nullOrBlank_returnsNull() {
+    assertNull(useCase.retrieveUserByIdFromConnector(null));
+    assertNull(useCase.retrieveUserByIdFromConnector(""));
+  }
+
+  @Test
+  void retrieveUserByIdFromConnector_valid() {
+    assertSame(uc, useCase.retrieveUserByIdFromConnector("u1"));
+  }
+
+  // ========== deleteUserByIdFromConnector ==========
+  @Test
+  void deleteUserByIdFromConnector_nullOrBlank_returnsNull() {
+    assertNull(useCase.deleteUserByIdFromConnector(null));
+    assertNull(useCase.deleteUserByIdFromConnector(""));
+  }
+
+  @Test
+  void deleteUserByIdFromConnector_valid() {
+    assertSame(ucd, useCase.deleteUserByIdFromConnector("u1"));
+  }
 }

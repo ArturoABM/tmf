@@ -14,7 +14,7 @@ import lombok.*;
   visible = true
 )
 @JsonSubTypes({
-  @JsonSubTypes.Type(value = IndividualTMF632.class, name = "Individual")
+  @JsonSubTypes.Type(value = IndividualRequest.class, name = "Individual")
 })
 @Data @NoArgsConstructor @AllArgsConstructor
 public abstract class AbstractPartyRequest {

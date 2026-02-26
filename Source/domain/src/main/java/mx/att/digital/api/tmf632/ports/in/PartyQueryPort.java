@@ -1,8 +1,11 @@
 package mx.att.digital.api.tmf632.ports.in;
 
 import mx.att.digital.api.tmf632.models.IndividualDomain;
-import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorDelete;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 
 /**
  * Port interface for querying party information.
@@ -40,37 +43,35 @@ public interface PartyQueryPort {
 
 
     /**
-     * Retrieve user from scim2 and userConnector
+     * Retrieve user from scim 2 user cim 2.
      *
      * @param id the id
      * @return the user cim 2
      */
-     IndividualNewDomain retrieveUser(String id);
+    UserCIM2 retrieveUserFromSCIM2(String id);
 
     /**
-     * Delete user from scim2 and userConnector
+     * Delete user from scim 2 user delete cim 2.
      *
      * @param id the id
      * @return the user delete cim 2
      */
-    IndividualNewDomain deleteUser(String id);
+    UserDeleteCIM2 deleteUserFromSCIM2(String id);
 
-     /**
-     * Create user in SCIAM2 and DB UserConnector
+    /**
+     * Retrieve user by id from connector user connector.
      *
      * @param id the id
-     * @param individualRequest indivual data
-     * @return the user connector delete
+     * @return the user connector
      */
-    IndividualNewDomain createUser(String id, IndividualNewDomain individualRequest);
+    UserConnector retrieveUserByIdFromConnector(String id);
 
-     /**
-     * updateuser in SCIAM2 and DB UserConnector
+    /**
+     * Delete user by id from connector user connector delete.
      *
      * @param id the id
-     * @param individualRequest indivual data
      * @return the user connector delete
      */
-    IndividualNewDomain updateUser(String id, IndividualNewDomain individualRequest);
+    UserConnectorDelete deleteUserByIdFromConnector(String id);
 
 }

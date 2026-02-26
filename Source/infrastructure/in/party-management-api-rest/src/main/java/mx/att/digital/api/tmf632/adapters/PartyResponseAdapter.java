@@ -2,6 +2,8 @@ package mx.att.digital.api.tmf632.adapters;
 
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.models.*;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserDeleteCIM2;
 import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
 
 import org.springframework.stereotype.Component;
@@ -151,11 +153,6 @@ public class PartyResponseAdapter {
     return dto;
   }
 
-  /** 
-   * @param segment the segment
-   * @param id the id
-   * @return List<ExternalReference>
-   */
   private List<ExternalReference> buildExternalReferences(String segment, String id) {
     List<ExternalReference> refs = new ArrayList<>();
     ExternalReference extRef = new ExternalReference();
@@ -173,45 +170,56 @@ public class PartyResponseAdapter {
     return refs;
   }
 
-  /** 
-   * @param id the id
-   * @return String
-   */
   @SuppressWarnings("unused")
   private String derivePlatformFromId(String id) {
     if (id == null) return "postpaid";
     return (id.length() % 2 == 0) ? "prepaid" : "postpaid";
   }
 
-  /** 
-   * @param s the s
-   * @return boolean
-   */
   // ELIMINADOS todos los métodos de helper problemáticos, Los tests no deberían depender de métodos internos privados
   private static boolean isNotBlank(String s) {
     return s != null && !s.trim().isEmpty();
   }
 
-
-    /** 
-     * @param individualTMF632 tmf632Request
-     * @return IndividualNewDomain
+          /**
+     * To individual dto individual new.
+     *
+     * @param userSCIM2     the user scim 2
+     * @param userConnector the user connector
+     * @return the individual new
      */
-    public IndividualNewDomain individualTMF632toIndividualDomain(IndividualTMF632 individualTMF632) {
-           PartyDomainUtil util = new PartyDomainUtil(individualTMF632);
-           return util.individualReqToIndividualNewDomain();
+    public IndividualNew toIndividualDto(UserCIM2 userSCIM2, UserConnector userConnector) {
+          IndividualNew dto = new IndividualNew();
+
+          dto.setId(userSCIM2.userId());
+          dto.setHref("/partyManagement/v5/individual/" + userSCIM2.userId());
+          dto.setType("Individual");
+          dto.setBaseType("Party");
+          dto.setSchemaLocation(INDIVIDUAL_SCHEMA);
+          //TODO validar con Mike Barroso - ciam.accountStatus
+          dto.setStatus(userSCIM2.isAdmin());
+        
+          // TODO dto.setBirthDate(userConnector.);
+          
+          PartyIndividualUtil util = new PartyIndividualUtil(userConnector);
+          dto.setPartyCharacteristic(util.buildPartyCharacteristic());
+          dto.setContactMedium(util.buildListContactMedium());
+
+          return dto;
   }
 
-
-    /** 
-     * @param domain the domain
-     * @return IndividualTMF632
+    /**
+     * To individual dto individual new.
+     *
+     * @param userSCIM2 the user scim 2
+     * @return the individual new
      */
-    public IndividualTMF632 individualDomainToIndividualTMF632(IndividualNewDomain domain){
-           PartyIndividualUtil util = new PartyIndividualUtil(domain);
-           return util.individualNewDomainToIndividualRequest();
-    }
-
-
+    public IndividualNew toIndividualDto(UserDeleteCIM2 userSCIM2) {
+          IndividualNew dto = new IndividualNew();
+          dto.setId(userSCIM2.userId());
+          dto.setStatus("inacive");
+          return dto;
+   
+        }
 
 }
