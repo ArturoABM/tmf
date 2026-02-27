@@ -2,7 +2,9 @@ package mx.att.digital.api.tmf632.adapters;
 
 import mx.att.digital.api.tmf632.models.*;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -11,34 +13,35 @@ import java.util.Map;
  */
 public class CharacteristicsUtil {
 
-    private List<Map<String, Consent>> buildListConsents(List<ConsentDomain> lstConsentDomain){
-        List<Map<String, Consent>> lstConsents =new ArrayList<>();
-        Consent consent;
-        for(ConsentDomain cd : lstConsentDomain){
-            consent = new Consent();
-            consent.setConsentId(cd.getConsentId());
-            consent.setConsentType(cd.getConsentType());
-            consent.setCreatedAt(cd.getCreatedAt());
-            consent.setStatus(cd.getStatus());
-            consent.setUpdatedAt(cd.getUpdatedAt());
-            lstConsents.add(Map.of(consent.getConsentId(), consent));
-        }
+
+    private List<Map<String, Object>> buildListConsents(List<ConsentDomain> lstConsentDomain){
+            List<Map<String, Object>>  lstConsents = new ArrayList<>();
+            Consent consent;
+            for(ConsentDomain cd : lstConsentDomain){
+                consent = new Consent();
+                consent.setConsentId(cd.getConsentId());
+                consent.setConsentType(cd.getConsentType());
+                consent.setCreatedAt(cd.getCreatedAt());
+                consent.setStatus(cd.getStatus());
+                consent.setUpdatedAt(cd.getUpdatedAt());
+                lstConsents.add(toMap(consent, consent.getClass()));
+            }
         return lstConsents;
     }
 
-    private List<Map<String, Contact>>  buildListContacts(List<ContactDomain> lstContactDomain){
-        List<Map<String, Contact>> lstContacts = new ArrayList<>();
-        Contact contact;
-        for(ContactDomain cm : lstContactDomain){
-            contact = new Contact();
-            contact.setAlias(cm.getAlias());
-            contact.setContactId(cm.getContactId());
-            contact.setContactPhone(cm.getContactPhone());
-            contact.setCreatedAt(cm.getCreatedAt());
-            contact.setIsActive(cm.getIsActive());
-            contact.setUpdatedAt(cm.getUpdatedAt());
-            lstContacts.add(Map.of(contact.getContactId(), contact));
-        }
+    private List<Map<String, Object>>  buildListContacts(List<ContactDomain> lstContactDomain){
+            List<Map<String, Object>> lstContacts = new ArrayList<>();
+            Contact contact;
+            for(ContactDomain cm : lstContactDomain){
+                contact = new Contact();
+                contact.setAlias(cm.getAlias());
+                contact.setContactId(cm.getContactId());
+                contact.setContactPhone(cm.getContactPhone());
+                contact.setCreatedAt(cm.getCreatedAt());
+                contact.setIsActive(cm.getIsActive());
+                contact.setUpdatedAt(cm.getUpdatedAt());
+                lstContacts.add(toMap(contact, contact.getClass()));
+            }
         return lstContacts;
     }
 
@@ -51,7 +54,6 @@ public class CharacteristicsUtil {
     public List<AbstractPartyCharacteristicRequest> buildPartyCharacteristicRequest
                                                       (IndividualNewDomain individualDomain){
         List<AbstractPartyCharacteristicRequest> partyCharacteristics = new ArrayList<>();
-        Object characteristic = null;
         for(AbstractCharacteristicDomain chDomain : individualDomain.getPartyCharacteristic()){
             if("avatarPicture".equals(chDomain.getName())){
                 StringCharacteristic strChar = new StringCharacteristic();
@@ -59,7 +61,7 @@ public class CharacteristicsUtil {
                 strChar.setType(chDomain.getType());
                 strChar.setValueType(chDomain.getValueType());
                 strChar.setValue(((StringCharacteristicDomain)chDomain).getValue());
-                characteristic = strChar;
+                partyCharacteristics.add(strChar);
             }
 
             if("interestingItem".equals(chDomain.getName())){
@@ -68,29 +70,45 @@ public class CharacteristicsUtil {
                 arryStrChar.setType(chDomain.getType());
                 arryStrChar.setValueType(chDomain.getValueType());
                 arryStrChar.setValue(((StringArrayCharacteristicDomain)chDomain).getValue());
-                characteristic = arryStrChar;
+                partyCharacteristics.add(arryStrChar);
             }
 
             if("consents".equals(chDomain.getName())){
-                ConsentArrayCharacteristic consent = new ConsentArrayCharacteristic();
+                ObjectArrayCharacteristic consent = new ObjectArrayCharacteristic();
                 consent.setName(chDomain.getName());
                 consent.setType(chDomain.getType());
                 consent.setValueType(chDomain.getValueType());
                 consent.setValue(buildListConsents(((ConsentArrayCharacteristicsDomain)chDomain).getValue()));
-                characteristic = consent;
+                partyCharacteristics.add(consent);
             }
             if("contacts".equals(chDomain.getName())){
-                ContactArrayCharacteristic contact = new ContactArrayCharacteristic();
+                ObjectArrayCharacteristic contact = new ObjectArrayCharacteristic();
                 contact.setName(chDomain.getName());
                 contact.setType(chDomain.getType());
                 contact.setValueType(chDomain.getValueType());
                 contact.setValue(buildListContacts(((ContactArrayCharacteristicsDomain)chDomain).getValue()));
-                characteristic = contact;
+                partyCharacteristics.add(contact);
             }
         }
-        if(characteristic!=null) {
-            partyCharacteristics.add((AbstractPartyCharacteristicRequest) characteristic);
-        }
+
         return partyCharacteristics;
     }
+
+    private Map<String, Object> toMap(Object consent,  Class<?> clazz) {
+            Map<String, Object> result = new LinkedHashMap<>();
+            if (consent == null) {
+                return result;
+            }
+
+            for (Field field : clazz.getDeclaredFields()) {
+                field.setAccessible(true);
+                try {
+                    result.put(field.getName(), field.get(consent));
+                } catch (IllegalAccessException e) {
+                    throw new RuntimeException("Cannot access field " + field.getName(), e);
+                }
+            }
+            return result;
+    }
+
 }

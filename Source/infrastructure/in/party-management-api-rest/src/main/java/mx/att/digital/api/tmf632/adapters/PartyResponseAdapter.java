@@ -2,8 +2,6 @@ package mx.att.digital.api.tmf632.adapters;
 
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.models.*;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
-
 import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;

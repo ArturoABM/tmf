@@ -11,6 +11,6 @@ import lombok.Setter;
 public class ValidFor {
 
        private String startDateTime;
-       private String endtDateTime;
+       private String endDateTime;
 
 }

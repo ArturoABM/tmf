@@ -2,8 +2,7 @@ package mx.att.digital.api.tmf632.services;
 
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnector;
 import mx.att.digital.api.tmf632.models.UserSCIM2;
 import mx.att.digital.api.tmf632.models.UserSCIM2Delete;
 import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
@@ -61,7 +60,7 @@ class PartyQueryUseCaseTest {
 
     // ConnectorPort stubs
     lenient().when(userConnector.retrieveUserById("u1"))
-            .thenReturn(new UserConnectorRecord.UserConnectorObj(uc).user());
+            .thenReturn(new UserConnector());
   }
 
   // ========== retrieveIndividual ==========

@@ -1,6 +1,8 @@
 package mx.att.digital.api.tmf632.adapters;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.models.*;
 
 import java.util.ArrayList;
@@ -42,14 +44,31 @@ public class TMF632CharacteristicsUtil {
             }
 
             if("consents".equals(ach.getName())){
-                ConsentArrayCharacteristicsDomain consent = new ConsentArrayCharacteristicsDomain();
-                consent.setName(ach.getName());
-                consent.setType(ach.getType());
-                consent.setValueType(ach.getValueType());
-                consent.setValue(buildListConsents(((ObjectArrayCharacteristic)ach).getValue()));
-                partyCharacteristics.add(consent);
+                List<Map<String, Object>> lstObjects = ((ObjectArrayCharacteristic)ach).getValue();
+                if(lstObjects.toString().contains("@op")){
+                    RemoveCharacteristicDomain removeCh = new RemoveCharacteristicDomain();
+                    removeCh.setName(ach.getName());
+                    removeCh.setValue(buildListRemove(lstObjects));
+                    partyCharacteristics.add(removeCh);
+                }
+                else{
+                    ConsentArrayCharacteristicsDomain consent = new ConsentArrayCharacteristicsDomain();
+                    consent.setName(ach.getName());
+                    consent.setType(ach.getType());
+                    consent.setValueType(ach.getValueType());
+                    consent.setValue(buildListConsents(((ObjectArrayCharacteristic)ach).getValue()));
+                    partyCharacteristics.add(consent);
+                }
+
             }
             if("contacts".equals(ach.getName())){
+                List<Map<String, Object>> lstObjecs = ((ObjectArrayCharacteristic)ach).getValue();
+                if(lstObjecs.toString().contains("@op")){
+                    RemoveCharacteristicDomain removeCh = new RemoveCharacteristicDomain();
+                    removeCh.setName(ach.getName());
+                    removeCh.setValue(buildListRemove(lstObjecs));
+                    partyCharacteristics.add(removeCh);
+                }
                 ContactArrayCharacteristicsDomain contact = new ContactArrayCharacteristicsDomain();
                 contact.setName(ach.getName());
                 contact.setType(ach.getType());
@@ -61,6 +80,30 @@ public class TMF632CharacteristicsUtil {
         return partyCharacteristics;
     }
 
+    private List<RemoveDomain> buildListRemove(List<Map<String, Object>> lstRemove){
+            List<RemoveDomain> lstRemoveDomain = new ArrayList<>();
+            List<RemoveItemDomain> lstItemDomain;    
+            mapper = new ObjectMapper();
+            RemoveDomain removeDomain;
+            RemoveItemDomain removeItemDomain; 
+            Remove remove;
+            for(Map<String, Object> mapRemove  : lstRemove){
+                removeDomain = new RemoveDomain();
+                remove = mapper.convertValue(mapRemove, Remove.class);
+                lstItemDomain = new ArrayList<>();
+                for(RemoveItem rItem : remove.getItems()){
+                    removeItemDomain = new RemoveItemDomain();
+                    removeItemDomain.setConsentId(rItem.getConsentId());
+                    removeItemDomain.setContactId(rItem.getContactId());
+                    lstItemDomain.add(removeItemDomain);
+                }
+                removeDomain.setOperation(remove.getOperation());
+                removeDomain.setItems(lstItemDomain);
+                lstRemoveDomain.add(removeDomain);
+            }
+            return lstRemoveDomain;
+        
+    }
     /**
      * Build list consents list.
      *

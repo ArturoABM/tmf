@@ -3,13 +3,6 @@ package mx.att.digital.api.tmf632.models;
 import java.util.ArrayList;
 import java.util.List;
 
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.AddressUserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.ConsentUserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.ContactUserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorObj;
-
-
 /**
  * The type User connector mock.
  */
@@ -20,7 +13,7 @@ public class UserConnectorMock {
      *
      * @return the user connector get response
      */
-    public static UserConnectorObj getUserById(){
+    public static UserConnectorRequest getUserById(){
 
            ContactUserConnector contact1 = new ContactUserConnector("1", "Val Yañez",
                                "5515100151", true, "2022-12-06T14:53:051079575Z",
@@ -75,8 +68,10 @@ public class UserConnectorMock {
                     contacts
             );
 
-            return new UserConnectorObj(user);
+           UserConnectorRequest resp = new UserConnectorRequest();
+           resp.setUser(user);
 
+            return resp;
     }
 
 }

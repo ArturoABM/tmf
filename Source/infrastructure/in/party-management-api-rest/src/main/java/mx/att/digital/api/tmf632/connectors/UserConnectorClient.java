@@ -15,10 +15,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
-
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorObj;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorResponse;
+import mx.att.digital.api.tmf632.models.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnectorRequest;
+import mx.att.digital.api.tmf632.models.UserConnectorResponse;
 import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
 
 
@@ -71,9 +70,9 @@ public class UserConnectorClient implements UserConnectorPort{
             
             log.error("$RESPUESTA GET:::: {}", respEntity.getBody());
 
-            UserConnectorObj response = mapper.readValue(respEntity.getBody(), UserConnectorObj.class); 
+            UserConnectorRequest response = mapper.readValue(respEntity.getBody(), UserConnectorRequest.class); 
             
-            return response.user();
+            return response.getUser();
 
 
         } catch (Exception e) {
@@ -86,7 +85,7 @@ public class UserConnectorClient implements UserConnectorPort{
     }
 
     @Override
-    public UserConnectorResponse updateUser(String id, UserConnectorObj request){
+    public UserConnectorResponse updateUser(String id, UserConnectorRequest request){
           log.info("[{}] [UserConnector] Calling UserConnector service updateUser URL={}", id, baseUrl);
 
         try {
@@ -120,7 +119,7 @@ public class UserConnectorClient implements UserConnectorPort{
 
     @Override
     public UserConnectorResponse updateResource(String id, String idResource, String typeResource, 
-                                                UserConnectorObj request){
+                                                UserConnectorRequest request){
 
           log.info("[{}] [UserConnector] Calling UserConnector service updateResource "+
                   "idResource={}, typeResource={}, URL={}", id, idResource, typeResource, baseUrl);
@@ -135,7 +134,7 @@ public class UserConnectorClient implements UserConnectorPort{
             HttpEntity<String> entity = new HttpEntity<>(mapper.writeValueAsString(request), headers);
 
             StringBuffer urlUserConnector = new StringBuffer(baseUrl).append("/").append(id)
-                                            .append("/").append(typeResource).append(idResource);
+                                            .append("/").append(typeResource).append("/").append(idResource);
             
             log.error("URL ::: " + urlUserConnector.toString());
 
@@ -159,9 +158,9 @@ public class UserConnectorClient implements UserConnectorPort{
     }
 
     @Override
-    public  UserConnectorResponse createUser(UserConnectorObj request){
+    public  UserConnectorResponse createUser(UserConnectorRequest request){
         log.info("[{}] [UserConnector] Calling UserConnector service createUser URL={}", 
-                request.user().userId(), baseUrl);
+                request.getUser().getUserId(), baseUrl);
         try {
 
             HttpHeaders headers = new HttpHeaders();
@@ -183,7 +182,7 @@ public class UserConnectorClient implements UserConnectorPort{
 
         } catch (Exception e) {
             log.error("[{}] [UserConnector]  Error calling user connector url={}", 
-                      request.user().userId(), baseUrl, e);
+                      request.getUser().getUserId(), baseUrl, e);
             throw new ConnectorRequestException(
                 "Failed to createUser from UserConnector ",
                 "url=" + baseUrl, e );
@@ -223,19 +222,16 @@ public class UserConnectorClient implements UserConnectorPort{
     @Override
     public UserConnectorResponse deleteResource(String id, String idResource, String typeResource){
         log.info("[{}] [UserConnector] Calling UserConnector service deleteUserById URL={}", id, baseUrl);
-
         try {
 
             HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 headers.set("Authorization", createBasicAuthHeader());
-            
-              
+             
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
-
             StringBuffer urlUserConnector = new StringBuffer(baseUrl).append("/").append(id)
-                                                .append("/").append(typeResource).append(idResource);
+                                                .append("/").append(typeResource).append("/").append(idResource);
         
             log.error("URL ::: " + urlUserConnector.toString());            
 

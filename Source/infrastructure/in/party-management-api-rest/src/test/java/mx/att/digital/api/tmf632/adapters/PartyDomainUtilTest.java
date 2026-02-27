@@ -80,7 +80,7 @@ class PartyDomainUtilTest {
         cm.setEmailAddress("EA");
         ValidFor vf = new ValidFor();
         vf.setStartDateTime("VS");
-        vf.setEndtDateTime("VE");
+        vf.setEndDateTime("VE");
         cm.setValidFor(vf);
         cm.setCity("CTY");
         cm.setPostCode("PC");

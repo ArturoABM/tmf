@@ -1,8 +1,6 @@
 package mx.att.digital.api.tmf632.models.util;
 
 import mx.att.digital.api.tmf632.models.*;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -20,7 +18,7 @@ class IndividualUtilTest {
         // arrange
         UserSCIM2 scim = mock(UserSCIM2.class);
         @SuppressWarnings("static-access")
-        UserConnector userConn = new UserConnectorMock().getUserById().user();
+        UserConnector userConn = new UserConnectorMock().getUserById().getUser();
         when(scim.getUserId()).thenReturn("U1");
         when(scim.getFirstName()).thenReturn("Alice");
         when(scim.getLastName()).thenReturn("Smith");

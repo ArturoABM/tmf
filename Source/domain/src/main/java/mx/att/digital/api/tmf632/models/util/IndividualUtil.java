@@ -6,19 +6,19 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 import mx.att.digital.api.tmf632.models.AbstractCharacteristicDomain;
+import mx.att.digital.api.tmf632.models.AddressUserConnector;
 import mx.att.digital.api.tmf632.models.ConsentArrayCharacteristicsDomain;
 import mx.att.digital.api.tmf632.models.ConsentDomain;
+import mx.att.digital.api.tmf632.models.ConsentUserConnector;
 import mx.att.digital.api.tmf632.models.ContactArrayCharacteristicsDomain;
 import mx.att.digital.api.tmf632.models.ContactDomain;
 import mx.att.digital.api.tmf632.models.ContactMediumDomain;
+import mx.att.digital.api.tmf632.models.ContactUserConnector;
 import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.MediumCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.StringArrayCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.StringCharacteristicDomain;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.AddressUserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.ConsentUserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.ContactUserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnector;
 import mx.att.digital.api.tmf632.models.UserSCIM2;
 import mx.att.digital.api.tmf632.models.ValidForDomain;
 
@@ -47,12 +47,13 @@ public class IndividualUtil {
            individual.setPreferredGivenName("PreferedName");
            individual.setFamilyName(userSCIM2.getLastName());
            individual.setFullName(userSCIM2.getFirstName() + " " + userSCIM2.getLastName());
-            // TODO revisar campo con ARQ [ciam.accountStatus]
+           // TODO revisar campo con ARQ [ciam.accountStatus]
            if(userConnector != null){
-              individual.setStatus(userConnector.isActive() ? "active":"inactive");
+              individual.setStatus(userConnector.getIsActive() ? "active":"inactive");
            } else{
                individual.setStatus("active");
            }
+
              //TODO no viene el atributo en la respuesta de UserConnector
              // [user-connector.user.profile.birthDay]
              
@@ -74,42 +75,42 @@ public class IndividualUtil {
             ValidForDomain validFor;
             MediumCharacteristicDomain mediumCharacteristic;
 
-            if (!userConnector.msisdn().isEmpty()) {
+            if (!userConnector.getMsisdn().isEmpty()) {
                 contactMed = new ContactMediumDomain();
                 contactMed.setType("PhoneContactMedium");
                 contactMed.setPreferred(true);
                 contactMed.setMediumType("registerPhone");
-                contactMed.setPhoneNumber(userConnector.msisdn());
+                contactMed.setPhoneNumber(userConnector.getMsisdn());
                 contactMedium.add(contactMed);
             }
 
-            if (!userConnector.email().isEmpty()) {
+            if (!userConnector.getEmail().isEmpty()) {
                 contactMed = new ContactMediumDomain();
                 contactMed.setType("EmailContactMedium");
                 contactMed.setPreferred(true);
                 contactMed.setMediumType("registerEmail");
-                contactMed.setEmailAddress(userConnector.email());
+                contactMed.setEmailAddress(userConnector.getEmail());
                 contactMedium.add(contactMed);
             }
 
-            if (userConnector.addresses() != null) {
-                for (AddressUserConnector address : userConnector.addresses()) {
+            if (userConnector.getAddresses() != null) {
+                for (AddressUserConnector address : userConnector.getAddresses()) {
                     contactMed = new ContactMediumDomain();
                     contactMed.setType("GeographicAddressContactMedium");
-                    contactMed.setId(address.addressId());
+                    contactMed.setId(address.getAddressId());
                     contactMed.setPreferred(true);
                     contactMed.setMediumType("addressList");
                     validFor = new ValidForDomain();
-                    validFor.setEndtDateTime(address.createdAt().substring(0, 19)+"Z");
+                    validFor.setEndtDateTime(address.getCreatedAt().substring(0, 19)+"Z");
                     contactMed.setValidFor(validFor);
-                    contactMed.setCity(address.state());
-                    contactMed.setPostCode(address.postalCode());
-                    contactMed.setStreet1(address.streetAndNumber());
+                    contactMed.setCity(address.getState());
+                    contactMed.setPostCode(address.getPostalCode());
+                    contactMed.setStreet1(address.getStreetAndNumber());
                     mediumCharacteristic = new MediumCharacteristicDomain();
                     mediumCharacteristic.setType("GeographicAddressMX");
-                    mediumCharacteristic.setNeighborhood(address.neighborhood());
-                    mediumCharacteristic.setMunicipality(address.municipality());
-                    mediumCharacteristic.setReference(address.reference());
+                    mediumCharacteristic.setNeighborhood(address.getNeighborhood());
+                    mediumCharacteristic.setMunicipality(address.getMunicipality());
+                    mediumCharacteristic.setReference(address.getReference());
                     contactMed.setMediumCharacteristic(mediumCharacteristic);
                     contactMedium.add(contactMed);
                 }
@@ -139,48 +140,48 @@ public class IndividualUtil {
             ConsentDomain consent;
             ContactDomain contact;
 
-            if(userConnector.interestedTAGs() != null){
+            if(userConnector.getInterestedTAGs() != null){
               StringArrayCharacteristicDomain strCh = new StringArrayCharacteristicDomain();
               strCh.setType("StringArrayCharacteristic");
               strCh.setValueType("array");
               strCh.setName("interestingItem");
-              strCh.setValue(userConnector.interestedTAGs());
+              strCh.setValue(userConnector.getInterestedTAGs());
               partyCharacteristics.add(strCh);
             }
 
-            if(userConnector.consents() != null){
+            if(userConnector.getConsents() != null){
               ConsentArrayCharacteristicsDomain consentCh = new ConsentArrayCharacteristicsDomain();
               consentCh.setType("ObjectArrayCharacteristic");
               consentCh.setValueType("array");
               consentCh.setName("consents");
               List<ConsentDomain> consentValues = new ArrayList<>();
-              for(ConsentUserConnector item: userConnector.consents()){
+              for(ConsentUserConnector item: userConnector.getConsents()){
                   consent =  new ConsentDomain();
-                  consent.setConsentId(item.consentId());
-                  consent.setConsentType(item.consentType());
-                  consent.setStatus(item.status());
-                  consent.setCreatedAt(item.createdAt().substring(0, 19)+"Z");
-                  consent.setUpdatedAt(item.updatedAt().substring(0, 19)+"Z");
+                  consent.setConsentId(item.getConsentId());
+                  consent.setConsentType(item.getConsentType());
+                  consent.setStatus(item.getStatus());
+                  consent.setCreatedAt(item.getCreatedAt().substring(0, 19)+"Z");
+                  consent.setUpdatedAt(item.getUpdatedAt().substring(0, 19)+"Z");
                   consentValues.add(consent);
               }
               consentCh.setValue(consentValues);
               partyCharacteristics.add(consentCh);
             }
 
-            if(userConnector.contacts() != null){
+            if(userConnector.getContacts() != null){
               ContactArrayCharacteristicsDomain contactCh = new ContactArrayCharacteristicsDomain();
               contactCh.setType("ObjectArrayCharacteristic");
               contactCh.setValueType("array");
               contactCh.setName("contacts");
               List<ContactDomain> contactValues = new ArrayList<>();
-              for(ContactUserConnector item: userConnector.contacts()){
+              for(ContactUserConnector item: userConnector.getContacts()){
                   contact =  new ContactDomain();
-                  contact.setAlias(item.alias());
-                  contact.setContactId(item.contactId());
-                  contact.setContactPhone(item.contactPhone());
-                  contact.setCreatedAt(item.createdAt().substring(0, 19)+"Z");
-                  contact.setIsActive(item.isActive());
-                  contact.setUpdatedAt(item.updatedAt().substring(0, 19)+"Z");
+                  contact.setAlias(item.getAlias());
+                  contact.setContactId(item.getContactId());
+                  contact.setContactPhone(item.getContactPhone());
+                  contact.setCreatedAt(item.getCreatedAt().substring(0, 19)+"Z");
+                  contact.setIsActive(item.getIsActive());
+                  contact.setUpdatedAt(item.getUpdatedAt().substring(0, 19)+"Z");
                   contactValues.add(contact);
               }
               contactCh.setValue(contactValues);

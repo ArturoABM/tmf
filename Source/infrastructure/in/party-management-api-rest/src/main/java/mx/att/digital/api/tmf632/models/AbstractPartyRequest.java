@@ -7,12 +7,6 @@ import lombok.*;
 /**
  * The type Party request.
  */
-@JsonTypeInfo(
-  use = JsonTypeInfo.Id.NAME,
-  include = JsonTypeInfo.As.PROPERTY,
-  property = "@type",
-  visible = true
-)
 @JsonSubTypes({
   @JsonSubTypes.Type(value = IndividualTMF632.class, name = "Individual")
 })

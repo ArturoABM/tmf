@@ -34,5 +34,6 @@ public class IndividualNewDomain {
     private String gender;
     private List<AbstractCharacteristicDomain> partyCharacteristic;
     private List<ContactMediumDomain> contactMedium;
+    private List<PartialErrorDomain> partialErrors;
 
 }

@@ -104,7 +104,7 @@ public class PartyController {
       }
       log.info("[CONTROLLER] ✅ IndividualCIM2 found: {}", id);
       
-      return ResponseEntity.ok(individual);
+      return ResponseEntity.ok(responseAdapter.individualDomainToIndividualTMF632(individual));
   }
 
     /**

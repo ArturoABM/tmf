@@ -1,9 +1,8 @@
 package mx.att.digital.api.tmf632.ports.out;
 
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorObj;
-import mx.att.digital.api.tmf632.models.UserConnectorRecord.UserConnectorResponse;
-
+import mx.att.digital.api.tmf632.models.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnectorRequest;
+import mx.att.digital.api.tmf632.models.UserConnectorResponse;
 
 /**
  * The interface User connector port.
@@ -26,7 +25,7 @@ public interface UserConnectorPort {
      * @param request the user to add
      * @return the user connector update response
      */
-    UserConnectorResponse updateUser(String id, UserConnectorObj request);
+    UserConnectorResponse updateUser(String id, UserConnectorRequest request);
 
     /**
      * Update conset by id user connector.
@@ -37,7 +36,8 @@ public interface UserConnectorPort {
      * @param request      the user to add
      * @return the user connector update response
      */
-    UserConnectorResponse updateResource(String id, String idResource, String typeResource, UserConnectorObj request);
+    UserConnectorResponse updateResource(String id, String idResource, String typeResource, 
+                                                        UserConnectorRequest request);
 
     /**
      * Create user by id user connector.
@@ -45,7 +45,7 @@ public interface UserConnectorPort {
      * @param request the user to add
      * @return the user connector create response
      */
-    UserConnectorResponse createUser(UserConnectorObj request);
+    UserConnectorResponse createUser(UserConnectorRequest request);
 
     /**
      * Delete user by id user connector delete response.
