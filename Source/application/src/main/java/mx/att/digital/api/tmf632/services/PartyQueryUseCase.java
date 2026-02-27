@@ -131,7 +131,6 @@ public class PartyQueryUseCase implements PartyQueryPort {
           UserSCIM2 userSCIM2;
           // TODO User UserConnector
 
-            // TODO <VALIDAR CON ARQ> condicion para identificar si se invoca por id o por userName
             // 1. Busqueda en SCIM2
             if(id.length() > 30){
                 userSCIM2 = customSCIM2.retrieveUserInfoById(id);
@@ -149,9 +148,6 @@ public class PartyQueryUseCase implements PartyQueryPort {
             individual.setFullName(userSCIM2.getFirstName() + " " + userSCIM2.getLastName());
             // no encontrado en CIAM - ciam.accountStatus
             individual.setStatus("");
-
-            //TODO Foto de perfil
-            //TODO set userConnector
 
           return individual;
           }

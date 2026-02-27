@@ -25,7 +25,8 @@ public class TMF632CharacteristicsUtil {
     List<AbstractCharacteristicDomain> buildPartyCharacteristicRequest(IndividualTMF632 individualTMF632){
         List<AbstractCharacteristicDomain> partyCharacteristics = new ArrayList<>();
         for(AbstractPartyCharacteristicRequest ach : individualTMF632.getPartyCharacteristic()){
-            if("avatarPicture".equals(ach.getName())){
+            if("avatarPicture".equals(ach.getName()) ||
+                "password".equals(ach.getName())){
                 StringCharacteristicDomain strChar = new StringCharacteristicDomain();
                 strChar.setName(ach.getName());
                 strChar.setType(ach.getType());

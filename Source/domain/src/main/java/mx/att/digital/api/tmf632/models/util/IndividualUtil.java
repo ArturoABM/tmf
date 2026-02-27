@@ -43,23 +43,17 @@ public class IndividualUtil {
            individual.setBaseType("Party");
            individual.setId(userSCIM2.getUserId());
            individual.setGivenName(userSCIM2.getFirstName());
-           // TODO revisar campo con ARQ [ciam.user.profileName]
+           // TODO [user-connector.user.profile.alias
            individual.setPreferredGivenName("PreferedName");
            individual.setFamilyName(userSCIM2.getLastName());
            individual.setFullName(userSCIM2.getFirstName() + " " + userSCIM2.getLastName());
-           // TODO revisar campo con ARQ [ciam.accountStatus]
-           if(userConnector != null){
-              individual.setStatus(userConnector.getIsActive() ? "active":"inactive");
-           } else{
-               individual.setStatus("active");
-           }
 
              //TODO no viene el atributo en la respuesta de UserConnector
              // [user-connector.user.profile.birthDay]
              
            individual.setBirthDate(generarFechaAleatoria());
            individual.setContactMedium(buildListContactMediumDomain(userConnector));
-           individual.setPartyCharacteristic(buildPartyCharacteristic(userConnector, userSCIM2.getUrlPhoto()));
+           individual.setPartyCharacteristic(buildPartyCharacteristic(userConnector, userSCIM2));
 
           return individual;
   }
@@ -124,16 +118,25 @@ public class IndividualUtil {
    * @param urlPhoto
    * @return List<AbstractCharacteristicDomain>
    */
-  private List<AbstractCharacteristicDomain> buildPartyCharacteristic(UserConnector userConnector, String urlPhoto){
+  private List<AbstractCharacteristicDomain> buildPartyCharacteristic(UserConnector userConnector, UserSCIM2 userSCIM2){
           List<AbstractCharacteristicDomain> partyCharacteristics = new ArrayList<>();
 
-          if(urlPhoto != null){
+          if(userSCIM2.getUrlPhoto() != null){
              StringCharacteristicDomain strAvatar = new StringCharacteristicDomain();
              strAvatar.setType("StringCharacteristic");
              strAvatar.setValueType("string");
              strAvatar.setName("avatarPicture");
-             strAvatar.setValue(urlPhoto);
+             strAvatar.setValue(userSCIM2.getUrlPhoto());
              partyCharacteristics.add(strAvatar);
+          }
+
+          if(userSCIM2.getPassword() != null){
+             StringCharacteristicDomain strPwd = new StringCharacteristicDomain();
+             strPwd.setType("StringCharacteristic");
+             strPwd.setValueType("string");
+             strPwd.setName("password");
+             strPwd.setValue(userSCIM2.getPassword());
+             partyCharacteristics.add(strPwd);
           }
 
           if(userConnector != null){

@@ -11,6 +11,7 @@ import org.springframework.util.StringUtils;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import mx.att.digital.api.tmf632.connectors.UserConnectorClient;
 import mx.att.digital.api.tmf632.models.AbstractCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.AddressUserConnector;
 import mx.att.digital.api.tmf632.models.ConsentArrayCharacteristicsDomain;
@@ -28,6 +29,7 @@ import mx.att.digital.api.tmf632.models.RemoveCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.RemoveDomain;
 import mx.att.digital.api.tmf632.models.RemoveItemDomain;
 import mx.att.digital.api.tmf632.models.StringArrayCharacteristicDomain;
+import mx.att.digital.api.tmf632.models.StringCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.UserConnector;
 import mx.att.digital.api.tmf632.models.UserConnectorMock;
 import mx.att.digital.api.tmf632.models.UserConnectorRequest;
@@ -218,8 +220,10 @@ public class PartyQueryUseCase implements PartyQueryPort {
          individual.setId(resp.getUserId());
          individual.setStatus("inactive");
       }
+      // Se elimina en DB - userConnector
+      UserConnectorResponse userConnResp = userConnectorClient.deleteUser(id);
+      log.error("User-Connector Response:: " + userConnResp );
 
-      //TODO UserConnector
       return individual;
   }
 
@@ -476,7 +480,6 @@ public class PartyQueryUseCase implements PartyQueryPort {
             userConnResp = userConnectorClient.updateUser(id, userRequest);
         }
 
-        //TODO ELIMINAR EN contactMedium
          log.error("Lista de elementos a borrar:: " + lstIdsForRemove);
          if(!lstIdsForRemove.isEmpty()){
             for(Map<String, String> map : lstIdsForRemove){

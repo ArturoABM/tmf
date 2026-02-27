@@ -55,7 +55,8 @@ public class CharacteristicsUtil {
                                                       (IndividualNewDomain individualDomain){
         List<AbstractPartyCharacteristicRequest> partyCharacteristics = new ArrayList<>();
         for(AbstractCharacteristicDomain chDomain : individualDomain.getPartyCharacteristic()){
-            if("avatarPicture".equals(chDomain.getName())){
+            if("avatarPicture".equals(chDomain.getName()) ||
+               "password".equals(chDomain.getName())){
                 StringCharacteristic strChar = new StringCharacteristic();
                 strChar.setName(chDomain.getName());
                 strChar.setType(chDomain.getType());

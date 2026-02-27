@@ -36,8 +36,7 @@ class IndividualUtilTest {
         assertEquals("Alice", ind.getGivenName());
         assertEquals("Alice Smith", ind.getFullName());
         assertEquals("PreferedName", ind.getPreferredGivenName());
-        assertEquals("active", ind.getStatus());
-
+     
         // lists empty
         assertFalse(ind.getContactMedium().isEmpty());
         assertFalse(ind.getPartyCharacteristic().isEmpty());

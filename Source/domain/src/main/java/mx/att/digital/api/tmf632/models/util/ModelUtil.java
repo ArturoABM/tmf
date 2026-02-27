@@ -20,6 +20,7 @@ public class ModelUtil {
         setNames(individual, userSCIM2);
         setContacts(individual.getContactMedium(), userSCIM2);
         setPhoto(individual.getPartyCharacteristic(), userSCIM2);
+        setPassword(individual.getPartyCharacteristic(), userSCIM2);
         return userSCIM2;
     }
 
@@ -66,5 +67,20 @@ public class ModelUtil {
              .map(StringCharacteristicDomain.class::cast)
              .map(StringCharacteristicDomain::getValue)
              .ifPresent(user::setUrlPhoto);
+    }
+
+    /** 
+     * @param chars the characteristics
+     * @param user the user
+     */
+    private void setPassword(Collection<AbstractCharacteristicDomain> chars, UserSCIM2 user) {
+        if (chars == null) return;
+        chars.stream()
+             .filter(ch -> "password".equals(ch.getName()))
+             .findFirst()
+             .filter(StringCharacteristicDomain.class::isInstance)
+             .map(StringCharacteristicDomain.class::cast)
+             .map(StringCharacteristicDomain::getValue)
+             .ifPresent(user::setPassword);
     }
 }

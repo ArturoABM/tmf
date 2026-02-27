@@ -9,6 +9,7 @@ import lombok.Data;
 public class UserSCIM2 {
 
     private String userId;
+    private String password;
     private String userName;
     private String firstName;
     private String lastName;
