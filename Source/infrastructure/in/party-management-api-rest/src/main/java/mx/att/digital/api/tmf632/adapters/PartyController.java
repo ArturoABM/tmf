@@ -139,7 +139,7 @@ public class PartyController {
      * @param role app from is calling
      * @return the response entity
      */
-    @PostMapping("/individual")
+  @PostMapping("/individual")
   public ResponseEntity<?> createIndividual(@RequestBody IndividualTMF632 individual, @RequestParam String role) {
     log.info("[CONTROLLER] 📥 CREATE /individual/{}", individual);
     log.info("[CONTROLLER] 🔍 PartyQueryPort class: {}", queryPort.getClass().getName());
@@ -149,12 +149,10 @@ public class PartyController {
                                    queryPort != null ? queryPort.getClass().getSimpleName() : "NULL");
 
 
-      // TODO MOCK
-         individual.setFullName(individual.getGivenName() + " " + individual.getFamilyName());     
-         individual.setStatus("active");                        
-         individual.setId("0bf1cbc9-0e00-455e-8a48-6f6c6e8bf0d8");
-         individual.setHref("/partyManagement/v5/individual/0bf1cbc9-0e00-455e-8a48-6f6c6e8bf0d8");
-      return ResponseEntity.ok(individual);
+    IndividualNewDomain individualDomain = queryPort.createUser(role,
+                                               responseAdapter. individualTMF632toIndividualDomain(individual));
+
+      return ResponseEntity.ok(individualDomain);
   }
 
   /**

@@ -1,9 +1,13 @@
 package mx.att.digital.api.tmf632.services;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
@@ -11,7 +15,6 @@ import org.springframework.util.StringUtils;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import mx.att.digital.api.tmf632.connectors.UserConnectorClient;
 import mx.att.digital.api.tmf632.models.AbstractCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.AddressUserConnector;
 import mx.att.digital.api.tmf632.models.ConsentArrayCharacteristicsDomain;
@@ -21,6 +24,10 @@ import mx.att.digital.api.tmf632.models.ContactArrayCharacteristicsDomain;
 import mx.att.digital.api.tmf632.models.ContactDomain;
 import mx.att.digital.api.tmf632.models.ContactMediumDomain;
 import mx.att.digital.api.tmf632.models.ContactUserConnector;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CIAMReference;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomCIAMAddUserRequest;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomSCIM2GetResponse;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
@@ -30,8 +37,14 @@ import mx.att.digital.api.tmf632.models.RemoveDomain;
 import mx.att.digital.api.tmf632.models.RemoveItemDomain;
 import mx.att.digital.api.tmf632.models.StringArrayCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.StringCharacteristicDomain;
+import mx.att.digital.api.tmf632.models.TMF629CustomRequest;
 import mx.att.digital.api.tmf632.models.UserConnector;
-import mx.att.digital.api.tmf632.models.UserConnectorMock;
+import mx.att.digital.api.tmf632.models.UserConnectorAddress.UserConnectorAdd;
+import mx.att.digital.api.tmf632.models.UserConnectorAddress.UserConnectorAddressObj;
+import mx.att.digital.api.tmf632.models.UserConnectorConsents.UserConnectorCons;
+import mx.att.digital.api.tmf632.models.UserConnectorConsents.UserConnectorConsentsObj;
+import mx.att.digital.api.tmf632.models.UserConnectorContacts.UserConnectorCont;
+import mx.att.digital.api.tmf632.models.UserConnectorContacts.UserConnectorContactsObj;
 import mx.att.digital.api.tmf632.models.UserConnectorRequest;
 import mx.att.digital.api.tmf632.models.UserConnectorResponse;
 import mx.att.digital.api.tmf632.models.util.IndividualUtil;
@@ -42,6 +55,7 @@ import mx.att.digital.api.tmf632.ports.in.PartyQueryPort;
 import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
+import mx.att.digital.api.tmf632.ports.out.TMF629CustomerConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
 
 /**
@@ -59,6 +73,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
   private final PostpaidConnectorPort postpaid;
   private final CustomSCIM2ConnectorPort customSCIM2Client;
   private final UserConnectorPort userConnectorClient;
+  private final TMF629CustomerConnectorPort tmf629Port;
 
   @Override
   public IndividualDomain retrieveIndividual(String id, String segment) {
@@ -226,24 +241,6 @@ public class PartyQueryUseCase implements PartyQueryPort {
 
       return individual;
   }
-
-  @Override
-  public IndividualNewDomain createUser(String id, IndividualNewDomain individualRequest){
-        UserConnector userConnector = new UserConnectorMock().getUserById().getUser();
-        UserSCIM2 userCIM2 = new UserSCIM2();
-             userCIM2.setEmail("a@a.com");
-             userCIM2.setConsent("S");
-             userCIM2.setFirstName("FirstName");
-             userCIM2.setLastName("LastName");
-             userCIM2.setNumberConsents("1");
-             userCIM2.setPhone("5534903378");
-             userCIM2.setIsAdmin("false");
-             userCIM2.setUserId("1111f23f-40bb-4e38-922e-f54669111b71");
-             userCIM2.setUrlPhoto("https://[nombre-bucket].s3.[región].amazonaws.com/[nombre-objetos]");
-        IndividualUtil utilInd = new IndividualUtil();
-        return utilInd.buildIndividualDomain(userCIM2, userConnector);
-  }
-
 
   @Override
   public IndividualNewDomain updateUser(String id, IndividualNewDomain individualNewDomain){
@@ -516,4 +513,228 @@ public class PartyQueryUseCase implements PartyQueryPort {
              }          
           return false;
   }
+
+@Override
+    public IndividualNewDomain createUser(String role, IndividualNewDomain request){
+            
+        IndividualNewDomain tmf632Response = request;
+        //3.user-connector - Create in DB
+        // Conditionals for characteristics(address, contacts, consents)
+        if(request.getId() != null && !request.getId().isBlank()){
+            
+            // 3.2 - address
+            List<AddressUserConnector> addresses = getAddressUser(request);
+            if(addresses != null && !addresses.isEmpty()){
+                UserConnectorAddressObj userConnectorAddressRequest = 
+                                     new UserConnectorAddressObj(new UserConnectorAdd(request.getId(), addresses));
+                UserConnectorResponse addressesUserResponse = 
+                                      userConnectorClient.addAddressUser(userConnectorAddressRequest);
+            }
+            
+            // 3.3 - consents
+            List<ConsentUserConnector> consents = getConsentsUser(request);
+            if(consents != null && !consents.isEmpty()){
+                UserConnectorConsentsObj userConnectorConsentsRequest = 
+                                    new UserConnectorConsentsObj(new UserConnectorCons(request.getId(), consents));
+                UserConnectorResponse consentsUserResponse = 
+                                      userConnectorClient.addConsentsUser(userConnectorConsentsRequest);
+            }
+            
+            // 3.4 - contacts
+            List<ContactUserConnector> lstContactsUser  = getContactsUser(request);
+            if(lstContactsUser != null && !lstContactsUser.isEmpty()){
+                UserConnectorContactsObj userConnectorContactsRequest = 
+                                 new UserConnectorContactsObj(new UserConnectorCont(request.getId(), lstContactsUser));
+                UserConnectorResponse contactsUserResponse = 
+                                 userConnectorClient.addContactsUser(userConnectorContactsRequest);
+            }
+            
+        } else {
+            // 1.CIAM - creacion / rollback
+            CustomCIAMAddUserRequest ciamRequest = getCIAMRequest(request);
+            CustomSCIM2GetResponse ciamResponse = customSCIM2Client.addUser(ciamRequest);
+            // 2.TMF629
+            //List<TMF629CustomResponse> tmf629CustomResponses = 
+            tmf629Port.addUser(getTMF629Request(request), ciamResponse.user().phone());
+            
+            // TODO FALTA VALIDACIÓN DE DEN PARA CONTINUAR
+            // TODO HACER ROLLBACK CUANDO FALLE 629 Y USER_CONNECTOR
+            //3.user-connector - Create in DB
+            String now = OffsetDateTime.now().toString();
+            UserConnectorRequest userConnectorRequest = new UserConnectorRequest(
+                new UserConnector(
+                    ciamResponse.user().userId(), 
+                    ciamRequest.user().phone(),
+                    ciamRequest.user().email(), 
+                    false,
+                    new ArrayList<String>(),
+                    false,
+                    true,
+                    now,
+                    now,
+                    getAddressUser(request), 
+                    getConsentsUser(request),
+                    getContactsUser(request)
+                )
+            );
+            
+            UserConnectorResponse userConnectorResponse = userConnectorClient.createUser(userConnectorRequest);
+            tmf632Response.setId(ciamResponse.user().userId());
+        }
+        
+        return tmf632Response;
+    }
+
+    
+
+    private List<AddressUserConnector> getAddressUser(IndividualNewDomain request) {
+
+        String now = OffsetDateTime.now().toString();
+
+        return Optional.ofNullable(request.getContactMedium())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(cm -> "GeographicAddressContactMedium".equals(cm.getType()))
+                .map(cm -> new AddressUserConnector(
+                        cm.getId(),                                      // addressId
+                        cm.getPostCode(),                                // postalCode
+                        cm.getMediumCharacteristic() != null 
+                            ? cm.getMediumCharacteristic().getNeighborhood()
+                            : null,
+                        cm.getCity(),                                    // state (modelo actual)
+                        cm.getMediumCharacteristic() != null 
+                            ? cm.getMediumCharacteristic().getMunicipality()
+                            : null,
+                        cm.getStreet1(),                                  // streetAndNumber
+                        cm.getMediumCharacteristic() != null 
+                            ? cm.getMediumCharacteristic().getReference()
+                            : null,
+                        Boolean.TRUE,                                     // isActive
+                        now,
+                        now
+                ))
+                .toList();
+    }
+
+    private List<ConsentUserConnector> getConsentsUser(IndividualNewDomain request) {
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        return Optional.ofNullable(request.getPartyCharacteristic())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(ConsentArrayCharacteristicsDomain.class::isInstance)
+                .map(ConsentArrayCharacteristicsDomain.class::cast)
+                .filter(c -> "consents".equals(c.getName()))
+                .map(ConsentArrayCharacteristicsDomain::getValue)
+                .filter(Objects::nonNull)
+                .flatMap(List::stream) // Stream<ConsentDomain>
+                .map(consent -> new ConsentUserConnector(
+                        consent.getConsentId(),
+                        consent.getConsentType(),
+                        consent.getStatus(),
+                        now.toString(),
+                        now.toString()
+                ))
+                .toList();
+    }
+
+    private List<ContactUserConnector> getContactsUser(IndividualNewDomain request) {
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        return Optional.ofNullable(request.getPartyCharacteristic())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(ContactArrayCharacteristicsDomain.class::isInstance)
+                .map(ContactArrayCharacteristicsDomain.class::cast)
+                .filter(c -> "contacts".equals(c.getName()))
+                .map(ContactArrayCharacteristicsDomain::getValue)
+                .filter(Objects::nonNull)
+                .flatMap(List::stream) // Stream<ContactDomain>
+                .map(contact -> new ContactUserConnector(
+                        contact.getContactId(),
+                        contact.getAlias(),
+                        contact.getContactPhone(),
+                        Boolean.TRUE.equals(contact.getIsActive()),
+                        now.toString(),
+                        now.toString()
+                ))
+                .toList();
+    }
+
+    private List<TMF629CustomRequest> getTMF629Request(IndividualNewDomain individualRequest){
+        TMF629CustomRequest tmf629Request = new TMF629CustomRequest();
+        tmf629Request.setBaseType(individualRequest.getBaseType());
+        List<TMF629CustomRequest> lstTMF629Request = new ArrayList<>();
+        lstTMF629Request.add(tmf629Request);
+        
+        return lstTMF629Request;
+    }
+
+    private CustomCIAMAddUserRequest getCIAMRequest(IndividualNewDomain tmf632Request){
+        String email = Optional.ofNullable(tmf632Request.getContactMedium())
+        .orElse(Collections.emptyList())
+        .stream()
+        .filter(cm -> "EmailContactMedium".equals(cm.getType()))
+        .map(ContactMediumDomain::getEmailAddress)
+        .findFirst()
+        .orElse(null);
+
+        String phone = Optional.ofNullable(tmf632Request.getContactMedium())
+        .orElse(Collections.emptyList())
+        .stream()
+        .filter(cm -> "PhoneContactMedium".equals(cm.getType()))
+        .map(ContactMediumDomain::getPhoneNumber)
+        .findFirst()
+        .orElse(null);
+        
+        String urlPhoto = Optional.ofNullable(tmf632Request.getPartyCharacteristic())
+        .orElse(Collections.emptyList())
+        .stream()
+        .filter(StringCharacteristicDomain.class::isInstance)
+        .map(StringCharacteristicDomain.class::cast)
+        .filter(sc -> "avatarPicture".equals(sc.getName()))
+        .map(StringCharacteristicDomain::getValue)
+        .findFirst()
+        .orElse(null);
+
+        String password = Optional.ofNullable(tmf632Request.getPartyCharacteristic())
+        .orElse(Collections.emptyList())
+        .stream()
+        .filter(StringCharacteristicDomain.class::isInstance)
+        .map(StringCharacteristicDomain.class::cast)
+        .filter(sc -> "password".equals(sc.getName()))
+        .map(StringCharacteristicDomain::getValue)
+        .findFirst()
+        .orElse(null);
+
+        int consentCount = Optional.ofNullable(tmf632Request.getPartyCharacteristic())
+        .orElse(Collections.emptyList())
+        .stream()
+        .filter(ConsentArrayCharacteristicsDomain.class::isInstance)
+        .map(ConsentArrayCharacteristicsDomain.class::cast)
+        .map(ConsentArrayCharacteristicsDomain::getValue)
+        .filter(Objects::nonNull)
+        .mapToInt(List::size)
+        .findFirst()
+        .orElse(0);
+        
+        return new CustomCIAMAddUserRequest(
+            new CIAMReference("ADBILBAO"),
+            new UserCIM2(
+                null, 
+                email, 
+                tmf632Request.getGivenName(), 
+                tmf632Request.getFamilyName(),
+                email,
+                phone,
+                "S",
+                urlPhoto,
+                consentCount+"",
+                "false",
+                password)
+            );
+        
+    }
 }    

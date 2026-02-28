@@ -7,6 +7,8 @@ import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.TokenRecord.Token;
 import mx.att.digital.api.tmf632.models.UserSCIM2;
 import mx.att.digital.api.tmf632.models.UserSCIM2Delete;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomCIAMAddUserRequest;
+import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomSCIM2GetResponse;
 import mx.att.digital.api.tmf632.models.DeleteSCIM2Response;
 import mx.att.digital.api.tmf632.models.Reference;
 import mx.att.digital.api.tmf632.models.SCIM2Response;
@@ -233,6 +235,40 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
         String auth = username + ":" + password;
         byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
         return "Basic " + new String(encodedAuth);
+    }
+
+    @Override
+    public CustomSCIM2GetResponse addUser(CustomCIAMAddUserRequest request) {
+        log.info("[" + request.user().userName() + "][CustomSCIM2] Calling CustomSCIM2 service create User URL={} id={}", 
+                      baseUrl, request.user());
+
+        try {
+             getValidToken();
+
+            HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.setBearerAuth(validToken.access_token());
+
+            HttpEntity<String> entity = new HttpEntity<>(mapper.writeValueAsString(request), headers);
+
+            String urlCustomSCIM2 = baseUrl;
+            
+            ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.POST, 
+                                                entity, String.class);
+            
+            log.info("[" + request.user().userName()+ "][CustomSCIM2] Calling CustomSCIM2 service " +
+                                                            "createUser " + respEntity.getBody());
+
+            CustomSCIM2GetResponse resp = mapper.readValue(respEntity.getBody(), CustomSCIM2GetResponse.class); 
+            
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[" + request.user().userName() + "][CustomSCIM2] Error calling createUser url={} id={}", baseUrl, request.user().userName(), e);
+            throw new ConnectorRequestException(
+                "Failed to create individual from CustomSCIM2 connector",
+                "url=" + baseUrl + ", id=" + request.user().userName(), e );
+        }
     }
 
 }

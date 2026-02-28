@@ -16,6 +16,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnectorAddress.UserConnectorAddressObj;
+import mx.att.digital.api.tmf632.models.UserConnectorConsents.UserConnectorConsentsObj;
+import mx.att.digital.api.tmf632.models.UserConnectorContacts.UserConnectorContactsObj;
 import mx.att.digital.api.tmf632.models.UserConnectorRequest;
 import mx.att.digital.api.tmf632.models.UserConnectorResponse;
 import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
@@ -254,6 +257,90 @@ public class UserConnectorClient implements UserConnectorPort{
         String auth = username + ":" + password;
         byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
         return "Basic " + new String(encodedAuth);
+    }
+
+    @Override
+    public  UserConnectorResponse addContactsUser(UserConnectorContactsObj request){
+        log.info("[{}] [UserConnector] Calling UserConnector service createContacts URL={}", 
+                request.user().userId(), baseUrl);
+        try {
+
+            HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.set("Authorization", createBasicAuthHeader());
+            HttpEntity<String> entity = new HttpEntity<>(mapper.writeValueAsString(request), headers);
+            String contactsURL = baseUrl + "/" + request.user().userId() + "/contacts";
+            ResponseEntity<String> respEntity = restTemplate632.exchange(contactsURL,
+                                                HttpMethod.POST, entity, String.class);
+            
+            log.error("RESPUESTA POST:::: {}", respEntity.getBody());
+
+            return mapper.readValue(respEntity.getBody(), UserConnectorResponse.class); 
+
+        } catch (Exception e) {
+            log.error("[{}] [UserConnector]  Error calling user connector url={}", 
+                      request.user().userId(), baseUrl, e);
+            throw new ConnectorRequestException(
+                "Failed to createUser from UserConnector ",
+                "url=" + baseUrl, e );
+        }
+    }
+
+    @Override
+    public  UserConnectorResponse addConsentsUser(UserConnectorConsentsObj request){
+        log.info("[{}] [UserConnector] Calling UserConnector service createConsents URL={}", 
+                request.user().userId(), baseUrl);
+        try {
+
+            HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.set("Authorization", createBasicAuthHeader());
+              
+            HttpEntity<String> entity = new HttpEntity<>(mapper.writeValueAsString(request), headers);
+            String consentsURL = baseUrl + "/" + request.user().userId() + "/consents";
+            ResponseEntity<String> respEntity = restTemplate632.exchange(consentsURL,
+                                                HttpMethod.POST, entity, String.class);
+            
+            log.error("RESPUESTA POST:::: {}", respEntity.getBody());
+
+            return mapper.readValue(respEntity.getBody(), UserConnectorResponse.class); 
+
+        } catch (Exception e) {
+            log.error("[{}] [UserConnector]  Error calling user connector url={}", 
+                      request.user().userId(), baseUrl, e);
+            throw new ConnectorRequestException(
+                "Failed to createUser from UserConnector ",
+                "url=" + baseUrl, e );
+        }
+    }
+
+    @Override
+    public  UserConnectorResponse addAddressUser(UserConnectorAddressObj request){
+        log.info("[{}] [UserConnector] Calling UserConnector service createAddress URL={}", 
+                request.user().userId(), baseUrl);
+        try {
+
+            HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.set("Authorization", createBasicAuthHeader());
+            
+            String addressURL = baseUrl + "/" + request.user().userId() + "/addresses";
+            HttpEntity<String> entity = new HttpEntity<>(mapper.writeValueAsString(request), headers);
+
+            ResponseEntity<String> respEntity = restTemplate632.exchange(addressURL,
+                                                HttpMethod.POST, entity, String.class);
+            
+            log.error("RESPUESTA POST:::: {}", respEntity.getBody());
+
+            return mapper.readValue(respEntity.getBody(), UserConnectorResponse.class); 
+
+        } catch (Exception e) {
+            log.error("[{}] [UserConnector]  Error calling user connector url={}", 
+                      request.user().userId(), baseUrl, e);
+            throw new ConnectorRequestException(
+                "Failed to createUser from UserConnector ",
+                "url=" + baseUrl, e );
+        }
     }
 
 }

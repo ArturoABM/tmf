@@ -1,6 +1,9 @@
 package mx.att.digital.api.tmf632.ports.out;
 
 import mx.att.digital.api.tmf632.models.UserConnector;
+import mx.att.digital.api.tmf632.models.UserConnectorAddress.UserConnectorAddressObj;
+import mx.att.digital.api.tmf632.models.UserConnectorConsents.UserConnectorConsentsObj;
+import mx.att.digital.api.tmf632.models.UserConnectorContacts.UserConnectorContactsObj;
 import mx.att.digital.api.tmf632.models.UserConnectorRequest;
 import mx.att.digital.api.tmf632.models.UserConnectorResponse;
 
@@ -64,5 +67,26 @@ public interface UserConnectorPort {
      * @return the user connector delete response
      */
     UserConnectorResponse deleteResource(String id, String idResource, String typeResource);
+
+    /**
+     * Add Contacts for User in User Connector
+     * @param contacts
+     * @return UserConnectorResponse
+     */
+    UserConnectorResponse addContactsUser(UserConnectorContactsObj contacts);
+
+    /**
+     * Add Consents for User in User Connector
+     * @param consents
+     * @return UserConnectorResponse
+     */
+    UserConnectorResponse addConsentsUser(UserConnectorConsentsObj consents);
+
+    /**
+     * Add Addresses for User in User Connector
+     * @param addresses
+     * @return UserConnectorResponse
+     */
+    UserConnectorResponse addAddressUser(UserConnectorAddressObj addresses);
 
 }
