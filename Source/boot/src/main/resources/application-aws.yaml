@@ -20,34 +20,37 @@ tmf632:
 
   # Conector TMF632 Party
   party:
-    base-url: https://coremgmtdev.pre-prod.mx.att.com/ms-api-tmf632-party-mgt
+    base-url: https://coremgmtqa.pre-prod.mx.att.com/ms-api-tmf632-party-mgt
 
   # Conector Prepaid
   customer-prepaid:
-    base-url: https://coremgmtdev.pre-prod.mx.att.com/customer-prepaid-connector
+    base-url: https://coremgmtqa.pre-prod.mx.att.com/customer-prepaid-connector
     path: /v1/customer
     username: admin
     password: admin123
 
   # Conector Postpaid
   customer-postpaid:
-    base-url: https://coremgmtdev.pre-prod.mx.att.com/customer-pospaid-connector
+    base-url: https://coremgmtqa.pre-prod.mx.att.com/customer-pospaid-connector
     path: /v1/customer
     username: userCustomerPods
     password: Pa55w0rd123
 
   # Token wso2 
   wso2-token:
-    base-url: https://cp-dev.pre-prod.mx.att.com/oauth2/token
-    username: 59QZeI4vYK97ZMDMuWJFMqlM2rAa
-    password: RWYoBcjMF_URk0G0mgESf6UjNTMa
+    base-url: https://cp-qa.pre-prod.mx.att.com/oauth2/token
+    username: XJHt4b7insqnh0OVieFEFi6fqIka
+    password: 4Z7VoNdvULxAIx04AwEjBMkBspIa
  
   # Conector CustomSCIM2 
   ciam2:
-    base-url: https://gateway-dev-ext.pre-prod.mx.att.com/customscim2/1.0.0/Users
+    base-url: https://gateway-qa-ext.pre-prod.mx.att.com/customscim2/1.0.0/Users
 
   # UserConnector
   user-connector:
     base-url: https://coremgmtdev.pre-prod.mx.att.com/user-connector/users
     username: userConnectorDynamo
     password: Pa55wordU5erDynam0
+
+  tmf629-connector:
+    base-url: https://coremgmtqa.pre-prod.mx.att.com/ms-api-tmf629-cust-mgt/v5/customer
