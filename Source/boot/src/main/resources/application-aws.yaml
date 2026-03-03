@@ -20,18 +20,18 @@ tmf632:
 
   # Conector TMF632 Party
   party:
-    base-url: https://coremgmtqa.pre-prod.mx.att.com/ms-api-tmf632-party-mgt
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/ms-api-tmf632-party-mgt
 
   # Conector Prepaid
   customer-prepaid:
-    base-url: https://coremgmtqa.pre-prod.mx.att.com/customer-prepaid-connector
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/customer-prepaid-connector
     path: /v1/customer
     username: admin
     password: admin123
 
   # Conector Postpaid
   customer-postpaid:
-    base-url: https://coremgmtqa.pre-prod.mx.att.com/customer-pospaid-connector
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/customer-pospaid-connector
     path: /v1/customer
     username: userCustomerPods
     password: Pa55w0rd123
@@ -53,4 +53,4 @@ tmf632:
     password: Pa55wordU5erDynam0
 
   tmf629-connector:
-    base-url: https://coremgmtqa.pre-prod.mx.att.com/ms-api-tmf629-cust-mgt/v5/customer
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/ms-api-tmf629-cust-mgt/v5/customer

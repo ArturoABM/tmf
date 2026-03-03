@@ -21,25 +21,25 @@ tmf632:
     trust-store-password: changeit
     trust-store-type: JKS
   
-  # Conector TMF632 Party
+  # Conector TMF632 Party (NUEVO)
   party:
-    base-url: https://coremgmtqa.pre-prod.mx.att.com/ms-api-tmf632-party-mgt
-
-  # Conector Prepaid
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/ms-api-tmf632-party-mgt
+  
+  # Conector Prepaid (ACTIVO)
   customer-prepaid:
-    base-url: https://coremgmtqa.pre-prod.mx.att.com/customer-prepaid-connector
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/customer-prepaid-connector
     path: /v1/customer
     username: admin
     password: admin123
 
-  # Conector Postpaid
+  # Conector Postpaid (NUEVO - CON CURL VERIFICADA)
   customer-postpaid:
-    base-url: https://coremgmtqa.pre-prod.mx.att.com/customer-pospaid-connector
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/customer-pospaid-connector
     path: /v1/customer
     username: userCustomerPods
     password: Pa55w0rd123
 
-  # Token wso2 
+ # Token wso2 
   wso2-token:
     base-url: https://cp-qa.pre-prod.mx.att.com/oauth2/token
     username: XJHt4b7insqnh0OVieFEFi6fqIka
@@ -48,7 +48,7 @@ tmf632:
   # Conector CustomSCIM2 
   ciam2:
     base-url: https://gateway-qa-ext.pre-prod.mx.att.com/customscim2/1.0.0/Users
-
+    
   # UserConnector
   user-connector:
     base-url: https://coremgmtdev.pre-prod.mx.att.com/user-connector/users
@@ -56,7 +56,7 @@ tmf632:
     password: Pa55wordU5erDynam0
 
   tmf629-connector:
-    base-url: https://coremgmtqa.pre-prod.mx.att.com/ms-api-tmf629-cust-mgt/v5/customer
+    base-url: https://coremgmtdev.pre-prod.mx.att.com/ms-api-tmf629-cust-mgt/v5/customer
     
 # Configuración de Springdoc para Swagger/OpenAPI
 springdoc:
