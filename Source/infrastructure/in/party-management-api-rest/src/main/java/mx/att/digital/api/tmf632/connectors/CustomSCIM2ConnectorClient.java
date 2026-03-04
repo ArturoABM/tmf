@@ -165,7 +165,7 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
         } catch (Exception e) {
             log.error("[" + id + "][CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, e);
             throw new ConnectorRequestException(
-                "Failed to retrieve individual from CustomSCIM2 connector",
+                "Failed to delete user from CustomSCIM2 connector",
                 "url=" + baseUrl + ", id=" + id, e );
         }
     }

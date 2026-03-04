@@ -186,10 +186,8 @@ public class UserConnectorClient implements UserConnectorPort{
         } catch (Exception e) {
             log.error("[{}] [UserConnector]  Error calling user connector url={}", 
                       request.getUser().getUserId(), baseUrl, e);
-            throw new ConnectorRequestException(
-                "Failed to createUser from UserConnector ",
-                "url=" + baseUrl, e );
         }
+        return null;
     }
 
     @Override

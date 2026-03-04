@@ -8,13 +8,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import mx.att.digital.api.tmf632.error.exception.ValidationResponseException;
 import mx.att.digital.api.tmf632.models.AbstractCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.AddressUserConnector;
 import mx.att.digital.api.tmf632.models.ConsentArrayCharacteristicsDomain;
@@ -32,12 +35,14 @@ import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.models.PartialErrorDomain;
+import mx.att.digital.api.tmf632.models.ProfileUserConnector;
 import mx.att.digital.api.tmf632.models.RemoveCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.RemoveDomain;
 import mx.att.digital.api.tmf632.models.RemoveItemDomain;
 import mx.att.digital.api.tmf632.models.StringArrayCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.StringCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.TMF629CustomRequest;
+import mx.att.digital.api.tmf632.models.TMF629CustomResponse;
 import mx.att.digital.api.tmf632.models.UserConnector;
 import mx.att.digital.api.tmf632.models.UserConnectorAddress.UserConnectorAdd;
 import mx.att.digital.api.tmf632.models.UserConnectorAddress.UserConnectorAddressObj;
@@ -57,6 +62,7 @@ import mx.att.digital.api.tmf632.ports.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.TMF629CustomerConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
+import mx.att.digital.api.tmf632.models.TMF629CustomResponse.TMF629Characteristic;
 
 /**
  * Use case implementation for party query operations in the infrastructure layer.
@@ -74,6 +80,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
   private final CustomSCIM2ConnectorPort customSCIM2Client;
   private final UserConnectorPort userConnectorClient;
   private final TMF629CustomerConnectorPort tmf629Port;
+  private static final Set<String> ALLOWED_PAYMENT_CATEGORIES =
+                                   Set.of("prepago", "prepaid", "hybrid");
 
   @Override
   public IndividualDomain retrieveIndividual(String id, String segment) {
@@ -473,6 +481,16 @@ public class PartyQueryUseCase implements PartyQueryPort {
             }
 
             userRequest = new UserConnectorRequest();
+            
+            ProfileUserConnector profile = new ProfileUserConnector(); 
+            if(individualNewDomain.getBirthDate() != null){
+               
+               profile.setBirthDate(id);
+            }
+            if(individualNewDomain.getPreferredGivenName() != null){
+               profile.setAlias(individualNewDomain.getPreferredGivenName());
+            }
+            userConnector.setProfile(profile);
             userRequest.setUser(userConnector);
             userConnResp = userConnectorClient.updateUser(id, userRequest);
         }
@@ -514,74 +532,103 @@ public class PartyQueryUseCase implements PartyQueryPort {
           return false;
   }
 
+@SuppressWarnings("unused")
 @Override
     public IndividualNewDomain createUser(String role, IndividualNewDomain request){
-            
+           
         IndividualNewDomain tmf632Response = request;
         //3.user-connector - Create in DB
         // Conditionals for characteristics(address, contacts, consents)
         if(request.getId() != null && !request.getId().isBlank()){
-            
+           
             // 3.2 - address
             List<AddressUserConnector> addresses = getAddressUser(request);
             if(addresses != null && !addresses.isEmpty()){
-                UserConnectorAddressObj userConnectorAddressRequest = 
+                UserConnectorAddressObj userConnectorAddressRequest =
                                      new UserConnectorAddressObj(new UserConnectorAdd(request.getId(), addresses));
-                UserConnectorResponse addressesUserResponse = 
+                UserConnectorResponse addressesUserResponse =
                                       userConnectorClient.addAddressUser(userConnectorAddressRequest);
             }
-            
+           
             // 3.3 - consents
             List<ConsentUserConnector> consents = getConsentsUser(request);
             if(consents != null && !consents.isEmpty()){
-                UserConnectorConsentsObj userConnectorConsentsRequest = 
+                UserConnectorConsentsObj userConnectorConsentsRequest =
                                     new UserConnectorConsentsObj(new UserConnectorCons(request.getId(), consents));
-                UserConnectorResponse consentsUserResponse = 
+                UserConnectorResponse consentsUserResponse =
                                       userConnectorClient.addConsentsUser(userConnectorConsentsRequest);
             }
-            
+           
             // 3.4 - contacts
             List<ContactUserConnector> lstContactsUser  = getContactsUser(request);
             if(lstContactsUser != null && !lstContactsUser.isEmpty()){
-                UserConnectorContactsObj userConnectorContactsRequest = 
+                UserConnectorContactsObj userConnectorContactsRequest =
                                  new UserConnectorContactsObj(new UserConnectorCont(request.getId(), lstContactsUser));
-                UserConnectorResponse contactsUserResponse = 
+                UserConnectorResponse contactsUserResponse =
                                  userConnectorClient.addContactsUser(userConnectorContactsRequest);
             }
-            
+           
         } else {
             // 1.CIAM - creacion / rollback
             CustomCIAMAddUserRequest ciamRequest = getCIAMRequest(request);
             CustomSCIM2GetResponse ciamResponse = customSCIM2Client.addUser(ciamRequest);
             // 2.TMF629
-            //List<TMF629CustomResponse> tmf629CustomResponses = 
-            tmf629Port.addUser(getTMF629Request(request), ciamResponse.user().phone());
+            List<TMF629CustomResponse> tmf629CustomResponses = tmf629Port.addUser(getTMF629Request(request), 
+            ciamResponse.user().phone());
+
+            boolean tmf629IsEmpty=false;
+            if(tmf629CustomResponses != null){
+              tmf629IsEmpty = tmf629CustomResponses.get(0).getCharacteristic()==null;
+            }
             
-            // TODO FALTA VALIDACIÓN DE DEN PARA CONTINUAR
-            // TODO HACER ROLLBACK CUANDO FALLE 629 Y USER_CONNECTOR
+            /*tmf629CustomResponses.stream()
+                   .map(TMF629CustomResponse::getCharacteristic)
+                   .filter(Objects::nonNull)
+                   .anyMatch(list -> !list.isEmpty());*/
+            if(tmf629IsEmpty){
+                customSCIM2Client.deleteUserById(ciamResponse.user().userId());
+                throw new ValidationResponseException("01", "El msisdn no existe", "");
+               
+               
+            } else if(isValidPaymentCategory(tmf629CustomResponses)){
+                customSCIM2Client.deleteUserById(ciamResponse.user().userId());
+                throw new ValidationResponseException("01", "El msisdn no es valido para realizar recargas", "");
+            }
+ 
             //3.user-connector - Create in DB
             String now = OffsetDateTime.now().toString();
+
+            ProfileUserConnector profile = new ProfileUserConnector(request.getBirthDate(),
+                                                                   request.getPreferredGivenName());
             UserConnectorRequest userConnectorRequest = new UserConnectorRequest(
                 new UserConnector(
-                    ciamResponse.user().userId(), 
+                    ciamResponse.user().userId(),
                     ciamRequest.user().phone(),
-                    ciamRequest.user().email(), 
+                    ciamRequest.user().email(),
                     false,
                     new ArrayList<String>(),
                     false,
+                    profile, 
                     true,
                     now,
                     now,
-                    getAddressUser(request), 
+                    getAddressUser(request),
                     getConsentsUser(request),
                     getContactsUser(request)
                 )
             );
-            
+           
             UserConnectorResponse userConnectorResponse = userConnectorClient.createUser(userConnectorRequest);
-            tmf632Response.setId(ciamResponse.user().userId());
+
+            if(userConnectorResponse != null){
+              tmf632Response.setId(ciamResponse.user().userId());
+            }else{
+              // TODO ROLLBACK AL PRESENTARSE ERROR EN USER_CONNECTOR
+              customSCIM2Client.deleteUserById(ciamResponse.user().userId());
+              throw new ValidationResponseException("01", "El msisdn no existe", "");
+            }                  
         }
-        
+       
         return tmf632Response;
     }
 
@@ -736,5 +783,19 @@ public class PartyQueryUseCase implements PartyQueryPort {
                 password)
             );
         
+    }
+
+    private boolean isValidPaymentCategory(List<TMF629CustomResponse> response) {
+ 
+        return response.stream()
+                .flatMap(pr -> Optional.ofNullable(pr.getCharacteristic())
+                        .orElse(List.of())
+                        .stream())
+                .filter(c -> "Characteristic".equalsIgnoreCase(c.type()))
+                .filter(c -> "paymentCategory".equalsIgnoreCase(c.name()))
+                .map(TMF629Characteristic::valueType)
+                .filter(Objects::nonNull)
+                .map(String::toLowerCase)
+                .anyMatch(ALLOWED_PAYMENT_CATEGORIES::contains);
     }
 }    

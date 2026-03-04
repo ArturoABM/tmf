@@ -12,6 +12,7 @@ import mx.att.digital.api.tmf632.models.ContactUserConnector;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
+import mx.att.digital.api.tmf632.models.ProfileUserConnector;
 import mx.att.digital.api.tmf632.models.StringCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.TMF629CustomRequest;
 import mx.att.digital.api.tmf632.models.UserConnector;
@@ -303,14 +304,17 @@ public class PartyQueryUseCase implements PartyQueryPort {
             
             //3.user-connector - Create in DB
             String now = OffsetDateTime.now().toString();
+            ProfileUserConnector profile = new ProfileUserConnector(request.getBirthDate(),
+                                                                   request.getPreferredGivenName());
             UserConnectorRequest userConnectorRequest = new UserConnectorRequest(
                 new UserConnector(
-                    ciamRequest.user().userId(), 
+                    ciamResponse.user().userId(), 
                     ciamRequest.user().phone(),
                     ciamRequest.user().email(), 
                     false,
                     new ArrayList<String>(),
                     false,
+                    profile,
                     true,
                     now,
                     now,

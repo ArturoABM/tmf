@@ -50,8 +50,16 @@ public class IndividualUtil {
 
              //TODO no viene el atributo en la respuesta de UserConnector
              // [user-connector.user.profile.birthDay]
-             
-           individual.setBirthDate(generarFechaAleatoria());
+          /* if(userConnector.getProfile() != null){
+              if(userConnector.getProfile().getBirthDate() != null){
+                individual.setBirthDate(userConnector.getProfile().getBirthDate());
+              }
+
+              if(userConnector.getProfile().getAlias() != null){
+                individual.setBirthDate(userConnector.getProfile().getAlias());
+              }
+           }*/
+           
            individual.setContactMedium(buildListContactMediumDomain(userConnector));
            individual.setPartyCharacteristic(buildPartyCharacteristic(userConnector, userSCIM2));
 
@@ -192,19 +200,6 @@ public class IndividualUtil {
             }
           }
         return partyCharacteristics;
-    }
-
-    private String generarFechaAleatoria() {
-        Instant START = Instant.parse("1950-01-01T00:00:00Z");
-        Instant END   = Instant.parse("2008-12-31T00:00:00Z");
-        long startMillis = START.toEpochMilli();
-        long endMillis   = END.toEpochMilli();
-        
-        long randomMillis = ThreadLocalRandom
-                .current()
-                .nextLong(startMillis, endMillis);
-
-        return Instant.ofEpochMilli(randomMillis).toString();
     }
 
 }
