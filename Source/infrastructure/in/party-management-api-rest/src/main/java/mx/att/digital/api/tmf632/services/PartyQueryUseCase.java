@@ -490,7 +490,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
             if(individualNewDomain.getPreferredGivenName() != null){
                profile.setAlias(individualNewDomain.getPreferredGivenName());
             }
-            userConnector.setProfile(profile);
+            //TODO userConnector.setProfile(profile);
             userRequest.setUser(userConnector);
             userConnResp = userConnectorClient.updateUser(id, userRequest);
         }
@@ -607,8 +607,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
                     ciamRequest.user().email(),
                     false,
                     new ArrayList<String>(),
-                    false,
-                    profile, 
+                    false, //TODO profile
                     true,
                     now,
                     now,

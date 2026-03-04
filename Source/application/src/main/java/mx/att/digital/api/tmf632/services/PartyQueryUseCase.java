@@ -313,8 +313,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
                     ciamRequest.user().email(), 
                     false,
                     new ArrayList<String>(),
-                    false,
-                    profile,
+                    false, //TODO profile
                     true,
                     now,
                     now,
