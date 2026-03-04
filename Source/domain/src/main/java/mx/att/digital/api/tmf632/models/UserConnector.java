@@ -17,7 +17,7 @@ public class UserConnector {
     private Boolean isPasswordTMP;
     private List<String> interestedTAGs;
     private Boolean verifiedEmail;
-    //private ProfileUserConnector profile;
+    private ProfileUserConnector profile;
     private Boolean isActive;
     private String createdAt;
     private String updatedAt;

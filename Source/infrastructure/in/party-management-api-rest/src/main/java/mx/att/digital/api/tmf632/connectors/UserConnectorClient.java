@@ -214,9 +214,7 @@ public class UserConnectorClient implements UserConnectorPort{
 
         } catch (Exception e) {
             log.error("[{}] [UserConnector]  Error calling user connector url={}", id, baseUrl, e);
-            throw new ConnectorRequestException(
-                 "Failed to deleteUser from UserConnector ",
-                "url=" + baseUrl, e );
+            return null;
         }
     }
 

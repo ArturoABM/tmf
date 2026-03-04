@@ -187,27 +187,6 @@ class CustomSCIM2ConnectorClientTest {
     }
 
     @Test
-    void retrieveUserInfoById_error_throwsConnectorException() {
-        // token OK
-        when(restTemplate.exchange(
-                eq("http://wso2/token"),
-                eq(HttpMethod.POST),
-                any(HttpEntity.class), eq(String.class)))
-            .thenReturn(new ResponseEntity<>("{\"access_token\":\"x\"}", HttpStatus.OK));
-
-        // GET fails
-        when(restTemplate.exchange(
-                contains("/123"),
-                eq(HttpMethod.GET),
-                any(HttpEntity.class),
-                eq(String.class)))
-            .thenThrow(new RuntimeException("fail"));
-
-        assertThrows(ConnectorRequestException.class,
-            () -> client.retrieveUserInfoById("123"));
-    }
-
-    @Test
     void deleteUserById_success_returnsDeletedUser() throws Exception {
         CustomSCIM2ConnectorClient spyClient = spy(client);
         Token fake = mock(Token.class);

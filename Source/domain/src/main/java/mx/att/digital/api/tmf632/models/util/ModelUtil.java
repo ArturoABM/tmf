@@ -21,6 +21,7 @@ public class ModelUtil {
         setContacts(individual.getContactMedium(), userSCIM2);
         setPhoto(individual.getPartyCharacteristic(), userSCIM2);
         setPassword(individual.getPartyCharacteristic(), userSCIM2);
+        userSCIM2.setIsAdmin("true");
         return userSCIM2;
     }
 

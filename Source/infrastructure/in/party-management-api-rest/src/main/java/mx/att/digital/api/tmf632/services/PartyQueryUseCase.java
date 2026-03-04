@@ -245,7 +245,9 @@ public class PartyQueryUseCase implements PartyQueryPort {
       }
       // Se elimina en DB - userConnector
       UserConnectorResponse userConnResp = userConnectorClient.deleteUser(id);
-      log.error("User-Connector Response:: " + userConnResp );
+      if(userConnResp != null){
+        log.error("Delete User-Connector Response:: " + userConnResp );
+      }
 
       return individual;
   }
@@ -309,11 +311,12 @@ public class PartyQueryUseCase implements PartyQueryPort {
                     address.setState(cm.getCity());
                     address.setPostalCode(cm.getPostCode());
                     address.setStreetAndNumber(cm.getStreet1());
-                     if(cm.getMediumCharacteristic() != null){
+                    if(cm.getMediumCharacteristic() != null){
                       address.setNeighborhood(cm.getMediumCharacteristic().getNeighborhood());
                       address.setMunicipality(cm.getMediumCharacteristic().getMunicipality());
                       address.setReference(cm.getMediumCharacteristic().getReference());
                    }
+
                     lstAddresses = new ArrayList<>();
                     lstAddresses.add(address);
                     lstAllAddress.add(address);
@@ -608,7 +611,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
                     ciamRequest.user().email(),
                     false,
                     new ArrayList<String>(),
-                    false, //TODO profile
+                    false,
+                    profile,
                     true,
                     now,
                     now,
@@ -779,7 +783,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
                 "S",
                 urlPhoto,
                 consentCount+"",
-                "false",
+                "true",
                 password)
             );
         

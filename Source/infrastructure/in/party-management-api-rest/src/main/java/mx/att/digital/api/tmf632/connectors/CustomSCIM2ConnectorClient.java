@@ -18,12 +18,15 @@ import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
+import javax.ws.rs.NotFoundException;
+
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 
@@ -129,11 +132,22 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             
             return resp.getUser();
             
-        } catch (Exception e) {
-            log.error("[" + id + "][CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, e);
-            throw new ConnectorRequestException(
+        } 
+        catch(HttpClientErrorException e){
+           if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
+              throw new NotFoundException("Usuario inactivo o no encontrado");
+           } else{
+             log.error("[" + id + "][CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, e);
+             throw new ConnectorRequestException(
                 "Failed to retrieve individual from CustomSCIM2 connector",
                 "url=" + baseUrl + ", id=" + id, e );
+           }
+        }
+        catch(JsonProcessingException ex){
+             log.error("[" + id + "][CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, ex);
+             throw new ConnectorRequestException(
+                "Failed to retrieve individual from CustomSCIM2 connector",
+                "url=" + baseUrl + ", id=" + id, ex );
         }
     }
 
