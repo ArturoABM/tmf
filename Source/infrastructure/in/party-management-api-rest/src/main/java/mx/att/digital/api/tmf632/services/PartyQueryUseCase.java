@@ -309,10 +309,11 @@ public class PartyQueryUseCase implements PartyQueryPort {
                     address.setState(cm.getCity());
                     address.setPostalCode(cm.getPostCode());
                     address.setStreetAndNumber(cm.getStreet1());
-                    address.setNeighborhood(cm.getMediumCharacteristic().getNeighborhood());
-                    address.setMunicipality(cm.getMediumCharacteristic().getMunicipality());
-                    address.setReference(cm.getMediumCharacteristic().getReference());
-
+                     if(cm.getMediumCharacteristic() != null){
+                      address.setNeighborhood(cm.getMediumCharacteristic().getNeighborhood());
+                      address.setMunicipality(cm.getMediumCharacteristic().getMunicipality());
+                      address.setReference(cm.getMediumCharacteristic().getReference());
+                   }
                     lstAddresses = new ArrayList<>();
                     lstAddresses.add(address);
                     lstAllAddress.add(address);
