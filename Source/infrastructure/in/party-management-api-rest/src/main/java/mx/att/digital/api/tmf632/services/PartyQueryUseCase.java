@@ -277,9 +277,16 @@ public class PartyQueryUseCase implements PartyQueryPort {
             List<AddressUserConnector> lstAllAddress = new ArrayList<>();
             List<ConsentUserConnector> lstAllConsents = new ArrayList<>();
             List<ContactUserConnector> lstAllContacts = new ArrayList<>();
+            ProfileUserConnector profile = new ProfileUserConnector();
             if(individualNewDomain.getBirthDate() != null){
-               //userConnector.getBirthDate()...
+               profile.setBirthDate(individualNewDomain.getBirthDate());
             } 
+            if(individualNewDomain.getPreferredGivenName() != null){
+              profile.setAlias(individualNewDomain.getPreferredGivenName());
+            }
+            if(profile.getAlias() != null || profile.getBirthDate() != null){
+              userConnector.setProfile(profile);
+            }
              // Mapping addresses, sólo si existen las caracteristicas en el request
              // Construye lista de requests
             UserConnectorRequest userRequest;
@@ -412,7 +419,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
         if(!lstRequestUserAddress.isEmpty() &  
             lstRequestUserConsent.isEmpty() &  
             userConnectorEmpty(userConnector)){
-            //log.error("OnlyAddresses");
+            log.error("OnlyAddresses");
             for(UserConnectorRequest request : lstRequestUserAddress){
                 userConnResp = userConnectorClient.updateResource(id, request.getUser().getAddresses().getFirst()
                                                   .getAddressId(), "addresses", request);
@@ -486,15 +493,6 @@ public class PartyQueryUseCase implements PartyQueryPort {
 
             userRequest = new UserConnectorRequest();
             
-            ProfileUserConnector profile = new ProfileUserConnector(); 
-            if(individualNewDomain.getBirthDate() != null){
-               
-               profile.setBirthDate(id);
-            }
-            if(individualNewDomain.getPreferredGivenName() != null){
-               profile.setAlias(individualNewDomain.getPreferredGivenName());
-            }
-            //TODO userConnector.setProfile(profile);
             userRequest.setUser(userConnector);
             userConnResp = userConnectorClient.updateUser(id, userRequest);
         }
@@ -577,27 +575,27 @@ public class PartyQueryUseCase implements PartyQueryPort {
             CustomCIAMAddUserRequest ciamRequest = getCIAMRequest(request);
             CustomSCIM2GetResponse ciamResponse = customSCIM2Client.addUser(ciamRequest);
             // 2.TMF629
-            List<TMF629CustomResponse> tmf629CustomResponses = tmf629Port.addUser(getTMF629Request(request), 
-            ciamResponse.user().phone());
+           // List<TMF629CustomResponse> tmf629CustomResponses = tmf629Port.addUser(getTMF629Request(request), 
+          //  ciamResponse.user().phone());
 
             boolean tmf629IsEmpty=false;
-            if(tmf629CustomResponses != null){
+           /*if(tmf629CustomResponses != null){
               tmf629IsEmpty = tmf629CustomResponses.get(0).getCharacteristic()==null;
-            }
+            }*/
             
             /*tmf629CustomResponses.stream()
                    .map(TMF629CustomResponse::getCharacteristic)
                    .filter(Objects::nonNull)
                    .anyMatch(list -> !list.isEmpty());*/
-            if(tmf629IsEmpty){
-                customSCIM2Client.deleteUserById(ciamResponse.user().userId());
-                throw new ValidationResponseException("01", "El msisdn no existe", "");
+           // if(tmf629IsEmpty){
+              //ADD partial error y excluir de contactos a guardar en userConnector
+                // ("01", "El msisdn no existe", "");
                
                
-            } else if(isValidPaymentCategory(tmf629CustomResponses)){
-                customSCIM2Client.deleteUserById(ciamResponse.user().userId());
-                throw new ValidationResponseException("01", "El msisdn no es valido para realizar recargas", "");
-            }
+           // } else if(isValidPaymentCategory(tmf629CustomResponses)){
+              //ADD partial error y excluir de contactos a guardar en userConnector
+              //"01", "El msisdn no es valido para realizar recargas", "");
+           // }
  
             //3.user-connector - Create in DB
             String now = OffsetDateTime.now().toString();

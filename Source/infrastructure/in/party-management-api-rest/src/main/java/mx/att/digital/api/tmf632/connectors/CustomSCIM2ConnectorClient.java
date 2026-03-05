@@ -3,6 +3,7 @@ package mx.att.digital.api.tmf632.connectors;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import mx.att.digital.api.tmf632.error.exception.NotFoundException;
 import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.TokenRecord.Token;
 import mx.att.digital.api.tmf632.models.UserSCIM2;
@@ -17,8 +18,6 @@ import mx.att.digital.api.tmf632.ports.out.CustomSCIM2ConnectorPort;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-
-import javax.ws.rs.NotFoundException;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -96,13 +95,20 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             
             return resp.getUser();
             
-        } catch (Exception e) {
-            log.error("[" + userName + "][CustomSCIM2 Error calling connector url={} userName={}", 
-                            baseUrl, userName, e);
-            throw new ConnectorRequestException(
-                "Failed to retrieve individual from CustomSCIM2 connector",
-                "url=" + baseUrl + ", userName=" + userName, e );
+        } catch (HttpClientErrorException notFoundEx) {
+        if (notFoundEx.getStatusCode() == HttpStatus.NOT_FOUND) {
+            log.error("[{}][CustomSCIM2] User not found at {}: {}", 
+                     userName, baseUrl, notFoundEx.getMessage());
+            throw new NotFoundException("User " + userName + " does not exist.", notFoundEx);
         }
+        } catch (Exception e) {
+        log.error("[{}][CustomSCIM2] Error calling {}: {}", 
+                  userName, baseUrl, e.getMessage(), e);
+        throw new ConnectorRequestException(
+            "Failed to retrieve user by name", "url=" + baseUrl + ", userName=" + 
+                      userName,e);
+       }
+       return null;
     }
 
     @Override
@@ -133,22 +139,18 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             return resp.getUser();
             
         } 
-        catch(HttpClientErrorException e){
-           if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
-              throw new NotFoundException("Usuario inactivo o no encontrado");
-           } else{
-             log.error("[" + id + "][CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, e);
-             throw new ConnectorRequestException(
-                "Failed to retrieve individual from CustomSCIM2 connector",
-                "url=" + baseUrl + ", id=" + id, e );
-           }
+        catch (HttpClientErrorException notFoundEx) {
+        if (notFoundEx.getStatusCode() == HttpStatus.NOT_FOUND) {
+            log.error("[{}][CustomSCIM2] User not found at {}: {}", 
+                     id, baseUrl, notFoundEx.getMessage());
+            throw new NotFoundException("User " + id + " does not exist.", notFoundEx);
         }
-        catch(JsonProcessingException ex){
-             log.error("[" + id + "][CustomSCIM2] Error calling connector url={} id={}", baseUrl, id, ex);
-             throw new ConnectorRequestException(
-                "Failed to retrieve individual from CustomSCIM2 connector",
-                "url=" + baseUrl + ", id=" + id, ex );
-        }
+        } catch (Exception e) {
+        log.error("[{}][CustomSCIM2] Error calling {}: {}", id, baseUrl, e.getMessage(), e);
+        throw new ConnectorRequestException(
+            "Failed to retrieve user by id", "url=" + baseUrl + ", userName=" + id, e);
+       }
+       return null;
     }
 
     @Override
