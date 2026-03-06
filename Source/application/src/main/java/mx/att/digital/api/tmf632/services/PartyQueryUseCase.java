@@ -277,7 +277,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
               for(ContactMediumDomain cm : individualNewDomain.getContactMedium()){
                 if(cm.getValidFor()!=null)
                 {
-                  if(cm.getValidFor().getEndtDateTime()!=null){
+                  if(cm.getValidFor().getEndDateTime()!=null){
                      mapIdToRemove = new HashMap<String,String>();
                      mapIdToRemove.put("addresses", cm.getId());
                      lstIdsForRemove.add(mapIdToRemove); 

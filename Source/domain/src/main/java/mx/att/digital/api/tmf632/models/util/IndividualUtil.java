@@ -107,7 +107,7 @@ public class IndividualUtil {
                     contactMed.setPreferred(true);
                     contactMed.setMediumType("addressList");
                     validFor = new ValidForDomain();
-                    validFor.setEndtDateTime(address.getCreatedAt().substring(0, 19)+"Z");
+                    validFor.setEndDateTime(address.getCreatedAt().substring(0, 19)+"Z");
                     contactMed.setValidFor(validFor);
                     contactMed.setCity(address.getState());
                     contactMed.setPostCode(address.getPostalCode());

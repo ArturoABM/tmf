@@ -153,7 +153,7 @@ class PartyDomainUtilTest {
         assertEquals("EA", dcm.getEmailAddress());
         assertNotNull(dcm.getValidFor());
         assertEquals("VS", dcm.getValidFor().getStartDateTime());
-        assertEquals("VE", dcm.getValidFor().getEndtDateTime());
+        assertEquals("VE", dcm.getValidFor().getEndDateTime());
         assertEquals("CTY", dcm.getCity());
         assertEquals("PC", dcm.getPostCode());
         assertEquals("S1", dcm.getStreet1());

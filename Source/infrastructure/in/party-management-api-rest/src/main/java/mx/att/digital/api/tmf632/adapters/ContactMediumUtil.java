@@ -33,7 +33,7 @@ public class ContactMediumUtil {
             if(cmd.getValidFor() != null){
                 validFor = new ValidFor();
                 validFor.setStartDateTime(cmd.getValidFor().getStartDateTime());
-                validFor.setEndDateTime(cmd.getValidFor().getEndtDateTime());
+                validFor.setEndDateTime(cmd.getValidFor().getEndDateTime());
                 contactMed.setValidFor(validFor);
             }
             contactMed.setCity(cmd.getCity());

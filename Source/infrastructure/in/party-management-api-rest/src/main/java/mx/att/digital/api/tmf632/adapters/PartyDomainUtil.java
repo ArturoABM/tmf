@@ -80,7 +80,7 @@ public class PartyDomainUtil {
             if(cm.getValidFor() != null){
               validForDomain = new ValidForDomain();
               validForDomain.setStartDateTime(cm.getValidFor().getStartDateTime()); 
-              validForDomain.setEndtDateTime(cm.getValidFor().getEndDateTime());  
+              validForDomain.setEndDateTime(cm.getValidFor().getEndDateTime());  
               contactMedDomain.setValidFor(validForDomain);
             }
             contactMedDomain.setCity(cm.getCity());
