@@ -81,7 +81,7 @@ public class IndividualUtil {
             ValidForDomain validFor;
             MediumCharacteristicDomain mediumCharacteristic;
 
-            if (!userConnector.getMsisdn().isEmpty()) {
+            if (userConnector.getMsisdn() != null && !userConnector.getMsisdn().isBlank()) {
                 contactMed = new ContactMediumDomain();
                 contactMed.setType("PhoneContactMedium");
                 contactMed.setPreferred(true);
@@ -90,7 +90,7 @@ public class IndividualUtil {
                 contactMedium.add(contactMed);
             }
 
-            if (!userConnector.getEmail().isEmpty()) {
+            if (userConnector.getEmail()!= null && !userConnector.getEmail().isBlank()) {
                 contactMed = new ContactMediumDomain();
                 contactMed.setType("EmailContactMedium");
                 contactMed.setPreferred(true);
