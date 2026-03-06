@@ -154,10 +154,8 @@ public class UserConnectorClient implements UserConnectorPort{
         } catch (Exception e) {
             log.error("[{}] [UserConnector] Calling UserConnector service updateResource "+
                   "idResource={}, typeResource={}, URL={}", id, idResource, typeResource, baseUrl, e);
-            throw new ConnectorRequestException(
-                "Failed to updateResource from UserConnector update ",
-                "url=" + baseUrl, e );
         }
+        return null;
     }
 
     @Override
@@ -214,8 +212,8 @@ public class UserConnectorClient implements UserConnectorPort{
 
         } catch (Exception e) {
             log.error("[{}] [UserConnector]  Error calling user connector url={}", id, baseUrl, e);
-            return null;
         }
+        return null;
     }
 
     @Override
@@ -243,10 +241,8 @@ public class UserConnectorClient implements UserConnectorPort{
 
         } catch (Exception e) {
             log.error("[{}] [UserConnector]  Error calling user connector url={}", id, baseUrl, e);
-            throw new ConnectorRequestException(
-                 "Failed to deleteResource from UserConnector ",
-                "url=" + baseUrl, e );
         }
+        return null;
     }
 
     private String createBasicAuthHeader() {

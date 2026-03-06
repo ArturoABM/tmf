@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.context.annotation.Primary;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -27,21 +26,18 @@ import mx.att.digital.api.tmf632.models.ContactArrayCharacteristicsDomain;
 import mx.att.digital.api.tmf632.models.ContactDomain;
 import mx.att.digital.api.tmf632.models.ContactMediumDomain;
 import mx.att.digital.api.tmf632.models.ContactUserConnector;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CIAMReference;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomCIAMAddUserRequest;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomSCIM2GetResponse;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.UserCIM2;
 import mx.att.digital.api.tmf632.models.IndividualDomain;
 import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.OrganizationDomain;
 import mx.att.digital.api.tmf632.models.PartialErrorDomain;
 import mx.att.digital.api.tmf632.models.ProfileUserConnector;
+import mx.att.digital.api.tmf632.models.Reference;
 import mx.att.digital.api.tmf632.models.RemoveCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.RemoveDomain;
 import mx.att.digital.api.tmf632.models.RemoveItemDomain;
+import mx.att.digital.api.tmf632.models.SCIM2Response;
 import mx.att.digital.api.tmf632.models.StringArrayCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.StringCharacteristicDomain;
-import mx.att.digital.api.tmf632.models.TMF629CustomRequest;
 import mx.att.digital.api.tmf632.models.TMF629CustomResponse;
 import mx.att.digital.api.tmf632.models.UserConnector;
 import mx.att.digital.api.tmf632.models.UserConnectorAddress.UserConnectorAdd;
@@ -63,6 +59,7 @@ import mx.att.digital.api.tmf632.ports.out.PrepaidConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.TMF629CustomerConnectorPort;
 import mx.att.digital.api.tmf632.ports.out.UserConnectorPort;
 import mx.att.digital.api.tmf632.models.TMF629CustomResponse.TMF629Characteristic;
+import mx.att.digital.api.tmf632.models.UpdateSCIM2Request;
 
 /**
  * Use case implementation for party query operations in the infrastructure layer.
@@ -82,6 +79,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
   private final TMF629CustomerConnectorPort tmf629Port;
   private static final Set<String> ALLOWED_PAYMENT_CATEGORIES =
                                    Set.of("prepago", "prepaid", "hybrid");
+  private static final String MSISDN_INVALID = "El msisdn no es valido para realizar recargas";
+  private static final String MSISDN_NON_EXISTENT = "El msisdn no existe";
 
   @Override
   public IndividualDomain retrieveIndividual(String id, String segment) {
@@ -195,7 +194,6 @@ public class PartyQueryUseCase implements PartyQueryPort {
       T get();
   }
 
-  // BM215D
   @Override
   public  IndividualNewDomain retrieveUser(String id){
           if (!StringUtils.hasText(id)) {
@@ -221,9 +219,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
           }      
           
           IndividualUtil util = new IndividualUtil();
-          return util.buildIndividualDomain(userSCIM2, userConnector);
+          return util.buildIndividualDomain(userSCIM2, userConnector, null);
           }
-
 
   @Override
   public IndividualNewDomain deleteUser(String id){
@@ -255,6 +252,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
   @Override
   public IndividualNewDomain updateUser(String id, IndividualNewDomain individualNewDomain){
          UserConnectorResponse userConnResp = null;
+         List<PartialErrorDomain>  lstErrors = null;
          
          if (!StringUtils.hasText(id)) {
              log.warn("[USE CASE - updateUser] Invalid individual id");
@@ -269,8 +267,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
         UserSCIM2 requestCIM2 = util.buildUserSCIM2(individualNewDomain, actualCIM2);
         UserSCIM2 userCIM2reponse = customSCIM2Client.updateUserById(id, requestCIM2);
 
-        //2. Actualizar user en DB extendida
-             //Actualizar sólo si existe el usuario 
+        //2. Actualizar user en BD extendida
+             //Actualizar sólo si existe el usuario,
         UserConnector userConnActual = userConnectorClient.retrieveUserById(id);
         if(userConnActual != null){
             UserConnector userConnector = new UserConnector();
@@ -413,7 +411,7 @@ public class PartyQueryUseCase implements PartyQueryPort {
            }
        
         PartialErrorDomain error;
-        List<PartialErrorDomain>  lstErrors = new ArrayList<>();
+        lstErrors = new ArrayList<>();
 
         //UpdateOnlyAdresses
         if(!lstRequestUserAddress.isEmpty() &  
@@ -424,9 +422,10 @@ public class PartyQueryUseCase implements PartyQueryPort {
                 userConnResp = userConnectorClient.updateResource(id, request.getUser().getAddresses().getFirst()
                                                   .getAddressId(), "addresses", request);
 
-                if(!userConnResp.getCodigo().equals("00")){
+                if(userConnResp != null && userConnResp.getCodigo().equals("00")){}
+                else{
                   error = new PartialErrorDomain();
-                  error.setCode(userConnResp.getCodigo());
+                  error.setCode(userConnResp != null ? userConnResp.getCodigo() : "01");
                   error.setMessage("Error al acceder a la base de datos");
                   error.setPath("contactMedium[type: GeographicAddressContactMedium].id: " + 
                                                       request.getUser().getAddresses().getFirst().getAddressId());
@@ -445,15 +444,16 @@ public class PartyQueryUseCase implements PartyQueryPort {
                userConnResp = userConnectorClient.updateResource(id, request.getUser().getConsents().getFirst()
                                                  .getConsentId(), "consents", request);
 
-                if(!userConnResp.getCodigo().equals("00")){
+                if(userConnResp != null && userConnResp.getCodigo().equals("00")){}
+                else{
                   error = new PartialErrorDomain();
-                  error.setCode(userConnResp.getCodigo());
+                  error.setCode(userConnResp != null ? userConnResp.getCodigo(): "01");
                   error.setMessage("Error al acceder a la base de datos");
                   error.setPath("partyCharacteristic[name: consents].consentId: " + request.getUser().getConsents()
                                                                                        .getFirst().getConsentId());
                   log.error("Error ::: " + userConnResp);
                   lstErrors.add(error);
-                }
+                }  
             }
         }
 
@@ -467,12 +467,13 @@ public class PartyQueryUseCase implements PartyQueryPort {
                 userConnResp = userConnectorClient.updateResource(id, request.getUser().getContacts().getFirst().
                                                                 getContactId(), "contacts", request);
 
-                if(!userConnResp.getCodigo().equals("00")){
+                if(userConnResp != null && userConnResp.getCodigo().equals("00")){}
+                else{
                   error = new PartialErrorDomain();
-                  error.setCode(userConnResp.getCodigo());
+                  error.setCode(userConnResp != null ? userConnResp.getCodigo() : "01");
                   error.setMessage("Error al acceder a la base de datos");
                   error.setPath("partyCharacteristic[name: contact].contactId: " + 
-                                                        request.getUser().getContacts().getFirst().getContactId());
+                                                        request.getUser().getContacts().getFirst().getAlias());
                   lstErrors.add(error);
                 }
             }
@@ -502,22 +503,21 @@ public class PartyQueryUseCase implements PartyQueryPort {
             for(Map<String, String> map : lstIdsForRemove){
                 for (String key : map.keySet()) {
                      userConnResp = userConnectorClient.deleteResource(id, map.get(key), key); 
-                     if(!userConnResp.getCodigo().equals("00")){
+                     if(userConnResp != null &&
+                        userConnResp.getCodigo().equals("00")){}
+                    else{
                         error = new PartialErrorDomain();
-                        error.setCode(userConnResp.getCodigo());
+                        error.setCode(userConnResp != null ? userConnResp.getCodigo() : "01");
                         error.setMessage("Error al acceder a la base de datos");
                         error.setPath("partyCharacteristic[name: " + key + "]."+key+"Id: " +map.get(key));
-                      lstErrors.add(error);
+                       lstErrors.add(error);
                      }
                 }
             }
-         }
-         if(!lstErrors.isEmpty()){
-            individualNewDomain.setPartialErrors(lstErrors);
-         }        
+         }      
      }
       IndividualUtil utilInd = new IndividualUtil();               
-      return utilInd.buildIndividualDomain(userCIM2reponse, userConnectorClient.retrieveUserById(id));  
+      return utilInd.buildIndividualDomain(userCIM2reponse, userConnectorClient.retrieveUserById(id), lstErrors);  
   }
 
   private Boolean userConnectorEmpty(UserConnector user){
@@ -537,7 +537,9 @@ public class PartyQueryUseCase implements PartyQueryPort {
 @SuppressWarnings("unused")
 @Override
     public IndividualNewDomain createUser(String role, IndividualNewDomain request){
-           
+        List<ContactUserConnector> lstContactsUserConnector = null;
+        List<PartialErrorDomain> lstPartialErrors = null;
+        String now = OffsetDateTime.now().toString();  
         IndividualNewDomain tmf632Response = request;
         //3.user-connector - Create in DB
         // Conditionals for characteristics(address, contacts, consents)
@@ -562,51 +564,42 @@ public class PartyQueryUseCase implements PartyQueryPort {
             }
            
             // 3.4 - contacts
-            List<ContactUserConnector> lstContactsUser  = getContactsUser(request);
-            if(lstContactsUser != null && !lstContactsUser.isEmpty()){
+            lstContactsUserConnector = new ArrayList<>();
+            lstPartialErrors = new ArrayList<>();
+            evaluateContacts(request, lstContactsUserConnector, lstPartialErrors, now);
+            tmf632Response.setPartialErrors(lstPartialErrors);
+            if(!lstContactsUserConnector.isEmpty()){
                 UserConnectorContactsObj userConnectorContactsRequest =
-                                 new UserConnectorContactsObj(new UserConnectorCont(request.getId(), lstContactsUser));
-                UserConnectorResponse contactsUserResponse =
-                                 userConnectorClient.addContactsUser(userConnectorContactsRequest);
+                                  new UserConnectorContactsObj(new UserConnectorCont(
+                                                          request.getId(), lstContactsUserConnector));          
             }
-           
-        } else {
+         }else {
             // 1.CIAM - creacion / rollback
-            CustomCIAMAddUserRequest ciamRequest = getCIAMRequest(request);
-            CustomSCIM2GetResponse ciamResponse = customSCIM2Client.addUser(ciamRequest);
-            // 2.TMF629
-           // List<TMF629CustomResponse> tmf629CustomResponses = tmf629Port.addUser(getTMF629Request(request), 
-          //  ciamResponse.user().phone());
-
-            boolean tmf629IsEmpty=false;
-           /*if(tmf629CustomResponses != null){
-              tmf629IsEmpty = tmf629CustomResponses.get(0).getCharacteristic()==null;
-            }*/
+            UpdateSCIM2Request ciamRequest = getCIAMRequest(request);
+            SCIM2Response ciamResponse = customSCIM2Client.addUser(ciamRequest);
+    
+            // Se crea caracteristica userName y se agrega a response
+            StringCharacteristicDomain userNameCh = new StringCharacteristicDomain();
+               userNameCh.setType("StringCharacteristic");
+               userNameCh.setValueType("string");
+               userNameCh.setName("userName");
+               userNameCh.setValue(ciamResponse.getUser().getUserName());
+            tmf632Response.getPartyCharacteristic().add(userNameCh);
             
-            /*tmf629CustomResponses.stream()
-                   .map(TMF629CustomResponse::getCharacteristic)
-                   .filter(Objects::nonNull)
-                   .anyMatch(list -> !list.isEmpty());*/
-           // if(tmf629IsEmpty){
-              //ADD partial error y excluir de contactos a guardar en userConnector
-                // ("01", "El msisdn no existe", "");
-               
-               
-           // } else if(isValidPaymentCategory(tmf629CustomResponses)){
-              //ADD partial error y excluir de contactos a guardar en userConnector
-              //"01", "El msisdn no es valido para realizar recargas", "");
-           // }
- 
+            //Extract contacts from request to iterate and evaluate by TMF629
+            lstContactsUserConnector = new ArrayList<>();
+            lstPartialErrors = new ArrayList<>();
+			      
+            evaluateContacts(request, lstContactsUserConnector, lstPartialErrors, now);
+             tmf632Response.setPartialErrors(lstPartialErrors);
             //3.user-connector - Create in DB
-            String now = OffsetDateTime.now().toString();
-
             ProfileUserConnector profile = new ProfileUserConnector(request.getBirthDate(),
                                                                    request.getPreferredGivenName());
             UserConnectorRequest userConnectorRequest = new UserConnectorRequest(
                 new UserConnector(
-                    ciamResponse.user().userId(),
-                    ciamRequest.user().phone(),
-                    ciamRequest.user().email(),
+                    ciamResponse.getUser().getUserId(),
+                    ciamRequest.getUser().getPhone(),
+                    ciamRequest.getUser().getEmail(),
                     false,
                     new ArrayList<String>(),
                     false,
@@ -616,20 +609,20 @@ public class PartyQueryUseCase implements PartyQueryPort {
                     now,
                     getAddressUser(request),
                     getConsentsUser(request),
-                    getContactsUser(request)
+                    lstContactsUserConnector
                 )
             );
            
             UserConnectorResponse userConnectorResponse = userConnectorClient.createUser(userConnectorRequest);
 
             if(userConnectorResponse != null){
-              tmf632Response.setId(ciamResponse.user().userId());
+              tmf632Response.setId(ciamResponse.getUser().getUserId());
             }else{
               // TODO ROLLBACK AL PRESENTARSE ERROR EN USER_CONNECTOR
-              customSCIM2Client.deleteUserById(ciamResponse.user().userId());
+              customSCIM2Client.deleteUserById(ciamResponse.getUser().getUserId());
               throw new ValidationResponseException("01", "El msisdn no existe", "");
-            }                  
-        }
+            }  
+        }                
        
         return tmf632Response;
     }
@@ -688,40 +681,65 @@ public class PartyQueryUseCase implements PartyQueryPort {
                 .toList();
     }
 
-    private List<ContactUserConnector> getContactsUser(IndividualNewDomain request) {
+    private void evaluateContacts(IndividualNewDomain request, List<ContactUserConnector> lstContactsUserConnector,  
+                                  List<PartialErrorDomain> lstPartialErrors, String now){
+      
+      List<ContactDomain> lstContacts = getContactsFromRequest(request);
+      for (ContactDomain aContact : lstContacts) {
+        List<TMF629CustomResponse> tmf629CustomResponses = tmf629Port.getUser(aContact.getContactPhone());
+        boolean tmf629IsEmpty=true;
+        if(tmf629CustomResponses != null){
+          tmf629IsEmpty = tmf629CustomResponses.get(0).getCharacteristic() == null;
+        }
 
-        OffsetDateTime now = OffsetDateTime.now();
-
-        return Optional.ofNullable(request.getPartyCharacteristic())
-                .orElse(Collections.emptyList())
-                .stream()
-                .filter(ContactArrayCharacteristicsDomain.class::isInstance)
-                .map(ContactArrayCharacteristicsDomain.class::cast)
-                .filter(c -> "contacts".equals(c.getName()))
-                .map(ContactArrayCharacteristicsDomain::getValue)
-                .filter(Objects::nonNull)
-                .flatMap(List::stream) // Stream<ContactDomain>
-                .map(contact -> new ContactUserConnector(
-                        contact.getContactId(),
-                        contact.getAlias(),
-                        contact.getContactPhone(),
-                        Boolean.TRUE.equals(contact.getIsActive()),
-                        now.toString(),
-                        now.toString()
-                ))
-                .toList();
+        //IF -      Evaluate response from TMF629, if contact list is empty add Partial error
+        if(tmf629IsEmpty){
+          PartialErrorDomain partialErrorDomain = new PartialErrorDomain();
+          partialErrorDomain.setPath("partyCharacteristic[name: " + aContact.getAlias() + "]");
+          partialErrorDomain.setCode("01");
+          partialErrorDomain.setMessage(MSISDN_NON_EXISTENT);
+          
+          lstPartialErrors.add(partialErrorDomain);
+          
+          //ELSE IF-  Evaluate response from TMF629, if contact list is NOT empty 
+         //           but it does not match with filters add Partial error
+        } else if(!isValidPaymentCategory(tmf629CustomResponses)){
+          
+          PartialErrorDomain partialErrorDomain = new PartialErrorDomain();
+          partialErrorDomain.setPath("partyCharacteristic[name: " + aContact.getAlias() + "]");
+          partialErrorDomain.setCode("01");
+          partialErrorDomain.setMessage(MSISDN_INVALID);
+          
+          lstPartialErrors.add(partialErrorDomain);
+          
+          //ELSE -    Add the current contact to the new list to can registe in User Connector later...
+        } else {
+          lstContactsUserConnector.add( new ContactUserConnector(
+            aContact.getContactId(),
+            aContact.getAlias(),
+            aContact.getContactPhone(),
+            Boolean.TRUE.equals(aContact.getIsActive()),
+            now,
+            now));
+          }   
+        }
     }
 
-    private List<TMF629CustomRequest> getTMF629Request(IndividualNewDomain individualRequest){
-        TMF629CustomRequest tmf629Request = new TMF629CustomRequest();
-        tmf629Request.setBaseType(individualRequest.getBaseType());
-        List<TMF629CustomRequest> lstTMF629Request = new ArrayList<>();
-        lstTMF629Request.add(tmf629Request);
-        
-        return lstTMF629Request;
+    private List<ContactDomain> getContactsFromRequest(IndividualNewDomain request) {
+
+    return Optional.ofNullable(request.getPartyCharacteristic())
+              .orElse(Collections.emptyList())
+              .stream()
+              .filter(ContactArrayCharacteristicsDomain.class::isInstance)
+              .map(ContactArrayCharacteristicsDomain.class::cast)
+              .filter(c -> "contacts".equalsIgnoreCase(c.getName()))
+              .map(ContactArrayCharacteristicsDomain::getValue)
+              .filter(Objects::nonNull)
+              .flatMap(List::stream)
+              .toList();
     }
 
-    private CustomCIAMAddUserRequest getCIAMRequest(IndividualNewDomain tmf632Request){
+    private UpdateSCIM2Request getCIAMRequest(IndividualNewDomain tmf632Request){
         String email = Optional.ofNullable(tmf632Request.getContactMedium())
         .orElse(Collections.emptyList())
         .stream()
@@ -769,27 +787,43 @@ public class PartyQueryUseCase implements PartyQueryPort {
         .findFirst()
         .orElse(0);
         
-        return new CustomCIAMAddUserRequest(
-            new CIAMReference("ADBILBAO"),
-            new UserCIM2(
-                null, 
-                email, 
-                tmf632Request.getGivenName(), 
-                tmf632Request.getFamilyName(),
-                email,
-                phone,
-                "S",
-                urlPhoto,
-                consentCount+"",
-                "true",
-                password)
-            );
+        UpdateSCIM2Request request = new UpdateSCIM2Request();
+        Reference reference = new Reference("ADBILBAO");
+        UserSCIM2 userSCIM2 = new UserSCIM2();
         
+        userSCIM2.setUserName(email !=null && !email.isBlank() ? email : phone);
+        userSCIM2.setPassword(password);
+        userSCIM2.setConsent("S");
+        userSCIM2.setNumberConsents(consentCount+"");
+        userSCIM2.setIsAdmin("true");
+
+
+        if(email !=null && !email.isBlank()){
+           userSCIM2.setEmail(email);
+        }
+        if(phone !=null && !phone.isBlank()){
+           userSCIM2.setPhone(phone);
+        }
+        if(tmf632Request.getGivenName() != null && !tmf632Request.getGivenName().isBlank()){
+           userSCIM2.setFirstName(tmf632Request.getGivenName());
+        }
+        if(tmf632Request.getFamilyName() != null && !tmf632Request.getFamilyName().isBlank()){
+           userSCIM2.setLastName(tmf632Request.getFamilyName());
+        }
+        if(urlPhoto != null && !urlPhoto.isBlank()){
+          userSCIM2.setUrlPhoto(urlPhoto);
+        }
+
+        request.setReference(reference);
+        request.setUser(userSCIM2);
+
+        return request;
+      
     }
 
     private boolean isValidPaymentCategory(List<TMF629CustomResponse> response) {
- 
-        return response.stream()
+       return Optional.ofNullable(response)
+                .orElse(List.of()).stream()
                 .flatMap(pr -> Optional.ofNullable(pr.getCharacteristic())
                         .orElse(List.of())
                         .stream())

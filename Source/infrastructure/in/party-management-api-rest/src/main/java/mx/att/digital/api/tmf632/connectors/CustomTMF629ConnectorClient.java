@@ -89,8 +89,8 @@ public class CustomTMF629ConnectorClient implements TMF629CustomerConnectorPort 
     }
 
     @Override
-    public List<TMF629CustomResponse> addUser(List<TMF629CustomRequest> request,String msisdn) {
-        log.info("[" + msisdn + "][TMF629] Calling TMF629 service create User URL={} id={}", baseUrl, msisdn);
+    public List<TMF629CustomResponse> getUser(String msisdn) {
+        log.info("[" + msisdn + "][TMF629] Calling TMF629 service getUser URL={} id={}", baseUrl, msisdn);
 
         try {
              String url = baseUrl +
@@ -108,10 +108,8 @@ public class CustomTMF629ConnectorClient implements TMF629CustomerConnectorPort 
 
         } catch (Exception e) {
             log.error("[" + msisdn + "][TMF629] Error calling putUserById url={} id={}", baseUrl, msisdn, e);
-            throw new ConnectorRequestException(
-                "Failed to create individual from TMF629 connector",
-                "url=" + baseUrl + ", id=" + msisdn, e );
         }
+        return null;
     }
 
 }

@@ -8,8 +8,7 @@ import mx.att.digital.api.tmf632.errors.ConnectorRequestException;
 import mx.att.digital.api.tmf632.models.TokenRecord.Token;
 import mx.att.digital.api.tmf632.models.UserSCIM2;
 import mx.att.digital.api.tmf632.models.UserSCIM2Delete;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomCIAMAddUserRequest;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomSCIM2GetResponse;
+
 import mx.att.digital.api.tmf632.models.DeleteSCIM2Response;
 import mx.att.digital.api.tmf632.models.Reference;
 import mx.att.digital.api.tmf632.models.SCIM2Response;
@@ -98,8 +97,12 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
         } catch (HttpClientErrorException notFoundEx) {
         if (notFoundEx.getStatusCode() == HttpStatus.NOT_FOUND) {
             log.error("[{}][CustomSCIM2] User not found at {}: {}", 
-                     userName, baseUrl, notFoundEx.getMessage());
+                     userName, baseUrl, notFoundEx.getMessage());                     
             throw new NotFoundException("User " + userName + " does not exist.", notFoundEx);
+        } else{
+            throw new ConnectorRequestException(
+            "Failed to retrieve user by name", "url=" + baseUrl + ", userName=" + 
+                      userName,notFoundEx);
         }
         } catch (Exception e) {
         log.error("[{}][CustomSCIM2] Error calling {}: {}", 
@@ -108,7 +111,6 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             "Failed to retrieve user by name", "url=" + baseUrl + ", userName=" + 
                       userName,e);
        }
-       return null;
     }
 
     @Override
@@ -254,9 +256,9 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
     }
 
     @Override
-    public CustomSCIM2GetResponse addUser(CustomCIAMAddUserRequest request) {
-        log.info("[" + request.user().userName() + "][CustomSCIM2] Calling CustomSCIM2 service create User URL={} id={}", 
-                      baseUrl, request.user());
+    public SCIM2Response addUser(UpdateSCIM2Request request) {
+        log.info("[" + request.getUser().getUserName() + "][CustomSCIM2] Calling CustomSCIM2 service create User" +
+                      "URL={} id={}", baseUrl, request.getUser());
 
         try {
              getValidToken();
@@ -272,18 +274,19 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
             ResponseEntity<String> respEntity = restTemplate632.exchange(urlCustomSCIM2, HttpMethod.POST, 
                                                 entity, String.class);
             
-            log.info("[" + request.user().userName()+ "][CustomSCIM2] Calling CustomSCIM2 service " +
+            log.info("[" + request.getUser().getUserName()+ "][CustomSCIM2] Calling CustomSCIM2 service " +
                                                             "createUser " + respEntity.getBody());
 
-            CustomSCIM2GetResponse resp = mapper.readValue(respEntity.getBody(), CustomSCIM2GetResponse.class); 
+            SCIM2Response resp = mapper.readValue(respEntity.getBody(), SCIM2Response.class); 
             
             return resp;
 
         } catch (Exception e) {
-            log.error("[" + request.user().userName() + "][CustomSCIM2] Error calling createUser url={} id={}", baseUrl, request.user().userName(), e);
+            log.error("[" + request.getUser().getUserName() + "][CustomSCIM2] Error calling createUser url={} id={}", 
+            baseUrl, request.getUser().getUserName(), e);
             throw new ConnectorRequestException(
                 "Failed to create individual from CustomSCIM2 connector",
-                "url=" + baseUrl + ", id=" + request.user().userName(), e );
+                "url=" + baseUrl + ", id=" + request.getUser().getUserName(), e );
         }
     }
 

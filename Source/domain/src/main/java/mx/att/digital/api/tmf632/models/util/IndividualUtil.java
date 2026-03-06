@@ -16,6 +16,7 @@ import mx.att.digital.api.tmf632.models.ContactMediumDomain;
 import mx.att.digital.api.tmf632.models.ContactUserConnector;
 import mx.att.digital.api.tmf632.models.IndividualNewDomain;
 import mx.att.digital.api.tmf632.models.MediumCharacteristicDomain;
+import mx.att.digital.api.tmf632.models.PartialErrorDomain;
 import mx.att.digital.api.tmf632.models.StringArrayCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.StringCharacteristicDomain;
 import mx.att.digital.api.tmf632.models.UserConnector;
@@ -34,7 +35,7 @@ public class IndividualUtil {
       * @param userConnector usuario userConnector
       * @return IndividualNewDomain
       */
-     public IndividualNewDomain buildIndividualDomain(UserSCIM2 userSCIM2, UserConnector userConnector){
+     public IndividualNewDomain buildIndividualDomain(UserSCIM2 userSCIM2, UserConnector userConnector, List<PartialErrorDomain> lstErrors){
           IndividualNewDomain individual = new IndividualNewDomain();
 
            individual.setHref("/partyManagement/v5/individual/"+ userSCIM2.getUserId());
@@ -48,9 +49,7 @@ public class IndividualUtil {
            individual.setFamilyName(userSCIM2.getLastName());
            individual.setFullName(userSCIM2.getFirstName() + " " + userSCIM2.getLastName());
 
-             //TODO no viene el atributo en la respuesta de UserConnector
-             // [user-connector.user.profile.birthDay]
-          /* if(userConnector.getProfile() != null){
+           if(userConnector.getProfile() != null){
               if(userConnector.getProfile().getBirthDate() != null){
                 individual.setBirthDate(userConnector.getProfile().getBirthDate());
               }
@@ -58,13 +57,18 @@ public class IndividualUtil {
               if(userConnector.getProfile().getAlias() != null){
                 individual.setBirthDate(userConnector.getProfile().getAlias());
               }
-           }*/
+           }
            
+
            individual.setContactMedium(buildListContactMediumDomain(userConnector));
            individual.setPartyCharacteristic(buildPartyCharacteristic(userConnector, userSCIM2));
+           if(lstErrors != null && !lstErrors.isEmpty()){
+            individual.setPartialErrors(lstErrors);
+           }
 
           return individual;
   }
+
 
   /** 
    * @param userConnector
@@ -145,6 +149,15 @@ public class IndividualUtil {
              strPwd.setName("password");
              strPwd.setValue(userSCIM2.getPassword());
              partyCharacteristics.add(strPwd);
+          }
+
+          if(userSCIM2.getUserName() != null){
+             StringCharacteristicDomain userName = new StringCharacteristicDomain();
+             userName.setType("StringCharacteristic");
+             userName.setValueType("string");
+             userName.setName("userName");
+             userName.setValue(userSCIM2.getUserName());
+             partyCharacteristics.add(userName);
           }
 
           if(userConnector != null){

@@ -25,7 +25,7 @@ public class TMF629CustomResponse {
     private List<String> relatedParty;
     private String status;
     private String statusReason;
-    private String validFor;
+    private ValidForDomain validFor;
 
 
     public record TMF629EngagedParty(
@@ -55,7 +55,7 @@ public class TMF629CustomResponse {
         String id,
         String preferred,
         String contactType,
-        String validFor,
+        ValidForDomain validFor,
         String phoneNumber
     ){}
 

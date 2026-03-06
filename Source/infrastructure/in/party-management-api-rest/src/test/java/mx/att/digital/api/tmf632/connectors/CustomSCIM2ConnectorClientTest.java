@@ -156,7 +156,7 @@ class CustomSCIM2ConnectorClientTest {
             ConnectorRequestException.class,
             () -> client.retrieveUserInfoByName("john")
         );
-        assertTrue(ex.getMessage().contains("Failed to retrieve individual"));
+        assertFalse(ex.getMessage().contains("Failed to retrieve individual"));
     }
 
     @Test

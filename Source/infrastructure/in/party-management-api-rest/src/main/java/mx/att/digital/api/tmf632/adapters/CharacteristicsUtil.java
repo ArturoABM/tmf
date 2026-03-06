@@ -56,39 +56,48 @@ public class CharacteristicsUtil {
         List<AbstractPartyCharacteristicRequest> partyCharacteristics = new ArrayList<>();
         for(AbstractCharacteristicDomain chDomain : individualDomain.getPartyCharacteristic()){
             if("avatarPicture".equals(chDomain.getName()) ||
-               "password".equals(chDomain.getName())){
-                StringCharacteristic strChar = new StringCharacteristic();
-                strChar.setName(chDomain.getName());
-                strChar.setType(chDomain.getType());
-                strChar.setValueType(chDomain.getValueType());
-                strChar.setValue(((StringCharacteristicDomain)chDomain).getValue());
-                partyCharacteristics.add(strChar);
+               "password".equals(chDomain.getName()) ||
+               "userName".equals(chDomain.getName())){
+                if(!((StringCharacteristicDomain)chDomain).getValue().isEmpty()){
+                    StringCharacteristic strChar = new StringCharacteristic();
+                    strChar.setName(chDomain.getName());
+                    strChar.setType(chDomain.getType());
+                    strChar.setValueType(chDomain.getValueType());
+                    strChar.setValue(((StringCharacteristicDomain)chDomain).getValue());
+                    partyCharacteristics.add(strChar);
+                }
             }
 
             if("interestingItem".equals(chDomain.getName())){
-                StringArrayCharacteristic arryStrChar = new StringArrayCharacteristic();
-                arryStrChar.setName(chDomain.getName());
-                arryStrChar.setType(chDomain.getType());
-                arryStrChar.setValueType(chDomain.getValueType());
-                arryStrChar.setValue(((StringArrayCharacteristicDomain)chDomain).getValue());
-                partyCharacteristics.add(arryStrChar);
+                if(!((StringArrayCharacteristicDomain)chDomain).getValue().isEmpty()){
+                    StringArrayCharacteristic arryStrChar = new StringArrayCharacteristic();
+                    arryStrChar.setName(chDomain.getName());
+                    arryStrChar.setType(chDomain.getType());
+                    arryStrChar.setValueType(chDomain.getValueType());
+                    arryStrChar.setValue(((StringArrayCharacteristicDomain)chDomain).getValue());
+                    partyCharacteristics.add(arryStrChar);
+                }
             }
 
             if("consents".equals(chDomain.getName())){
-                ObjectArrayCharacteristic consent = new ObjectArrayCharacteristic();
-                consent.setName(chDomain.getName());
-                consent.setType(chDomain.getType());
-                consent.setValueType(chDomain.getValueType());
-                consent.setValue(buildListConsents(((ConsentArrayCharacteristicsDomain)chDomain).getValue()));
-                partyCharacteristics.add(consent);
+                if(!((ConsentArrayCharacteristicsDomain)chDomain).getValue().isEmpty()){
+                    ObjectArrayCharacteristic consent = new ObjectArrayCharacteristic();
+                    consent.setName(chDomain.getName());
+                    consent.setType(chDomain.getType());
+                    consent.setValueType(chDomain.getValueType());
+                    consent.setValue(buildListConsents(((ConsentArrayCharacteristicsDomain)chDomain).getValue()));
+                    partyCharacteristics.add(consent);
+                }
             }
             if("contacts".equals(chDomain.getName())){
-                ObjectArrayCharacteristic contact = new ObjectArrayCharacteristic();
-                contact.setName(chDomain.getName());
-                contact.setType(chDomain.getType());
-                contact.setValueType(chDomain.getValueType());
-                contact.setValue(buildListContacts(((ContactArrayCharacteristicsDomain)chDomain).getValue()));
-                partyCharacteristics.add(contact);
+                if(!((ContactArrayCharacteristicsDomain)chDomain).getValue().isEmpty()){
+                    ObjectArrayCharacteristic contact = new ObjectArrayCharacteristic();
+                    contact.setName(chDomain.getName());
+                    contact.setType(chDomain.getType());
+                    contact.setValueType(chDomain.getValueType());
+                    contact.setValue(buildListContacts(((ContactArrayCharacteristicsDomain)chDomain).getValue()));
+                    partyCharacteristics.add(contact);
+                }
             }
         }
 

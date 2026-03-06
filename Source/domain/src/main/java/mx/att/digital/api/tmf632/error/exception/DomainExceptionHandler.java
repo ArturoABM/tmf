@@ -87,4 +87,15 @@ public class DomainExceptionHandler {
 		return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
 	}
 
+	// Maneja not found
+	@ExceptionHandler(NotFoundException.class)
+	public ResponseEntity<Map<String, Object>> handleNotFoundException(Exception ex) {
+		Map<String, Object> error = new HashMap<>();
+		error.put(CODE, "404");
+		error.put(REASON, "Not Found");
+		error.put(DETAILS, ex.getMessage());
+
+		return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+	}
+
 }

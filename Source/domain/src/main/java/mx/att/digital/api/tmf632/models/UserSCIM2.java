@@ -1,11 +1,14 @@
 package mx.att.digital.api.tmf632.models;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import lombok.Data;
 
 /**
  * The type User scim 2.
  */
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class UserSCIM2 {
 
     private String userId;

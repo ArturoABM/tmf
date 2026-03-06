@@ -5,6 +5,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import mx.att.digital.api.tmf632.error.exception.NotFoundException;
+
 /**
  * Global exception handler for the TMF632 Party Management API.
  * Provides centralized exception handling and converts exceptions to appropriate HTTP responses
@@ -47,9 +49,22 @@ public class GlobalExceptionHandler {
      * @param ex the generic exception
      * @return response entity with TMF error format and 500 status
      */
+    @ExceptionHandler(NotFoundException.class)
+   public ResponseEntity<TmfError> handleNotFound(Exception ex){
+    TmfError err = new TmfError("notFound", "Party not found", ex.getMessage(), 404);
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(err);
+  }
+
+    /**
+     * Handles all unhandled exceptions and returns a 500 Internal Server Error response.
+     *
+     * @param ex the generic exception
+     * @return response entity with TMF error format and 500 status
+     */
     @ExceptionHandler(Exception.class)
   public ResponseEntity<TmfError> handleGeneric(Exception ex){
     TmfError err = new TmfError("internalError", "Unexpected error", ex.getMessage(), 500);
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(err);
   }
+  
 }

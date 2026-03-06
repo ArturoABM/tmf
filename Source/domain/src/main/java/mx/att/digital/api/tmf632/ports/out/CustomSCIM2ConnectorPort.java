@@ -1,7 +1,7 @@
 package mx.att.digital.api.tmf632.ports.out;
 
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomCIAMAddUserRequest;
-import mx.att.digital.api.tmf632.models.CustomSCIM2Record.CustomSCIM2GetResponse;
+import mx.att.digital.api.tmf632.models.SCIM2Response;
+import mx.att.digital.api.tmf632.models.UpdateSCIM2Request;
 import mx.att.digital.api.tmf632.models.UserSCIM2;
 import mx.att.digital.api.tmf632.models.UserSCIM2Delete;
 
@@ -48,7 +48,7 @@ public interface CustomSCIM2ConnectorPort {
      * @param request user data to add
      * @return CustomSCIM2GetResponse user adde
      */
-    CustomSCIM2GetResponse addUser(CustomCIAMAddUserRequest request);
+    SCIM2Response addUser(UpdateSCIM2Request request);
 
 }
 

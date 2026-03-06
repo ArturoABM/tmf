@@ -69,13 +69,14 @@ public class TMF632CharacteristicsUtil {
                     removeCh.setName(ach.getName());
                     removeCh.setValue(buildListRemove(lstObjecs));
                     partyCharacteristics.add(removeCh);
+                }else{
+                    ContactArrayCharacteristicsDomain contact = new ContactArrayCharacteristicsDomain();
+                    contact.setName(ach.getName());
+                    contact.setType(ach.getType());
+                    contact.setValueType(ach.getValueType());
+                    contact.setValue(buildListContacts(((ObjectArrayCharacteristic)ach).getValue()));
+                    partyCharacteristics.add(contact);
                 }
-                ContactArrayCharacteristicsDomain contact = new ContactArrayCharacteristicsDomain();
-                contact.setName(ach.getName());
-                contact.setType(ach.getType());
-                contact.setValueType(ach.getValueType());
-                contact.setValue(buildListContacts(((ObjectArrayCharacteristic)ach).getValue()));
-                partyCharacteristics.add(contact);
             }
         }
         return partyCharacteristics;
