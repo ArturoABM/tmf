@@ -43,25 +43,33 @@ public class IndividualUtil {
            individual.setType("Individual");
            individual.setBaseType("Party");
            individual.setId(userSCIM2.getUserId());
-           individual.setGivenName(userSCIM2.getFirstName());
-           // TODO [user-connector.user.profile.alias
-           individual.setPreferredGivenName("PreferedName");
+           individual.setGivenName(userSCIM2.getFirstName());          
            individual.setFamilyName(userSCIM2.getLastName());
            individual.setFullName(userSCIM2.getFirstName() + " " + userSCIM2.getLastName());
 
-           if(userConnector.getProfile() != null){
-              if(userConnector.getProfile().getBirthDate() != null){
-                individual.setBirthDate(userConnector.getProfile().getBirthDate());
-              }
+           if(userConnector == null){
+            PartialErrorDomain error = new PartialErrorDomain();
+               error.setCode("02");
+               error.setMessage("User does not exist or is inactive in extended DB");
+               if(lstErrors == null){
+                  lstErrors = new ArrayList<>();
+               }
+               lstErrors.add(error);
+             
+           } else{
+              if(userConnector.getProfile() != null){
+                  if(userConnector.getProfile().getBirthDate() != null){
+                    individual.setBirthDate(userConnector.getProfile().getBirthDate());
+                  }
 
-              if(userConnector.getProfile().getAlias() != null){
-                individual.setBirthDate(userConnector.getProfile().getAlias());
+                  if(userConnector.getProfile().getAlias() != null){
+                    individual.setPreferredGivenName(userConnector.getProfile().getAlias());
+                  }
               }
-           }
            
-
-           individual.setContactMedium(buildListContactMediumDomain(userConnector));
-           individual.setPartyCharacteristic(buildPartyCharacteristic(userConnector, userSCIM2));
+              individual.setContactMedium(buildListContactMediumDomain(userConnector));
+              individual.setPartyCharacteristic(buildPartyCharacteristic(userConnector, userSCIM2));
+            }
            if(lstErrors != null && !lstErrors.isEmpty()){
             individual.setPartialErrors(lstErrors);
            }
