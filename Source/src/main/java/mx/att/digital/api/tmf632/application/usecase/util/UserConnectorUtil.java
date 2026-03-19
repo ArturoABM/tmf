@@ -1,0 +1,74 @@
+package mx.att.digital.api.tmf632.application.usecase.util;
+
+import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
+import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorAddress;
+import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorConsent;
+
+/**
+ * The type User connector util.
+ */
+public class UserConnectorUtil {
+
+
+    private UserConnectorUtil(){}
+
+    /**
+     * Gets address user.
+     *
+     * @param request the request
+     * @return the address user
+     */
+    public static List<UserConnectorAddress> getAddressUser(IndividualTMF632 request) {
+
+        String now = OffsetDateTime.now().toString();
+
+        return Optional.ofNullable(request.getContactMedium())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(cm -> "GeographicAddressContactMedium".equals(cm.getType()))
+                .map(cm -> new UserConnectorAddress(
+                        cm.getId(),                                      // addressId
+                        cm.getPostCode(),                                // postalCode
+                        cm.getMediumCharacteristic() != null 
+                            ? cm.getMediumCharacteristic().getNeighborhood()
+                            : null,
+                        cm.getCity(),                                    // state (modelo actual)
+                        cm.getMediumCharacteristic() != null 
+                            ? cm.getMediumCharacteristic().getMunicipality()
+                            : null,
+                        cm.getStreet1(),                                  // streetAndNumber
+                        cm.getMediumCharacteristic() != null 
+                            ? cm.getMediumCharacteristic().getReference()
+                            : null,
+                        Boolean.TRUE,                                     // isActive
+                        now,
+                        now
+                ))
+                .toList();
+    }
+
+    /**
+     * Gets consents user.
+     *
+     * @param request the request
+     * @return the consents user
+     */
+    public static List<UserConnectorConsent> getConsentsUser(IndividualTMF632 request) {
+        var timestamp = OffsetDateTime.now().toString();
+        return IndividualTMF632Util
+            .getConsentsFromRequest(request).stream()
+            .map(c -> new UserConnectorConsent(
+                c.getConsentId(),
+                c.getConsentType(),
+                c.getStatus(),
+                timestamp,
+                timestamp))
+            .toList();
+    }
+
+}

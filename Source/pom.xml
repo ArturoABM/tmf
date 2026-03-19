@@ -1,230 +1,205 @@
-<?xml version="1.0" encoding="UTF-8"?><project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
-  <parent> 
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.5.3</version>
-  </parent>
-  <groupId>mx.att.digital.api</groupId>
-  <artifactId>party-management</artifactId>
-  <version>0.0.1</version>
-  <packaging>pom</packaging>
-  <name>party-management</name>
-  <description>TMF party-management-api-TMFXXX v4.0</description>
-  <properties>
-    <revision>0.0.1</revision>
-    <java.version>21</java.version>
-    <maven.compiler.source>21</maven.compiler.source>
-    <maven.compiler.target>21</maven.compiler.target>
-    <maven.compiler.plugin.version>3.14.0</maven.compiler.plugin.version>
-    <lombok.version>1.18.38</lombok.version>
-    <mapstruct.processor.version>1.6.3</mapstruct.processor.version>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <sonar.language>java</sonar.language>
-    <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
-    <jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
-    <sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>
-    <wiremock-spring-boot.version>3.10.0</wiremock-spring-boot.version>
-    <jackson-core.version>2.19.1</jackson-core.version>
-    <jackson-databind.version>2.19.1</jackson-databind.version>
-    <junit-jupiter.version>5.13.2</junit-jupiter.version>
-    <mockito.version>5.18.0</mockito.version>
-    <spring-boot.version>3.3.0</spring-boot.version>
-    <resilience4j.version>2.3.0</resilience4j.version>
-    <att.logger.version>0.0.1</att.logger.version>
-  </properties>
-  <dependencyManagement>
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.7</version>
+        <relativePath/>
+    </parent>
+    <groupId>mx.att.digital.api.tmf632</groupId>
+    <artifactId>ms-api-tmf632-party-mgt</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>ms-api-tmf632-party-mgt</name>
+    <description>ms-api-tmf632-party-mgt</description>
+    <properties>
+        <java.version>21</java.version>
+        <spring-cloud.version>2025.0.0</spring-cloud.version>
+        <sonar.coverage.jacoco.xmlReportPaths>
+            ${project.basedir}/boot/target/site/jacoco/jacoco.xml
+        </sonar.coverage.jacoco.xmlReportPaths>
+        <sonar.coverage.exclusions>
+            **/MSApiTMF632PartyMgtServicesApplication.class,
+            **/application/port/in/**,
+            **/application/port/out/**,
+            **/domain/constants/**,
+            **/domain.enums/**,
+            **/infrastructure/in/rest/request/**,
+            **/infrastructure/out/configclient.dto/**,
+            **/infrastructure/out/dynamodb.dto/**,
+            **/infrastructure/out/dynamodb.entity/**,
+            **/infrastructure/out/response/**
+        </sonar.coverage.exclusions>        
+    </properties>
     <dependencies>
-      <dependency>
-        <groupId>mx.att.digital.api</groupId>
-        <artifactId>party-management-application</artifactId>
-        <version>0.0.1</version>
-      </dependency>
-      <dependency>
-        <groupId>mx.att.digital.api</groupId>
-        <artifactId>party-management-api-rest</artifactId>
-        <version>0.0.1</version>
-      </dependency>
-      <dependency>
-        <groupId>mx.att.digital.ap</groupId>
-        <artifactId>party-management-domain</artifactId>
-        <version>0.0.1</version>
-      </dependency>
-      <dependency>
-        <groupId>mx.att.digital.api.logger</groupId>
-        <artifactId>logging-core</artifactId>
-        <version>${att.logger.version}</version>
-      </dependency>
-      <!-- Resilience4j BOM para armonizar versiones -->
-      <dependency>
-        <groupId>io.github.resilience4j</groupId>
-        <artifactId>resilience4j-bom</artifactId>
-        <version>${resilience4j.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.8.14</version>
+        </dependency>
+        <!-- AWS for DynamoDB -->
+		<dependency>
+			<groupId>io.awspring.cloud</groupId>
+			<artifactId>spring-cloud-aws-starter-dynamodb</artifactId>
+			<version>3.3.1</version>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-params</artifactId>
+			<scope>test</scope>
+		</dependency>
+        <dependency>
+		  <groupId>org.apache.httpcomponents.client5</groupId>
+		  <artifactId>httpclient5</artifactId>
+		</dependency>
     </dependencies>
-  </dependencyManagement>
-  <dependencies>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.projectlombok</groupId>
-      <artifactId>lombok</artifactId>
-      <version>${lombok.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.mapstruct</groupId>
-      <artifactId>mapstruct</artifactId>
-      <version>${mapstruct.processor.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.mapstruct</groupId>
-      <artifactId>mapstruct-processor</artifactId>
-      <version>${mapstruct.processor.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter-api</artifactId>
-      <version>${junit-jupiter.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter-engine</artifactId>
-      <version>${junit-jupiter.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-core</artifactId>
-      <version>${mockito.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-junit-jupiter</artifactId>
-      <version>${mockito.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-actuator</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-aop</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.github.resilience4j</groupId>
-      <artifactId>resilience4j-spring-boot3</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.github.resilience4j</groupId>
-      <artifactId>resilience4j-micrometer</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.micrometer</groupId>
-      <artifactId>micrometer-registry-prometheus</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>net.logstash.logback</groupId>
-      <artifactId>logstash-logback-encoder</artifactId>
-      <version>8.1</version>
-    </dependency>
-    <dependency>
-      <groupId>org.springdoc</groupId>
-      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-      <version>2.2.0</version>
-    </dependency>
-  </dependencies>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <build>
+        <directory>${project.basedir}/boot/target</directory>
+        <finalName>ms-api-tmf632-party-mgt</finalName>
+        <sourceDirectory>src/main/java</sourceDirectory>
+
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+            </plugin>
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>${jacoco-maven-plugin.version}</version>
+                <version>0.8.12</version>
                 <executions>
                     <execution>
-                        <id>prepare-agent</id>
-                        <goals><goal>prepare-agent</goal></goals>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
                     </execution>
                     <execution>
-                        <id>report-aggregate</id>
-                        <phase>verify</phase>
-                        <goals><goal>report-aggregate</goal></goals>
+                        <id>report</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                        <excludes>
+                            <exclude>**/MSApiTMF632PartyMgtServicesApplication.class</exclude>
+                            <exclude>**/application/port/in/**</exclude>
+                            <exclude>**/application/port/out/**</exclude>
+                            <exclude>**/domain/constants/**</exclude>
+                            <exclude>**/domain.enums/**</exclude>
+                            <exclude>**/infrastructure/in/rest/request/**</exclude>
+                            <exclude>**/infrastructure/out/configclient.dto/**</exclude>
+                            <exclude>**/infrastructure/out/dynamodb.dto/**</exclude>
+                            <exclude>**/infrastructure/out/dynamodb.entity/**</exclude>
+                            <exclude>**/infrastructure/out/response/**</exclude>
+                        </excludes>
+                        </configuration>
                     </execution>
                     <execution>
-                        <id>check-aggregate</id>
+                        <id>check</id>
                         <phase>verify</phase>
                         <goals><goal>check</goal></goals>
                         <configuration>
                             <rules>
                                 <rule>
-                                    <element>GROUP</element>
+                                    <element>CLASS</element>
+                                    <includes>
+                                        <include>mx/att/digital/api/tmf632/application/usecase/**</include>
+                                        <include>mx/att/digital/api/tmf632/application/usecase/util/**</include>
+                                        <include>mx/att/digital/api/tmf632/domain/util/**</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/controller/**</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/exception/**</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/in/rest/request/util/**</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/out/adapter/**</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/out/config/RestTemplateConfig632.class</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/config/**</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/health/**</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/mapper/**</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/TokenValidatorDynamoDb.class</include>
+                                    </includes>
+                                    <excludes>
+                                        <exclude>*$*</exclude>
+                                    </excludes>
                                     <limits>
-                                        <limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.66</minimum></limit>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
                                     </limits>
                                 </rule>
                             </rules>
-                            <excludes>
-							  <!-- Configuración/framework (sin lógica de negocio) -->
-							  <exclude>**/OpenApiConfig*</exclude>
-							  <exclude>**/SecurityConfig*</exclude>
-							  <exclude>**/AppConfig*</exclude>
-							  <exclude>**/WebConfig*</exclude>
-							  <exclude>**/SwaggerConfig*</exclude>
-							  <!-- Manejo genérico de errores / advice / infra -->
-							  <exclude>**/advice/**</exclude>
-							  <!-- Modelos planos / mapeos / código generado -->
-							  <exclude>**/contracts/**</exclude>
-							  <exclude>**/generated/**</exclude>
-							  <!-- Constantes / enums (si no llevan lógica) -->
-							  <exclude>**/constants/**</exclude>
-							</excludes>
                         </configuration>
                     </execution>
                 </executions>
             </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <configuration>
-                    <forkCount>1</forkCount>
-                    <reuseForks>true</reuseForks>
-                    <!-- Reducir huella de memoria del fork y evitar problemas de consola en Windows/JDK21 -->
-                    <argLine>@{argLine} -Xmx512m -XX:MaxRAMPercentage=50 -Djava.awt.headless=true -XX:+UseSerialGC -XX:ReservedCodeCacheSize=64m -XX:MaxMetaspaceSize=128m</argLine>
-                    <useSystemClassLoader>false</useSystemClassLoader>
-                    <useModulePath>false</useModulePath>
-                    <redirectTestOutputToFile>true</redirectTestOutputToFile>
-                </configuration>
-            </plugin>
         </plugins>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.sonarsource.scanner.maven</groupId>
-                    <artifactId>sonar-maven-plugin</artifactId>
-                    <version>${sonar-maven-plugin.version}</version>
-                </plugin>
-            </plugins>
-        </pluginManagement>
-        <resources>
-            <resource>
-                <directory>src/main/resources</directory>
-                <filtering>true</filtering>
-            </resource>
-        </resources>
     </build>
-  <modules>
-    <module>infrastructure/in/party-management-api-rest</module>
-    <module>infrastructure/out/party-management-database</module>
-    <module>domain</module>
-    <module>boot</module>
-    <module>application</module>
-    <module>logging-core</module>
-  </modules> 
-  
 </project>

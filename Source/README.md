@@ -1,208 +1,93 @@
-# Arquetipo - Management
+# ms-reactivacion
 
 
-Servicio de gestión de ... , implementado con Spring Boot 3.5.3 y Java 21.
 
-## Índice
-- [Estructura del Proyecto](#estructura-del-proyecto)
-- [Requisitos Previos](#requisitos-previos)
-- [Tecnologías](#tecnologias)
-- [Construcción](#construccion)
-- [API REST](#api-rest)
-- [Tests](#tests)
-- [Docker](#docker)
+## Getting started
 
+To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-## Estructura del Proyecto
+Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
-El proyecto está organizado en los siguientes módulos:
+## Add your files
 
-- `infrastructure/in/micro-management-api-rest`: API REST generada automáticamente a partir de una especificación OpenAPI.
-- `domain`: Lógica de dominio, estructuras y modelos.
-- `application`: Casos de uso, manejo de exceptiones globales y lógica de negocio.
-- `boot`: Módulo de arranque y configuración.
+- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
+- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
 
-## Requisitos Previos
-
-- Java 21
-- Maven 3.9.9
-
-## Tecnologías
-
-- Spring Boot 3.5.3
-- MapStruct 1.6.3
-- Lombok 1.18.38
-- JUnit 5
-- Mockito
-- Jackson 2.14.2
-- Postgres 17.5
-
-## Construcción
-
-Ejecuta el siguiente comando para compilar y construir el proyecto:
-
-```bash
-mvn clean install
+```
+cd existing_repo
+git remote add origin https://gitlab.chakray.org/bruno.mendoza/ms-reactivacion.git
+git branch -M main
+git push -uf origin main
 ```
 
-## API REST
+## Integrate with your tools
 
-La API REST se genera automáticamente a partir de la especificación OpenAPI, ubicada en:
-`${project.basedir}/contracts/swagger.json`
+- [ ] [Set up project integrations](https://gitlab.chakray.org/bruno.mendoza/ms-reactivacion/-/settings/integrations)
 
-En caso de requerir generar otro API TMF, descargar su defición en yaml o json y reemplazar este archivo en contracts. Finalmente ajustar el POM por el nombre correcto del swagger
+## Collaborate with your team
 
-## Tests
+- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
+- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
+- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
+- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
+- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
 
-Para ejecutar los tests:
+## Test and Deploy
 
-```bash
-mvn test
-```
+Use the built-in continuous integration in GitLab.
 
-## Docker
+- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
+- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
+- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
+- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
+- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
 
-Este proyecto incluye un archivo `Dockerfile` para compilar y ejecutar la aplicación en un contenedor Docker mediante una build multi-etapa.
+***
 
-### Construir la imagen Docker
+# Editing this README
 
-Utiliza el siguiente comando para construir la imagen. Se asume que el archivo `Dockerfile` se encuentra en la raíz del proyecto.
+When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
 
-```bash
-docker build -t micro-management .
-```
+## Suggestions for a good README
 
-### Ejecutar el contenedor
+Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
 
-Después de construir la imagen, ejecuta el siguiente comando para levantar un contenedor, exponiendo el puerto 8080:
+## Name
+Choose a self-explaining name for your project.
 
-```bash
-docker run -p 16600:16600 micro-management
-```
+## Description
+Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
-### Levantar solución completa
+## Badges
+On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
 
-Levantar los servicios definidos en docker-compose.yaml, construyendo las imágenes app, servicios externos mocks y base de datos desde cero si es necesario (-- build es importante para asegurar que los contenedores se basan en la última versión del código o tome algún cambio en Dockerfile)
+## Visuals
+Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
-Consideración importante dar valor a las variables de entorno según ambiente:
+## Installation
+Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-```bash
-"Env": [
-	TMFXXX_DATASOURCE_DB=tmforumDominioServicioDB
-	TMFXXX_DATASOURCE_PASSWORD=V9p!zL#7tQ@eF2hWk3
-	TMFXXX_DATASOURCE_SCHEMA=dominioServicio
-	TMFXXX_DATASOURCE_TIMEOUT=5000
-	TMFXXX_DATASOURCE_USERNAME=usr_tmforumXXX
-	TMFXXX_LOG_FILE_NAME=/opt/apps/logs/AgreementManagement/agreement-management.log
-	TMFXXX_LOG_FILE_PATH=/opt/apps/logs/AgreementManagement
-	TMFXXX_SERVER_PORT=16600
-	TMFXXX_SPRING_SECURITY_USER_NAME=tmforumXXX
-	TMFXXX_SPRING_SECURITY_USER_PASSWORD={bcrypt}$2a$12$IPwc3N0Pzjs9P3KHVlDFvO5GX02dB71tczbqyVEbpZ0eMt4D9cdSG
-	TMFXXX_TOPUP_SERVICE_URL=http://localhost:3000
-	TMFXXX_TOPUP_URI_REVERSE=/doReverse
-	TMFXXX_TOPUP_URI_TOPUP=/doTopup
-	TMFXXX_TOPUPHUB_CANCEL_TIME=90
-	TMFXXX_TOPUPHUB_PASSWORD=4P19p!zL#7tQ@eF2hPz$
-	TMFXXX_TOPUPHUB_TIME_UNIQUE_COMBINATION=90
-	TMFXXX_TOPUPHUB_USER=tmfAPIXXX
-] 
-```
- 
-Comando para levantar
+## Usage
+Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-```bash
-docker compose -f 'docker-compose.yaml' up -d --build 
-```
+## Support
+Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
-### 🔐 Flujo con los secretos
+## Roadmap
+If you have ideas for releases in the future, it is a good idea to list them in the README.
 
-Especificación de **secrets** manejarlos por medio del servicio de AWS CM
+## Contributing
+State if you are open to contributions and what your requirements are for accepting them.
 
+For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
 
----
-### Proceso para generar y usar el arquetipo (TM Forum AT&T)
+You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
 
+## Authors and acknowledgment
+Show your appreciation to those who have contributed to the project.
 
-> **Resumen:**
-> 1. Clonar e instalar → 2. Crear arquetipo → 3. Instalar arquetipo → 4. Generar nuevo proyecto
+## License
+For open source projects, say how it is licensed.
 
-
-
-
-**1. Clonar el repositorio e instalar el proyecto rama master**
-
-```bash
-git clone https://github.com/em9421_ATT/tmforum-base
-cd <carpeta-del-proyecto>
-mvn install
-```
-
-
-**2. Crear el arquetipo a partir del proyecto existente**
-
-Ejecuta el siguiente comando en la raíz del proyecto principal:
-
-```bash
-mvn archetype:create-from-project
-```
-
-Este objetivo genera un arquetipo basado en el contenido del proyecto, transformando sus fuentes, recursos y metadatos en plantillas Velocity 
-Apache Maven
-
-
-**3. Instalar el arquetipo generado**
-
-Navega hasta la carpeta del arquetipo generado y procede a limpiar y construir el proyecto:
-
-```bash
-cd target/generated-sources/archetype
-mvn clean install
-```
-
-Esto instalará el arquetipo en tu repositorio local, permitiéndote utilizarlo localmente.
-
-
-**4. Generar nuevos proyectos desde el arquetipo**
-
-Desde la ruta deseada, ejecuta un comando como el siguiente para crear un nuevo proyecto ej: agreement-management 
-
-```bash
-mvn archetype:generate \
-  -DarchetypeGroupId=mx.att.digital.api \
-  -DarchetypeArtifactId=management-archetype \
-  -DarchetypeVersion=0.0.1 \
-  -DgroupId=mx.att.digital.api \
-  -DartifactId=party-management \
-  -Dversion=0.0.1 \
-  -Dpackage=mx.att.digital.api.tmf632
-```
-
-*Opcional: Para crear un proyecto resource-inventory:*
-
-```bash
-mvn archetype:generate \
-  -DarchetypeGroupId=mx.att.digital.api \
-  -DarchetypeArtifactId=management-archetype \
-  -DarchetypeVersion=0.0.1 \
-  -DgroupId=mx.att.digital.api \
-  -DartifactId=party-management \
-  -Dversion=0.0.1 \
-  -Dpackage=mx.att.digital.api.tmf632 \
-  -DinteractiveMode=false
-```
-//Variables para localhost
-$env:CUSTOMER_PREPAID_USERNAME="admin"
-$env:CUSTOMER_PREPAID_PASSWORD="admin123"
-$env:CUSTOMER_POSTPAID_USERNAME="ds"
-$env:CUSTOMER_POSTPAID_PASSWORD="Pa55w0rd123"
-
-
-Este comando permite la generación manual sin preguntas adicionales (modo no interactivo) 
-
-Este proyecto se compila sin pruebas y se levanta desde el modulo boot
-```bash
-mvn -e clean verify
-java -jar boot\target\ms-api-tmf632-party-mgt.jar --server.port=16600
-```
-
-
+## Project status
+If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

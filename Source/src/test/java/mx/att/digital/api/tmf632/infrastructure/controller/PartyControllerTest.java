@@ -1,0 +1,189 @@
+package mx.att.digital.api.tmf632.infrastructure.controller;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import mx.att.digital.api.tmf632.infrastructure.exception.ResourceNotFoundException;
+import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
+import mx.att.digital.api.tmf632.infrastructure.in.rest.request.util.PartyResponseAdapter;
+import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Individual;
+import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Organization;
+import mx.att.digital.api.tmf632.infrastructure.out.response.IndividualResponse;
+import mx.att.digital.api.tmf632.infrastructure.out.response.OrganizationResponse;
+import mx.att.digital.api.tmf632.application.port.in.PartyQueryPort;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.ResponseEntity;
+
+@ExtendWith(MockitoExtension.class)
+class PartyControllerTest {
+
+    @Mock
+    private PartyQueryPort queryPort;
+
+    @Mock
+    private PartyResponseAdapter responseAdapter;
+
+    @InjectMocks
+    private PartyController controller;
+
+    // --- getIndividualByMsisdn ---
+    @Test
+    void getIndividualByMsisdn_notFound_throws() {
+        String msisdn = "1234";
+        when(queryPort.retrieveIndividualByMsisdn(msisdn, null)).thenReturn(null);
+
+        var ex = assertThrows(ResourceNotFoundException.class, () ->
+                controller.getIndividualByMsisdn(msisdn)
+        );
+        assertTrue(ex.getMessage().contains("Individual not found for msisdn: " + msisdn));
+    }
+
+    @Test
+    void getIndividualByMsisdn_found_returnsDto() {
+        String msisdn = "5678";
+        Individual indiv = new Individual(); indiv.setId("ID1");
+        IndividualResponse dto = new IndividualResponse(); dto.setId("ID1");
+
+        when(queryPort.retrieveIndividualByMsisdn(msisdn, null)).thenReturn(indiv);
+        when(responseAdapter.toIndividualDto(indiv, null, true)).thenReturn(dto);
+
+        ResponseEntity<IndividualResponse> resp = controller.getIndividualByMsisdn(msisdn);
+        assertEquals(200, resp.getStatusCodeValue());
+        assertSame(dto, resp.getBody());
+    }
+
+    // --- getOrganization ---
+
+    @Test
+    void getOrganization_notFound_throws() {
+        String id = "org1";
+        when(queryPort.retrieveOrganization(id, null)).thenReturn(null);
+
+        var ex = assertThrows(ResourceNotFoundException.class, () ->
+                controller.getOrganization(id)
+        );
+        assertTrue(ex.getMessage().contains("Organization not found: " + id));
+    }
+
+    @Test
+    void getOrganization_found_returnsDto() {
+        String id = "org2";
+        Organization org = new Organization(); org.setId(id);
+        OrganizationResponse dto = new OrganizationResponse(); dto.setId(id);
+
+        when(queryPort.retrieveOrganization(id, null)).thenReturn(org);
+        when(responseAdapter.toOrganizationDto(org, null)).thenReturn(dto);
+
+        ResponseEntity<OrganizationResponse> resp = controller.getOrganization(id);
+        assertEquals(200, resp.getStatusCodeValue());
+        assertSame(dto, resp.getBody());
+    }
+
+    // --- getIndividualNew ---
+
+    @Test
+    void getIndividualNew_notFound_returnsNullBody() {
+        String id = "u1";
+        when(queryPort.retrieveUser(id)).thenReturn(null);
+
+        ResponseEntity<IndividualTMF632> resp = controller.getIndividualNew(id, "role");
+        assertEquals(200, resp.getStatusCodeValue());
+        assertNull(resp.getBody());
+    }
+
+    @Test
+    void getIndividualNew_found_returnsEntity() {
+        String id = "u2";
+        IndividualTMF632 ind = new IndividualTMF632();
+        ind.setId(id);
+
+        when(queryPort.retrieveUser(id)).thenReturn(ind);
+
+        ResponseEntity<IndividualTMF632> resp = controller.getIndividualNew(id, "role");
+        assertEquals(200, resp.getStatusCodeValue());
+        assertSame(ind, resp.getBody());
+    }
+
+    // --- deleteIndividual ---
+
+    @Test
+    void deleteIndividual_notFound_returnsNullBody() {
+        String id = "du1";
+        when(queryPort.deleteUser(id)).thenReturn(null);
+
+        ResponseEntity<IndividualTMF632> resp = controller.deleteIndividual(id, "role");
+        assertEquals(200, resp.getStatusCodeValue());
+        assertNull(resp.getBody());
+    }
+
+    @Test
+    void deleteIndividual_found_returnsEntity() {
+        String id = "du2";
+        IndividualTMF632 ind = new IndividualTMF632();
+        ind.setId(id);
+
+        when(queryPort.deleteUser(id)).thenReturn(ind);
+
+        ResponseEntity<IndividualTMF632> resp = controller.deleteIndividual(id, "role");
+        assertEquals(200, resp.getStatusCodeValue());
+        assertSame(ind, resp.getBody());
+    }
+
+    // --- createIndividual ---
+
+    @Test
+    void createIndividual_returnsEntity() {
+        IndividualTMF632 req = new IndividualTMF632();
+        req.setId("ci1");
+        IndividualTMF632 created = new IndividualTMF632();
+        created.setId("ci1");
+
+        when(queryPort.createUser("someRole", req)).thenReturn(created);
+
+        ResponseEntity<IndividualTMF632> resp = controller.createIndividual(req, "someRole");
+        assertEquals(200, resp.getStatusCodeValue());
+        assertSame(created, resp.getBody());
+    }
+
+    @Test
+    void createIndividual_nullReturned_returnsNullBody() {
+        IndividualTMF632 req = new IndividualTMF632();
+        when(queryPort.createUser("roleX", req)).thenReturn(null);
+
+        ResponseEntity<IndividualTMF632> resp = controller.createIndividual(req, "roleX");
+        assertEquals(200, resp.getStatusCodeValue());
+        assertNull(resp.getBody());
+    }
+
+    // --- updateIndividual ---
+
+    @Test
+    void updateIndividual_returnsEntity() {
+        String id = "up1";
+        IndividualTMF632 req = new IndividualTMF632();
+        req.setId(id);
+        IndividualTMF632 updated = new IndividualTMF632();
+        updated.setId(id + "_updated");
+
+        when(queryPort.updateUser(id, req)).thenReturn(updated);
+
+        ResponseEntity<IndividualTMF632> resp = controller.updateIndividual(id, "role", req);
+        assertEquals(200, resp.getStatusCodeValue());
+        assertSame(updated, resp.getBody());
+    }
+
+    @Test
+    void updateIndividual_nullReturned_returnsNullBody() {
+        String id = "up2";
+        IndividualTMF632 req = new IndividualTMF632();
+        when(queryPort.updateUser(id, req)).thenReturn(null);
+
+        ResponseEntity<IndividualTMF632> resp = controller.updateIndividual(id, "role", req);
+        assertEquals(200, resp.getStatusCodeValue());
+        assertNull(resp.getBody());
+    }
+}
