@@ -2,6 +2,9 @@ package mx.att.digital.api.tmf632.application.port.in;
 
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
 
+/**
+ * The interface Party delete port.
+ */
 public interface PartyDeletePort {
 
     /**

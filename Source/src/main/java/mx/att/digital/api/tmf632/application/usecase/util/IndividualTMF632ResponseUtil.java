@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.infrastructure.exception.ValidationResponseException;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.AbstractPartyCharacteristic;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Consent;
@@ -23,6 +24,7 @@ import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnec
 /**
  * The type Individual tmf 632 response util.
  */
+@Slf4j
 public class IndividualTMF632ResponseUtil {
 
     private static final String STRING_TYPE = "string";
@@ -183,7 +185,7 @@ public class IndividualTMF632ResponseUtil {
             try {
                 result.put(field.getName(), field.get(object));
             } catch (IllegalAccessException e) {
-                // Rellenamos el constructor de ValidationResponseException con 'e' como causa
+                log.error("Cannot access field", e.getCause());
                 throw new ValidationResponseException(
                         "400",
                         "Cannot access field " + field.getName(),e.getCause().getMessage());
