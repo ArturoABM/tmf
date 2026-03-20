@@ -26,9 +26,9 @@
             **/domain/constants/**,
             **/domain.enums/**,
             **/infrastructure/in/rest/request/**,
-            **/infrastructure/out/config/client.dto/**,
-            **/infrastructure/out/dynamodb.dto/**,
-            **/infrastructure/out/dynamodb.entity/**,
+            **/infrastructure/out/config/client/dto/**,
+            **/infrastructure/out/dynamodb/dto/**,
+            **/infrastructure/out/dynamodb/entity/**,
             **/infrastructure/out/response/**
         </sonar.coverage.exclusions>        
     </properties>
@@ -155,9 +155,9 @@
                             <exclude>**/domain/constants/**</exclude>
                             <exclude>**/domain.enums/**</exclude>
                             <exclude>**/infrastructure/in/rest/request/**</exclude>
-                            <exclude>**/infrastructure/out/config/client.dto/**</exclude>
-                            <exclude>**/infrastructure/out/dynamodb.dto/**</exclude>
-                            <exclude>**/infrastructure/out/dynamodb.entity/**</exclude>
+                            <exclude>**/infrastructure/out/config/client/dto/**</exclude>
+                            <exclude>**/infrastructure/out/dynamodb/dto/**</exclude>
+                            <exclude>**/infrastructure/out/dynamodb/entity/**</exclude>
                             <exclude>**/infrastructure/out/response/**</exclude>
                         </excludes>
                         </configuration>

@@ -70,6 +70,13 @@ public class UserConnectorUtil {
             .toList();
     }
 
+    /**
+     * Get user connector address request user connector request.
+     *
+     * @param id        the id
+     * @param addresses the addresses
+     * @return the user connector request
+     */
     public static UserConnectorRequest getUserConnectorAddressRequest(String id, List<UserConnectorAddress> addresses){
            UserConnector userConnector = new UserConnector();
            userConnector.setUserId(id);
@@ -79,6 +86,13 @@ public class UserConnectorUtil {
 
     }
 
+    /**
+     * Get user connector consents request user connector request.
+     *
+     * @param id       the id
+     * @param consents the consents
+     * @return the user connector request
+     */
     public static UserConnectorRequest getUserConnectorConsentsRequest(String id, List<UserConnectorConsent> consents){
         UserConnector userConnector = new UserConnector();
         userConnector.setUserId(id);
@@ -88,6 +102,13 @@ public class UserConnectorUtil {
 
     }
 
+    /**
+     * Get user connector contact request user connector request.
+     *
+     * @param id       the id
+     * @param contacts the contacts
+     * @return the user connector request
+     */
     public static UserConnectorRequest getUserConnectorContactRequest(String id, List<UserConnectorContact> contacts){
         UserConnector userConnector = new UserConnector();
         userConnector.setUserId(id);

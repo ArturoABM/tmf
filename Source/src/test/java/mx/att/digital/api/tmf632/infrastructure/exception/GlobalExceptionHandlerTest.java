@@ -1,28 +1,33 @@
 package mx.att.digital.api.tmf632.infrastructure.exception;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
-import java.util.List;
-import java.util.Set;
-
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Path;
 import mx.att.digital.api.tmf632.domain.constants.Constants;
 import mx.att.digital.api.tmf632.domain.enums.BuilderErrorEnum;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
+import java.util.Set;
+
+import static mx.att.digital.api.tmf632.domain.constants.Constants.ContentError.EMPTY;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GlobalExceptionHandlerTest {
@@ -35,75 +40,230 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void missingHeader() {
-        var ex = mock(MissingRequestHeaderException.class);
+    void whenMissingRequestHeader_thenReturnsMissingRequiredParam() {
+        MissingRequestHeaderException ex = mock(MissingRequestHeaderException.class);
         when(ex.getHeaderName()).thenReturn("X-Header");
-        when(ex.getMessage()).thenReturn("msg");
+        when(ex.getMessage()).thenReturn("Header X-Header is required");
+
         ResponseEntity<ResponseException> resp = handler.handleConstraintViolation(ex);
-        assertTrue(resp.getStatusCode().toString().contains(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus().toString()));
-        assertEquals("-1X-Header", resp.getBody().getMessage());
+
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getCode(), "Error en X-Header");
     }
 
     @Test
-    void methodNotSupported() {
-        var ex = mock(HttpRequestMethodNotSupportedException.class);
-        when(ex.getMethod()).thenReturn("PUT");
-        when(ex.getMessage()).thenReturn("msg");
-        ResponseEntity<ResponseException> resp = handler
-                .handleHttpRequestMethodNotSupportedException(ex);
-        assertTrue(resp.getStatusCode().toString().contains(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus().toString()));
-        assertEquals("-1PUT", resp.getBody().getMessage());
+    void whenMethodNotSupported_thenReturnsMissingRequiredParam() {
+        HttpRequestMethodNotSupportedException ex =
+                new HttpRequestMethodNotSupportedException("POST");
+
+        ResponseEntity<ResponseException> resp =
+                handler.handleHttpRequestMethodNotSupportedException(ex);
+
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .contains(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getCode(), "Error en POST");
     }
 
     @Test
-    void unrecognizedProperty() {
-        var ex = new UnrecognizedPropertyException(
-                "bad", null, null, "fieldX", null);
+    void whenUnrecognizedProperty_thenReturnsMissingRequiredParam() {
+        UnrecognizedPropertyException ex = mock(UnrecognizedPropertyException.class);
+        when(ex.getPropertyName()).thenReturn("unknownProp");
+        when(ex.getMessage()).thenReturn("bad property");
+
         ResponseEntity<ResponseException> resp =
                 handler.handleUnrecognizedPropertyExceptionResponse(ex);
-        assertTrue(resp.getStatusCode().toString().contains(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus().toString()));
-        assertEquals("-1fieldX", resp.getBody().getMessage());
+
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getCode(), "Error en unknownProp");
     }
 
     @Test
-    void validationException_missingAndFormatting() {
-        var ex = mock(MethodArgumentNotValidException.class);
-        var br = mock(BindingResult.class);
-        var fe1 = new FieldError("o","f", Constants.ContentError.BODY_INCOMPLETE_PARAMS);
-        when(br.getFieldErrors()).thenReturn(List.of(fe1));
+    void whenConstraintViolation_withKnownMessages_thenMissingRequiredParam() {
+        @SuppressWarnings("unchecked")
+        ConstraintViolation<Object> vio = mock(ConstraintViolation.class);
+        Path path = mock(Path.class);
+        when(path.toString()).thenReturn("obj.header");
+        when(vio.getPropertyPath()).thenReturn(path);
+        when(vio.getMessage()).thenReturn(Constants.ContentError.HEADER_INCOMPLETE_PARAMS);
+
+        ConstraintViolationException ex =
+                new ConstraintViolationException(Set.of(vio));
+
+        ResponseEntity<ResponseException> resp = handler.handleConstraintViolation(ex);
+
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getCode(), "Error en ");
+    }
+
+    @Test
+    void whenConstraintViolation_withUnknownMessage_thenUnexpectedError() {
+        @SuppressWarnings("unchecked")
+        ConstraintViolation<Object> vio = mock(ConstraintViolation.class);
+        Path path = mock(Path.class);
+        when(path.toString()).thenReturn("obj.field");
+        when(vio.getPropertyPath()).thenReturn(path);
+        when(vio.getMessage()).thenReturn("something else");
+
+        ConstraintViolationException ex =
+                new ConstraintViolationException(Set.of(vio));
+
+        ResponseEntity<ResponseException> resp = handler.handleConstraintViolation(ex);
+
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.UNEXPECTED_ERROR.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(BuilderErrorEnum.UNEXPECTED_ERROR.getCode(), "General Exception: ");
+    }
+
+    @Test
+    void whenMethodArgumentNotValid_withIncompleteBody_thenMissingRequiredParam() {
+        MethodArgumentNotValidException ex = mock(MethodArgumentNotValidException.class);
+        BindingResult br = mock(BindingResult.class);
+        FieldError fe = new FieldError("obj", "fieldA", Constants.ContentError.BODY_INCOMPLETE_PARAMS);
+        when(br.getFieldErrors()).thenReturn(List.of(fe));
+        when(br.toString()).thenReturn("BR1");
         when(ex.getBindingResult()).thenReturn(br);
 
-        var resp = handler.handleValidationException(ex);
-        assertTrue(resp.getStatusCode().toString().contains(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus().toString()));
-        assertFalse(resp.getBody().getMessage().contains("FieldError"));
+        ResponseEntity<ResponseException> resp = handler.handleValidationException(ex);
+
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getCode(), "Error en BR1");
     }
 
     @Test
-    void runtimeException_notConnected_and_formatting_and_default() {
-        // not connected
-        var ex1 = new RuntimeException("Connection refused");
-        var r1 = handler.handleRuntimeExceptionResponse(ex1);
-        assertTrue(r1.getStatusCode().toString().contains(BuilderErrorEnum.NOT_CONNECTED.getHttpStatus().toString()));
+    void whenMethodArgumentNotValid_withOther_thenUnexpectedError() {
+        MethodArgumentNotValidException ex = mock(MethodArgumentNotValidException.class);
+        BindingResult br = mock(BindingResult.class);
+        FieldError fe = new FieldError("obj", "fieldB", "other");
+        when(br.getFieldErrors()).thenReturn(List.of(fe));
+        when(br.toString()).thenReturn("BR2");
+        when(ex.getBindingResult()).thenReturn(br);
 
-        // body formatting
-        var cause = new RuntimeException("Duplicate field");
-        var ex2 = new RuntimeException(null, cause);
-        var r2 = handler.handleRuntimeExceptionResponse(ex2);
-        assertTrue(r2.getStatusCode().toString().contains(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus().toString()));
+        ResponseEntity<ResponseException> resp = handler.handleValidationException(ex);
 
-        // default
-        var ex3 = new RuntimeException("xyz");
-        var r3 = handler.handleRuntimeExceptionResponse(ex3);
-        assertTrue(r3.getStatusCode().toString().contains(BuilderErrorEnum.UNEXPECTED_ERROR.getHttpStatus().toString()));
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.UNEXPECTED_ERROR.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(BuilderErrorEnum.UNEXPECTED_ERROR.getCode(), "General Exception: BR2");
     }
 
     @Test
-    void notFoundException() {
-        var ex = new NotFoundException("nope", null);
-        var resp = handler.handleRuntimeNotFoundExceptionResponse(ex);
+    void whenMediaTypeNotSupported_thenMissingRequiredParam() {
+        HttpMediaTypeNotSupportedException ex = mock(HttpMediaTypeNotSupportedException.class);
+        when(ex.getContentType()).thenReturn(MediaType.APPLICATION_JSON);
+        when(ex.getMessage()).thenReturn("unsupported media type");
 
-        assertTrue(resp.getStatusCode().toString().contains(BuilderErrorEnum.NOT_FOUND.getHttpStatus().toString()));
+        ResponseEntity<ResponseException> resp =
+                handler.handleUnrecognizedPropertyExceptionResponse(ex);
 
-        assertEquals("nope", resp.getBody().getMessage());
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus()),
+                resp.getStatusCode()
+        );
+
+        ResponseException body = resp.getBody();
+        assertNotNull(body);
+        assertEquals(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getCode(), body.getCode());
+        assertEquals("Error en "+MediaType.APPLICATION_JSON.toString(), body.getMessage());
+    }
+
+    @Test
+    void whenRuntimeException_connectionError_thenNotConnected() {
+        RuntimeException ex = new RuntimeException("Connection refused on socket");
+        ResponseEntity<ResponseException> resp = handler.handleRuntimeExceptionResponse(ex);
+
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.NOT_CONNECTED.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(
+                        BuilderErrorEnum.NOT_CONNECTED.getCode(),
+                        "Error en "+RuntimeException.class.toString()
+                );
+    }
+
+    @Test
+    void whenRuntimeException_causeFormattingError_thenMissingRequiredParam() {
+        RuntimeException cause = new RuntimeException("Duplicate field 'x'");
+        RuntimeException ex = new RuntimeException("ignored", cause);
+
+        ResponseEntity<ResponseException> resp = handler.handleRuntimeExceptionResponse(ex);
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.MISSING_REQUIRED_PARAM.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(
+                        BuilderErrorEnum.MISSING_REQUIRED_PARAM.getCode(),
+                        "Error en "+RuntimeException.class.toString()
+                );
+    }
+
+    @Test
+    void whenRuntimeException_other_thenUnexpectedError() {
+        RuntimeException ex = new RuntimeException("nothing special");
+        ResponseEntity<ResponseException> resp = handler.handleRuntimeExceptionResponse(ex);
+
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.UNEXPECTED_ERROR.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(
+                        BuilderErrorEnum.UNEXPECTED_ERROR.getCode(),
+                        "General Exception: "+RuntimeException.class.toString()
+                );
+    }
+
+    @Test
+    void whenNotFoundException_thenNotFound() {
+        NotFoundException ex = new NotFoundException("item missing", new Throwable());
+        ResponseEntity<ResponseException> resp =
+                handler.handleRuntimeNotFoundExceptionResponse(ex);
+
+        assertEquals(
+                HttpStatus.valueOf(BuilderErrorEnum.NOT_FOUND.getHttpStatus()),
+                resp.getStatusCode()
+        );
+        assertThat(resp.getBody())
+                .extracting("code", "message")
+                .containsExactly(
+                        BuilderErrorEnum.NOT_FOUND.getCode(),
+                        "item missing"
+                );
     }
 }

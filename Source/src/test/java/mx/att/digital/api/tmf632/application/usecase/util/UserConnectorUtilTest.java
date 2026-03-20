@@ -1,95 +1,139 @@
 package mx.att.digital.api.tmf632.application.usecase.util;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Consent;
+import mx.att.digital.api.tmf632.infrastructure.in.rest.request.ContactMedium;
+import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
+import mx.att.digital.api.tmf632.infrastructure.in.rest.request.MediumCharacteristic;
+import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorAddress;
+import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorConsent;
+import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorContact;
+import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorRequest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.MockedStatic;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.*;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.junit.jupiter.api.extension.ExtendWith;
+import static java.util.Collections.singletonList;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorAddress;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorConsent;
-
-/**
- * Unit tests for {@link UserConnectorUtil}.
- */
 @ExtendWith(MockitoExtension.class)
 class UserConnectorUtilTest {
 
     @Test
-    void getAddressUser_whenContactMediumIsNull_thenReturnsEmptyList() {
-        var request = mock(IndividualTMF632.class);
-        when(request.getContactMedium()).thenReturn(null);
+    void getAddressUser_nullContactMedium_returnsEmptyList() {
+        IndividualTMF632 req = mock(IndividualTMF632.class);
+        when(req.getContactMedium()).thenReturn(null);
 
-        var result = UserConnectorUtil.getAddressUser(request);
-
-        assertNotNull(result);
+        List<UserConnectorAddress> result = UserConnectorUtil.getAddressUser(req);
         assertTrue(result.isEmpty());
     }
 
     @Test
-    void getAddressUser_withGeographicAddress_shouldMapAllFields() {
-        var request = mock(IndividualTMF632.class);
-        var cm = mock(ContactMedium.class);
-        var mc = mock(MediumCharacteristic.class);
+    void getAddressUser_filtersAndMapsWithoutMediumCharacteristic() {
+        IndividualTMF632 req = mock(IndividualTMF632.class);
+        ContactMedium cm = new ContactMedium();
+        cm.setType("GeographicAddressContactMedium");
+        cm.setId("A1");
+        cm.setPostCode("PC");
+        cm.setCity("CityX");
+        cm.setStreet1("St1");
+        // mediumCharacteristic is null
+        when(req.getContactMedium()).thenReturn(singletonList(cm));
 
-        when(cm.getType()).thenReturn("GeographicAddressContactMedium");
-        when(cm.getId()).thenReturn("addr-123");
-        when(cm.getPostCode()).thenReturn("99999");
-        when(cm.getCity()).thenReturn("EstadoX");
-        when(cm.getStreet1()).thenReturn("Calle Falsa 123");
-        when(cm.getMediumCharacteristic()).thenReturn(mc);
-        when(mc.getNeighborhood()).thenReturn("Colonia1");
-        when(mc.getMunicipality()).thenReturn("Municipio1");
-        when(mc.getReference()).thenReturn("Entre A y B");
-
-        when(request.getContactMedium()).thenReturn(List.of(cm));
-
-        var list = UserConnectorUtil.getAddressUser(request);
+        List<UserConnectorAddress> list = UserConnectorUtil.getAddressUser(req);
         assertEquals(1, list.size());
-
         UserConnectorAddress addr = list.get(0);
-        assertEquals("addr-123",         addr.getAddressId());
-        assertEquals("99999",            addr.getPostalCode());
-        assertEquals("Colonia1",         addr.getNeighborhood());
-        assertEquals("EstadoX",          addr.getState());
-        assertEquals("Municipio1",       addr.getMunicipality());
-        assertEquals("Calle Falsa 123",  addr.getStreetAndNumber());
-        assertEquals("Entre A y B",      addr.getReference());
+        assertEquals("A1", addr.getAddressId());
+        assertEquals("PC", addr.getPostalCode());
+        assertNull(addr.getNeighborhood());
+        assertEquals("CityX", addr.getState());
+        assertNull(addr.getMunicipality());
+        assertEquals("St1", addr.getStreetAndNumber());
+        assertNull(addr.getReference());
         assertTrue(addr.getIsActive());
-        assertNotNull(addr.getCreatedAt());
-        assertNotNull(addr.getUpdatedAt());
+
+        // createdAt and lastUpdate are equal ISO strings
+        assertEquals(addr.getCreatedAt(), addr.getUpdatedAt());
+        assertDoesNotThrow(() -> OffsetDateTime.parse(addr.getCreatedAt()));
     }
 
     @Test
-    void getConsentsUser_shouldMapAllFields_withConsistentTimestamps() {
-        var request    = mock(IndividualTMF632.class);
-        var consentIn  = mock(Consent.class);
+    void getAddressUser_mapsWithMediumCharacteristic() {
+        IndividualTMF632 req = mock(IndividualTMF632.class);
+        ContactMedium cm = new ContactMedium();
+        cm.setType("GeographicAddressContactMedium");
+        cm.setId("A2");
+        cm.setPostCode("P2");
+        cm.setCity("C2");
+        cm.setStreet1("S2");
+        MediumCharacteristic mc = new MediumCharacteristic();
+        mc.setNeighborhood("N2");
+        mc.setMunicipality("M2");
+        mc.setReference("R2");
+        cm.setMediumCharacteristic(mc);
+        when(req.getContactMedium()).thenReturn(singletonList(cm));
 
-        when(consentIn.getConsentId()).thenReturn("C-001");
-        when(consentIn.getConsentType()).thenReturn("TYPE_X");
-        when(consentIn.getStatus()).thenReturn("GRANTED");
+        UserConnectorAddress addr = UserConnectorUtil.getAddressUser(req).get(0);
+        assertEquals("N2", addr.getNeighborhood());
+        assertEquals("M2", addr.getMunicipality());
+        assertEquals("R2", addr.getReference());
+    }
 
-        try (MockedStatic<IndividualTMF632Util> utilities = mockStatic(IndividualTMF632Util.class)) {
-            utilities.when(() -> IndividualTMF632Util.getConsentsFromRequest(request))
-                    .thenReturn(List.of(consentIn));
+    @Test
+    void getConsentsUser_mapsAllFieldsAndTimestamps() {
+        // arrange
+        IndividualTMF632 req = mock(IndividualTMF632.class);
+        Consent consent = mock(Consent.class);
+        when(consent.getConsentId()).thenReturn("CID");
+        when(consent.getConsentType()).thenReturn("CTYPE");
+        when(consent.getStatus()).thenReturn("STAT");
 
-            List<UserConnectorConsent> result = UserConnectorUtil.getConsentsUser(request);
+        try (MockedStatic<IndividualTMF632Util> ms =
+                     mockStatic(IndividualTMF632Util.class)) {
+            ms.when(() -> IndividualTMF632Util.getConsentsFromRequest(req))
+                    .thenReturn(List.of(consent));
+
+            List<UserConnectorConsent> result = UserConnectorUtil.getConsentsUser(req);
 
             assertEquals(1, result.size());
             UserConnectorConsent uc = result.get(0);
+            assertEquals("CID", uc.getConsentId());
+            assertEquals("CTYPE", uc.getConsentType());
+            assertEquals("STAT", uc.getStatus());
 
-            assertEquals("C-001",   uc.getConsentId());
-            assertEquals("TYPE_X",  uc.getConsentType());
-            assertEquals("GRANTED", uc.getStatus());
-            // createdAt and updatedAt should be parsable OffsetDateTime strings
-            OffsetDateTime.parse(uc.getCreatedAt());
-            OffsetDateTime.parse(uc.getUpdatedAt());
+            assertEquals(uc.getCreatedAt(), uc.getUpdatedAt());
+            assertDoesNotThrow(() -> OffsetDateTime.parse(uc.getCreatedAt()));
         }
+    }
+
+    @Test
+    void getUserConnectorAddressRequest_buildsCorrectRequest() {
+        List<UserConnectorAddress> addrs = singletonList(
+                new UserConnectorAddress("X","Y","N","S","M","St","R", true,"c","u"));
+        UserConnectorRequest req = UserConnectorUtil.getUserConnectorAddressRequest("UID", addrs);
+        assertEquals("UID", req.getUser().getUserId());
+        assertSame(addrs, req.getUser().getAddresses());
+    }
+
+    @Test
+    void getUserConnectorConsentsRequest_buildsCorrectRequest() {
+        List<UserConnectorConsent> cons = singletonList(
+                new UserConnectorConsent("C","T","S","c","u"));
+        UserConnectorRequest req = UserConnectorUtil.getUserConnectorConsentsRequest("ID2", cons);
+        assertEquals("ID2", req.getUser().getUserId());
+        assertSame(cons, req.getUser().getConsents());
+    }
+
+    @Test
+    void getUserConnectorContactRequest_buildsCorrectRequest() {
+        List<UserConnectorContact> contacts = singletonList(
+                new UserConnectorContact("CT","A","P",true,null,null));
+        UserConnectorRequest req = UserConnectorUtil.getUserConnectorContactRequest("ID3", contacts);
+        assertEquals("ID3", req.getUser().getUserId());
+        assertSame(contacts, req.getUser().getContacts());
     }
 }

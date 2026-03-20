@@ -37,7 +37,8 @@ public class IndividualTMF632ResponseUtil {
      * @param lstErrors     the lst errors
      * @return the individual tmf 632
      */
-    public IndividualTMF632 buildIndividualResponse(SCIM2User userSCIM2, UserConnector userConnector, List<PartialError> lstErrors){
+    public IndividualTMF632 buildIndividualResponse(SCIM2User userSCIM2, UserConnector userConnector,
+                                                    List<PartialError> lstErrors){
             IndividualTMF632 individual = new IndividualTMF632();
 
             individual.setHref("/partyManagement/v5/individual/"+ userSCIM2.getUserId());
@@ -182,7 +183,8 @@ public class IndividualTMF632ResponseUtil {
                 try {
                     result.put(field.getName(), field.get(object));
                 } catch (IllegalAccessException e) {
-                    throw new ValidationResponseException("400", "Cannot access field " + field.getName(), e.getMessage());
+                    throw new ValidationResponseException("400", "Cannot access field " + field.getName(),
+                            e.getMessage());
                 }
             }
             return result;

@@ -12,6 +12,7 @@ import java.util.Set;
  */
 public class Tmf629Util {
 
+    private Tmf629Util(){}
     /**
      * The constant ALLOWED_PAYMENT_CATEGORIES.
      */

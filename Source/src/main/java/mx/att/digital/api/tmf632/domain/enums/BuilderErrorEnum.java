@@ -35,15 +35,15 @@ public enum BuilderErrorEnum {
     /**
      * Not found builder error enum.
      */
-    NOT_FOUND(ContentError.EMPTY, "-1", 404);
+    NOT_FOUND("-1", ContentError.EMPTY,404);
 
-    private final String message;
     private final String code;
+    private final String message;
     private final Integer httpStatus;
 
-    BuilderErrorEnum(String message, String code, Integer httpStatus) {
-        this.message = message;
+    BuilderErrorEnum(String code, String message, Integer httpStatus) {
         this.code = code;
+        this.message = message;
         this.httpStatus = httpStatus;
     }
 }
