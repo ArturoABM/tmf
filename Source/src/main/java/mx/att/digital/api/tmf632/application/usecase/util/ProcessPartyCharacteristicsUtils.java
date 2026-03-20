@@ -1,4 +1,4 @@
-package mx.att.digital.api.tmf632.infrastructure.in.rest.request.util;
+package mx.att.digital.api.tmf632.application.usecase.util;
 
 import java.util.ArrayList;
 import java.util.HashMap;

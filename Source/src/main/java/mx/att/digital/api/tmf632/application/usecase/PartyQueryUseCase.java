@@ -10,9 +10,6 @@ import org.springframework.util.StringUtils;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.util.PartyQueryUseCaseUtils;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.util.ProcessContactMediumUtils;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.util.ProcessPartyCharacteristicsUtils;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Individual;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Organization;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2Request;

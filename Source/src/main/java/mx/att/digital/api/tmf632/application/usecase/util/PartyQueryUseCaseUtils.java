@@ -1,7 +1,6 @@
-package mx.att.digital.api.tmf632.infrastructure.in.rest.request.util;
+package mx.att.digital.api.tmf632.application.usecase.util;
 
 import lombok.extern.slf4j.Slf4j;
-import mx.att.digital.api.tmf632.application.usecase.util.ExecuteUpdates;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.ContactMediumProcessResult;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.PartialError;

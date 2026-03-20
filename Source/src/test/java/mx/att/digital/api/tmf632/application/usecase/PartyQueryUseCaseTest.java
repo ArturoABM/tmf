@@ -4,10 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
-import java.util.ArrayList;
-
-import mx.att.digital.api.tmf632.application.usecase.util.IndividualTMF632Util;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorContact;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -19,9 +15,7 @@ import mx.att.digital.api.tmf632.application.port.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.application.port.out.CustomSCIM2ConnectorPort;
 import mx.att.digital.api.tmf632.application.port.out.UserConnectorPort;
 import mx.att.digital.api.tmf632.application.port.out.TMF629CustomerConnectorPort;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Contact;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.PartialError;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Individual;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Organization;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2User;
@@ -30,9 +24,6 @@ import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2Request;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnector;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorResponse;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.tmf629.TMF629CustomResponse;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.tmf629.TMF629CustomResponse.TMF629Characteristic;
-import mx.att.digital.api.tmf632.infrastructure.exception.ValidationResponseException;
 import mx.att.digital.api.tmf632.application.usecase.util.SCIAM2Util;
 import mx.att.digital.api.tmf632.application.usecase.util.UserConnectorUtil;
 
@@ -229,38 +220,4 @@ class PartyQueryUseCaseTest {
 
     }
 
-    // --- evaluateContacts & isValidPaymentCategory ---
-
-    @Test
-    void evaluateContacts_allBranches() {
-        var req = new IndividualTMF632();
-        // stub getContactsFromRequest
-        var contact = new Contact("cid","A","P1",true,null,null);
-        try (MockedStatic<IndividualTMF632Util> mockI = mockStatic(IndividualTMF632Util.class)) {
-            mockI.when(() -> IndividualTMF632Util.getContactsFromRequest(req))
-                    .thenReturn(List.of(contact));
-            // 1) empty TMF629 → error
-            when(tmf629Port.getUser("P1")).thenReturn(null);
-            var errs1 = new ArrayList<PartialError>();
-            var cons1 = new ArrayList<UserConnectorContact>();
-            useCase.evaluateContacts(req, cons1, errs1, "N");
-            assertEquals(1, errs1.size());
-
-            // 2) non-matching category → error
-            var resp2 = new TMF629CustomResponse();
-            resp2.setCharacteristic(List.of(new TMF629Characteristic("Characteristic","x","X", null, null, null, null)));
-            when(tmf629Port.getUser("P1")).thenReturn(List.of(resp2));
-            errs1.clear(); cons1.clear();
-            useCase.evaluateContacts(req, cons1, errs1, "N");
-            assertEquals(1, errs1.size());
-
-            // 3) valid category → success
-            var valid = new TMF629Characteristic("Characteristic","paymentCategory","prepago", null, null, null, null);
-            resp2.setCharacteristic(List.of(valid));
-            errs1.clear(); cons1.clear();
-            useCase.evaluateContacts(req, cons1, errs1, "N");
-            assertFalse(errs1.isEmpty());
-            assertEquals(0, cons1.size());
-        }
     }
-}

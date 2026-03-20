@@ -1,4 +1,4 @@
-package mx.att.digital.api.tmf632.infrastructure.in.rest.request.util;
+package mx.att.digital.api.tmf632.application.usecase.util;
 
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Individual;

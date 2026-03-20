@@ -1,4 +1,4 @@
-package mx.att.digital.api.tmf632.infrastructure.in.rest.request.util;
+package mx.att.digital.api.tmf632.application.usecase.util;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,7 +17,7 @@ import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnec
  */
 public class ProcessContactMediumUtils {
   /**
-   * Process contact medium contact medium process result.
+   * Process contact medium process result.
    *
    * @param requestTMF632 the request tmf 632
    * @param userConnector the user connector

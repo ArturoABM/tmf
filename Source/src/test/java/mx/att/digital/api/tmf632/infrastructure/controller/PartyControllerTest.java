@@ -3,9 +3,9 @@ package mx.att.digital.api.tmf632.infrastructure.controller;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import mx.att.digital.api.tmf632.application.usecase.util.PartyResponseAdapter;
 import mx.att.digital.api.tmf632.infrastructure.exception.ResourceNotFoundException;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.util.PartyResponseAdapter;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Individual;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Organization;
 import mx.att.digital.api.tmf632.infrastructure.out.response.IndividualResponse;

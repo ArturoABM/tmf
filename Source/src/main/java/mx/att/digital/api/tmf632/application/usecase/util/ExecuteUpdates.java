@@ -5,7 +5,6 @@ import mx.att.digital.api.tmf632.application.port.out.UserConnectorPort;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.ContactMediumProcessResult;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.PartialError;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.util.PartyCharacteristicProcessResult;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnector;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorProfile;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorRequest;
