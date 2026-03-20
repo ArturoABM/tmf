@@ -5,20 +5,18 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import mx.att.digital.api.tmf632.infrastructure.exception.ValidationResponseException;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.AbstractPartyCharacteristic;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Consent;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Contact;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.ContactMedium;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.MediumCharacteristic;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.ObjectArrayCharacteristic;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.PartialError;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.StringArrayCharacteristic;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.StringCharacteristic;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.ValidFor;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2User;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnector;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorAddress;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorConsent;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorContact;
 
@@ -71,7 +69,7 @@ public class IndividualTMF632ResponseUtil {
                   }
               }
            
-              individual.setContactMedium(buildListContactMedium(userConnector));
+              individual.setContactMedium(ContactMediumRespUtil.buildListContactMedium(userConnector));
               individual.setPartyCharacteristic(buildPartyCharacteristic(userConnector, userSCIM2));
             }
            if(lstErrors != null && !lstErrors.isEmpty()){
@@ -80,58 +78,6 @@ public class IndividualTMF632ResponseUtil {
 
           return individual;
   }
-
-
-  private List<ContactMedium> buildListContactMedium(UserConnector userConnector) {
-          List<ContactMedium> contactMedium = new ArrayList<>();
-          if(userConnector != null){
-            ContactMedium contactMed;
-            ValidFor validFor;
-            MediumCharacteristic mediumCharacteristic;
-
-            if (userConnector.getMsisdn() != null && !userConnector.getMsisdn().isBlank()) {
-                contactMed = new ContactMedium();
-                contactMed.setType("PhoneContactMedium");
-                contactMed.setPreferred(true);
-                contactMed.setMediumType("registerPhone");
-                contactMed.setPhoneNumber(userConnector.getMsisdn());
-                contactMedium.add(contactMed);
-            }
-
-            if (userConnector.getEmail()!= null && !userConnector.getEmail().isBlank()) {
-                contactMed = new ContactMedium();
-                contactMed.setType("EmailContactMedium");
-                contactMed.setPreferred(true);
-                contactMed.setMediumType("registerEmail");
-                contactMed.setEmailAddress(userConnector.getEmail());
-                contactMedium.add(contactMed);
-            }
-
-            if (userConnector.getAddresses() != null) {
-                for (UserConnectorAddress address : userConnector.getAddresses()) {
-                    contactMed = new ContactMedium();
-                    contactMed.setType("GeographicAddressContactMedium");
-                    contactMed.setId(address.getAddressId());
-                    contactMed.setPreferred(true);
-                    contactMed.setMediumType("addressList");
-                    validFor = new ValidFor();
-                    validFor.setEndDateTime(address.getCreatedAt().substring(0, 19)+"Z");
-                    contactMed.setValidFor(validFor);
-                    contactMed.setCity(address.getState());
-                    contactMed.setPostCode(address.getPostalCode());
-                    contactMed.setStreet1(address.getStreetAndNumber());
-                    mediumCharacteristic = new MediumCharacteristic();
-                    mediumCharacteristic.setType("GeographicAddressMX");
-                    mediumCharacteristic.setNeighborhood(address.getNeighborhood());
-                    mediumCharacteristic.setMunicipality(address.getMunicipality());
-                    mediumCharacteristic.setReference(address.getReference());
-                    contactMed.setMediumCharacteristic(mediumCharacteristic);
-                    contactMedium.add(contactMed);
-                }
-            }
-          }
-            return contactMedium;
-    }
   
   private List<AbstractPartyCharacteristic> buildPartyCharacteristic(UserConnector userConnector, SCIM2User userSCIM2){
           List<AbstractPartyCharacteristic> partyCharacteristics = new ArrayList<>();
@@ -236,7 +182,7 @@ public class IndividualTMF632ResponseUtil {
                 try {
                     result.put(field.getName(), field.get(object));
                 } catch (IllegalAccessException e) {
-                    throw new RuntimeException("Cannot access field " + field.getName(), e);
+                    throw new ValidationResponseException("400", "Cannot access field " + field.getName(), e.getMessage());
                 }
             }
             return result;

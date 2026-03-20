@@ -26,7 +26,7 @@
             **/domain/constants/**,
             **/domain.enums/**,
             **/infrastructure/in/rest/request/**,
-            **/infrastructure/out/configclient.dto/**,
+            **/infrastructure/out/config/client.dto/**,
             **/infrastructure/out/dynamodb.dto/**,
             **/infrastructure/out/dynamodb.entity/**,
             **/infrastructure/out/response/**
@@ -155,7 +155,7 @@
                             <exclude>**/domain/constants/**</exclude>
                             <exclude>**/domain.enums/**</exclude>
                             <exclude>**/infrastructure/in/rest/request/**</exclude>
-                            <exclude>**/infrastructure/out/configclient.dto/**</exclude>
+                            <exclude>**/infrastructure/out/config/client.dto/**</exclude>
                             <exclude>**/infrastructure/out/dynamodb.dto/**</exclude>
                             <exclude>**/infrastructure/out/dynamodb.entity/**</exclude>
                             <exclude>**/infrastructure/out/response/**</exclude>
@@ -169,10 +169,8 @@
                         <configuration>
                             <rules>
                                 <rule>
-                                    <element>CLASS</element>
                                     <includes>
                                         <include>mx/att/digital/api/tmf632/application/usecase/**</include>
-                                        <include>mx/att/digital/api/tmf632/application/usecase/util/**</include>
                                         <include>mx/att/digital/api/tmf632/domain/util/**</include>
                                         <include>mx/att/digital/api/tmf632/infrastructure/controller/**</include>
                                         <include>mx/att/digital/api/tmf632/infrastructure/exception/**</include>

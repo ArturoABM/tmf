@@ -124,7 +124,8 @@ public class PartyController {
      * @return the response entity
      */
     @PostMapping("/individual")
-  public ResponseEntity<IndividualTMF632> createIndividual(@RequestBody IndividualTMF632 individual, @RequestParam String role) {
+  public ResponseEntity<IndividualTMF632> createIndividual(@RequestBody IndividualTMF632 individual,
+                                                           @RequestParam String role) {
          log.info("[CONTROLLER] 🔍 CREATE /individual/{}", individual);
 
          IndividualTMF632 individualDomain = queryPort.createUser(role, individual);

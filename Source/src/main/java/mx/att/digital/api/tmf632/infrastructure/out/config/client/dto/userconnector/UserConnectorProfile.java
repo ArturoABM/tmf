@@ -14,10 +14,10 @@ public class UserConnectorProfile {
     /**
      * The Birth date.
      */
-    String birthDate;
+    private String birthDate;
     /**
      * The Alias.
      */
-    String alias;
+    private String alias;
 
 }

@@ -31,7 +31,7 @@ public class CustomSCIM2ConnectorClient implements CustomSCIM2ConnectorPort{
     @Value("${tmf632.ciam2.base-url}")
     private String baseUrl;
 
-    private ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new ObjectMapper();
 
     private static final String IDAD_BILBAO = "ADBILBAO";
     private static final String ERROR_MESSAGE = "[{}][CustomSCIM2] Error calling {}: {}";

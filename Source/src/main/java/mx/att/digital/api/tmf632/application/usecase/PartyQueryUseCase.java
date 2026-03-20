@@ -3,10 +3,7 @@ package mx.att.digital.api.tmf632.application.usecase;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-
+import mx.att.digital.api.tmf632.application.usecase.util.*;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -23,7 +20,6 @@ import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2User;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2UserDelete;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.tmf629.TMF629CustomResponse;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.tmf629.TMF629CustomResponse.TMF629Characteristic;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnector;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorAddress;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorConsent;
@@ -42,11 +38,6 @@ import mx.att.digital.api.tmf632.application.port.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.application.port.out.PrepaidConnectorPort;
 import mx.att.digital.api.tmf632.application.port.out.TMF629CustomerConnectorPort;
 import mx.att.digital.api.tmf632.application.port.out.UserConnectorPort;
-import mx.att.digital.api.tmf632.application.usecase.util.ExecuteUpdates;
-import mx.att.digital.api.tmf632.application.usecase.util.IndividualTMF632Util;
-import mx.att.digital.api.tmf632.application.usecase.util.IndividualTMF632ResponseUtil;
-import mx.att.digital.api.tmf632.application.usecase.util.SCIAM2Util;
-import mx.att.digital.api.tmf632.application.usecase.util.UserConnectorUtil;
 
 /**
  * The type Party query use case.
@@ -64,8 +55,6 @@ public class PartyQueryUseCase implements PartyQueryPort {
   private final TMF629CustomerConnectorPort tmf629Port;
   private static final String STR_PREPAID = "prepaid";
   private static final String STR_POSTPAID = "postpaid";
-  private static final Set<String> ALLOWED_PAYMENT_CATEGORIES =
-                                   Set.of("prepago", STR_PREPAID, "hybrid");
   private static final String MSISDN_INVALID = "El msisdn no es valido para realizar recargas";
   private static final String MSISDN_NON_EXISTENT = "El msisdn no existe";
 
@@ -252,7 +241,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
          lstErrors = utils.updateExtendedDatabase(id, request);
         }
 
-        return new IndividualTMF632ResponseUtil().buildIndividualResponse(userCIM2response, userConnectorClient.retrieveUserById(id), lstErrors);  
+        return new IndividualTMF632ResponseUtil().buildIndividualResponse(userCIM2response,
+                                       userConnectorClient.retrieveUserById(id), lstErrors);
   }
 
     @SuppressWarnings("unused")
@@ -267,27 +257,18 @@ public class PartyQueryUseCase implements PartyQueryPort {
         //3.user-connector - Create in DB
         // Conditionals for characteristics(address, contacts, consents)
         if(request.getId() != null && !request.getId().isBlank()){
-            UserConnector userConnector = new UserConnector();
             // 3.2 - address
             List<UserConnectorAddress> addresses = UserConnectorUtil.getAddressUser(request);
             if(addresses != null && !addresses.isEmpty()){
-                userConnector.setUserId(request.getId());
-                userConnector.setAddresses(addresses);
-                UserConnectorRequest userConnectorAddressRequest =
-                                     new UserConnectorRequest(userConnector);
-                UserConnectorResponse addressesUserResponse =
-                                      userConnectorClient.addAddressUser(userConnectorAddressRequest);
+                UserConnectorResponse addressesUserResponse = userConnectorClient.addAddressUser
+                             (UserConnectorUtil.getUserConnectorAddressRequest(request.getId(), addresses));
             }
            
             // 3.3 - consents
             List<UserConnectorConsent> consents = UserConnectorUtil.getConsentsUser(request);
             if(consents != null && !consents.isEmpty()){
-                userConnector.setUserId(request.getId());
-                userConnector.setConsents(consents);
-                UserConnectorRequest userConnectorConsentsRequest =
-                                    new UserConnectorRequest(userConnector);
-                UserConnectorResponse consentsUserResponse =
-                                      userConnectorClient.addConsentsUser(userConnectorConsentsRequest);
+               UserConnectorResponse consentsUserResponse = userConnectorClient.addConsentsUser
+                             (UserConnectorUtil.getUserConnectorConsentsRequest(request.getId(), consents));
             }
            
             // 3.4 - contacts
@@ -296,10 +277,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
             evaluateContacts(request, lstContactsUserConnector, lstPartialErrors, now);
             tmf632Response.setPartialErrors(lstPartialErrors);
             if(!lstContactsUserConnector.isEmpty()){
-                userConnector.setUserId(request.getId());
-                userConnector.setContacts(lstContactsUserConnector);
-                UserConnectorRequest userConnectorContactsRequest =
-                                  new UserConnectorRequest(userConnector);          
+                UserConnectorResponse contactsUserResponse = userConnectorClient.addContactsUser
+                        (UserConnectorUtil.getUserConnectorContactRequest(request.getId(), lstContactsUserConnector));
             }
          }else {
             // 1.CIAM - creacion / rollback
@@ -363,9 +342,9 @@ public class PartyQueryUseCase implements PartyQueryPort {
      * @param lstPartialErrors         the lst partial errors
      * @param now                      the now
      */
-    public void evaluateContacts(IndividualTMF632 request, List<UserConnectorContact> lstContactsUserConnector,
+    private void evaluateContacts(IndividualTMF632 request, List<UserConnectorContact> lstContactsUserConnector,
                                  List<PartialError> lstPartialErrors, String now){
-      
+
       List<Contact> lstContacts = IndividualTMF632Util.getContactsFromRequest(request);
       for (Contact aContact : lstContacts) {
           List<TMF629CustomResponse> tmf629CustomResponses = tmf629Port.getUser(aContact.getContactPhone());
@@ -380,22 +359,22 @@ public class PartyQueryUseCase implements PartyQueryPort {
             partialErrorDomain.setPath("partyCharacteristic[name: " + aContact.getAlias() + "]");
             partialErrorDomain.setCode("01");
             partialErrorDomain.setMessage(MSISDN_NON_EXISTENT);
-          
+
             lstPartialErrors.add(partialErrorDomain);
-          
-           //ELSE IF-  Evaluate response from TMF629, if contact list is NOT empty 
+
+           //ELSE IF-  Evaluate response from TMF629, if contact list is NOT empty
           //           but it does not match with filters add Partial error
-          } 
-          else if(!isValidPaymentCategory(tmf629CustomResponses)){
+          }
+          else if(!Tmf629Util.isValidPaymentCategory(tmf629CustomResponses)){
             PartialError partialErrorDomain = new PartialError();
             partialErrorDomain.setPath("partyCharacteristic[name: " + aContact.getAlias() + "]");
             partialErrorDomain.setCode("01");
             partialErrorDomain.setMessage(MSISDN_INVALID);
-          
+
             lstPartialErrors.add(partialErrorDomain);
-          
+
           //ELSE -    Add the current contact to the new list to can registe in User Connector later...
-          } 
+          }
           else {
             lstContactsUserConnector.add( new UserConnectorContact(
             aContact.getContactId(),
@@ -404,21 +383,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
             Boolean.TRUE.equals(aContact.getIsActive()),
             now,
             now));
-          }   
+          }
         }
     }
 
-    private boolean isValidPaymentCategory(List<TMF629CustomResponse> response) {
-       return Optional.ofNullable(response)
-                .orElse(List.of()).stream()
-                .flatMap(pr -> Optional.ofNullable(pr.getCharacteristic())
-                        .orElse(List.of())
-                        .stream())
-                .filter(c -> "Characteristic".equalsIgnoreCase(c.type()))
-                .filter(c -> "paymentCategory".equalsIgnoreCase(c.name()))
-                .map(TMF629Characteristic::valueType)
-                .filter(Objects::nonNull)
-                .map(String::toLowerCase)
-                .anyMatch(ALLOWED_PAYMENT_CATEGORIES::contains);
-    }
 }    

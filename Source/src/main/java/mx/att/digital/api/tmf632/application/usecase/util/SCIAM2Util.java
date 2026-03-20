@@ -1,6 +1,7 @@
 package mx.att.digital.api.tmf632.application.usecase.util;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2Reference;
@@ -27,7 +28,8 @@ public class SCIAM2Util {
           Optional.ofNullable(tmf632Request.getFamilyName()).ifPresent(userSCIM2::setLastName);
           Optional.ofNullable(IndividualTMF632Util.getPhoneFromRequest(tmf632Request)).ifPresent(userSCIM2::setPhone);
           Optional.ofNullable(IndividualTMF632Util.getEmailFromRequest(tmf632Request)).ifPresent(userSCIM2::setEmail);
-          Optional.ofNullable(IndividualTMF632Util.getUrlPhotoFromRequest(tmf632Request)).ifPresent(userSCIM2::setUrlPhoto);
+          Optional.ofNullable(IndividualTMF632Util.getUrlPhotoFromRequest(tmf632Request)).
+                                                                                    ifPresent(userSCIM2::setUrlPhoto);
           userSCIM2.setIsAdmin("true");
 
           return userSCIM2;      
@@ -49,33 +51,33 @@ public class SCIAM2Util {
           String phone = IndividualTMF632Util.getPhoneFromRequest(tmf632Request);
           String urlPhoto = IndividualTMF632Util.getUrlPhotoFromRequest(tmf632Request);
 
-          userSCIM2.setUserName(email !=null && !email.isBlank() ? email : phone);
+          userSCIM2.setUserName(notBlank(email) ? email : phone);
           userSCIM2.setPassword(IndividualTMF632Util.getPasswordFromRequest(tmf632Request));
           userSCIM2.setConsent("S");
-          userSCIM2.setNumberConsents(IndividualTMF632Util.countConsentsFromRequest(tmf632Request) +"");
+          userSCIM2.setNumberConsents(IndividualTMF632Util.countConsentsFromRequest(tmf632Request) + "");
           userSCIM2.setIsAdmin("true");
 
-          if(email !=null && !email.isBlank()){
-             userSCIM2.setEmail(email);
-          }
-          if(phone !=null && !phone.isBlank()){
-             userSCIM2.setPhone(phone);
-          }
-          if(tmf632Request.getGivenName() != null && !tmf632Request.getGivenName().isBlank()){
-             userSCIM2.setFirstName(tmf632Request.getGivenName());
-          }
-          if(tmf632Request.getFamilyName() != null && !tmf632Request.getFamilyName().isBlank()){
-             userSCIM2.setLastName(tmf632Request.getFamilyName());
-          }
-          if(urlPhoto != null && !urlPhoto.isBlank()){
-            userSCIM2.setUrlPhoto(urlPhoto);
-          }
+          setIfNotBlank(userSCIM2::setEmail,      email);
+          setIfNotBlank(userSCIM2::setPhone,      phone);
+          setIfNotBlank(userSCIM2::setFirstName,  tmf632Request.getGivenName());
+          setIfNotBlank(userSCIM2::setLastName,   tmf632Request.getFamilyName());
+          setIfNotBlank(userSCIM2::setUrlPhoto,   urlPhoto);
 
           request.setReference(reference);
           request.setUser(userSCIM2);
 
           return request;
 
+    }
+
+    private static void setIfNotBlank(Consumer<String> setter, String val) {
+        if (val != null && !val.isBlank()) {
+            setter.accept(val);
+        }
+    }
+
+    private static boolean notBlank(String s) {
+        return s != null && !s.isBlank();
     }
 
 }

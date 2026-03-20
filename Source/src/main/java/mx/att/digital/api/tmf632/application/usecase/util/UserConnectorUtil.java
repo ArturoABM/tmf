@@ -6,8 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorAddress;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorConsent;
+import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.*;
 
 /**
  * The type User connector util.
@@ -69,6 +68,33 @@ public class UserConnectorUtil {
                 timestamp,
                 timestamp))
             .toList();
+    }
+
+    public static UserConnectorRequest getUserConnectorAddressRequest(String id, List<UserConnectorAddress> addresses){
+           UserConnector userConnector = new UserConnector();
+           userConnector.setUserId(id);
+           userConnector.setAddresses(addresses);
+
+           return  new UserConnectorRequest(userConnector);
+
+    }
+
+    public static UserConnectorRequest getUserConnectorConsentsRequest(String id, List<UserConnectorConsent> consents){
+        UserConnector userConnector = new UserConnector();
+        userConnector.setUserId(id);
+        userConnector.setConsents(consents);
+
+        return  new UserConnectorRequest(userConnector);
+
+    }
+
+    public static UserConnectorRequest getUserConnectorContactRequest(String id, List<UserConnectorContact> contacts){
+        UserConnector userConnector = new UserConnector();
+        userConnector.setUserId(id);
+        userConnector.setContacts(contacts);
+
+        return  new UserConnectorRequest(userConnector);
+
     }
 
 }
