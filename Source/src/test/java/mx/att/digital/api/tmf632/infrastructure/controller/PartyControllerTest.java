@@ -3,6 +3,9 @@ package mx.att.digital.api.tmf632.infrastructure.controller;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import mx.att.digital.api.tmf632.application.port.in.PartyCreatePort;
+import mx.att.digital.api.tmf632.application.port.in.PartyDeletePort;
+import mx.att.digital.api.tmf632.application.port.in.PartyUpdatePort;
 import mx.att.digital.api.tmf632.application.usecase.util.PartyResponseAdapter;
 import mx.att.digital.api.tmf632.infrastructure.exception.ResourceNotFoundException;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
@@ -23,6 +26,12 @@ class PartyControllerTest {
 
     @Mock
     private PartyQueryPort queryPort;
+    @Mock
+    private PartyCreatePort createPort;
+    @Mock
+    private PartyUpdatePort updatePort;
+    @Mock
+    private PartyDeletePort deletePort;
 
     @Mock
     private PartyResponseAdapter responseAdapter;
@@ -113,7 +122,7 @@ class PartyControllerTest {
     @Test
     void deleteIndividual_notFound_returnsNullBody() {
         String id = "du1";
-        when(queryPort.deleteUser(id)).thenReturn(null);
+        when(deletePort.deleteUser(id)).thenReturn(null);
 
         ResponseEntity<IndividualTMF632> resp = controller.deleteIndividual(id, "role");
         assertEquals(200, resp.getStatusCodeValue());
@@ -126,7 +135,7 @@ class PartyControllerTest {
         IndividualTMF632 ind = new IndividualTMF632();
         ind.setId(id);
 
-        when(queryPort.deleteUser(id)).thenReturn(ind);
+        when(deletePort.deleteUser(id)).thenReturn(ind);
 
         ResponseEntity<IndividualTMF632> resp = controller.deleteIndividual(id, "role");
         assertEquals(200, resp.getStatusCodeValue());
@@ -142,7 +151,7 @@ class PartyControllerTest {
         IndividualTMF632 created = new IndividualTMF632();
         created.setId("ci1");
 
-        when(queryPort.createUser("someRole", req)).thenReturn(created);
+        when(createPort.createUser("someRole", req)).thenReturn(created);
 
         ResponseEntity<IndividualTMF632> resp = controller.createIndividual(req, "someRole");
         assertEquals(200, resp.getStatusCodeValue());
@@ -152,7 +161,7 @@ class PartyControllerTest {
     @Test
     void createIndividual_nullReturned_returnsNullBody() {
         IndividualTMF632 req = new IndividualTMF632();
-        when(queryPort.createUser("roleX", req)).thenReturn(null);
+        when(createPort.createUser("roleX", req)).thenReturn(null);
 
         ResponseEntity<IndividualTMF632> resp = controller.createIndividual(req, "roleX");
         assertEquals(200, resp.getStatusCodeValue());
@@ -169,7 +178,7 @@ class PartyControllerTest {
         IndividualTMF632 updated = new IndividualTMF632();
         updated.setId(id + "_updated");
 
-        when(queryPort.updateUser(id, req)).thenReturn(updated);
+        when(updatePort.updateUser(id, req)).thenReturn(updated);
 
         ResponseEntity<IndividualTMF632> resp = controller.updateIndividual(id, "role", req);
         assertEquals(200, resp.getStatusCodeValue());
@@ -180,7 +189,7 @@ class PartyControllerTest {
     void updateIndividual_nullReturned_returnsNullBody() {
         String id = "up2";
         IndividualTMF632 req = new IndividualTMF632();
-        when(queryPort.updateUser(id, req)).thenReturn(null);
+        when(updatePort.updateUser(id, req)).thenReturn(null);
 
         ResponseEntity<IndividualTMF632> resp = controller.updateIndividual(id, "role", req);
         assertEquals(200, resp.getStatusCodeValue());

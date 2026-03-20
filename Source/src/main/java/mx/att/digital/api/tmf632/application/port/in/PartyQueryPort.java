@@ -45,30 +45,4 @@ public interface PartyQueryPort {
      */
     IndividualTMF632 retrieveUser(String id);
 
-    /**
-     * Delete user individual tmf 632.
-     *
-     * @param id the id
-     * @return the individual tmf 632
-     */
-    IndividualTMF632 deleteUser(String id);
-
-    /**
-     * Create user individual tmf 632.
-     *
-     * @param id                the id
-     * @param individualRequest the individual request
-     * @return the individual tmf 632
-     */
-    IndividualTMF632 createUser(String id, IndividualTMF632 individualRequest);
-
-    /**
-     * Update user individual tmf 632.
-     *
-     * @param id                the id
-     * @param individualRequest the individual request
-     * @return the individual tmf 632
-     */
-    IndividualTMF632 updateUser(String id, IndividualTMF632 individualRequest);
-
 }

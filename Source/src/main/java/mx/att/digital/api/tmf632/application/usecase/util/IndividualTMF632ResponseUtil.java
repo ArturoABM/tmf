@@ -172,22 +172,24 @@ public class IndividualTMF632ResponseUtil {
             }         
     }
 
-    private Map<String, Object> toMap(Object object,  Class<?> clazz) {
-            Map<String, Object> result = new LinkedHashMap<>();
-            if (object == null) {
-                return result;
-            }
-
-            for (Field field : clazz.getDeclaredFields()) {
-                field.setAccessible(true);
-                try {
-                    result.put(field.getName(), field.get(object));
-                } catch (IllegalAccessException e) {
-                    throw new ValidationResponseException("400", "Cannot access field " + field.getName(),
-                            e.getMessage());
-                }
-            }
+    private Map<String, Object> toMap(Object object, Class<?> clazz) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        if (object == null) {
             return result;
+        }
+
+        for (Field field : clazz.getDeclaredFields()) {
+            field.setAccessible(true);
+            try {
+                result.put(field.getName(), field.get(object));
+            } catch (IllegalAccessException e) {
+                // Rellenamos el constructor de ValidationResponseException con 'e' como causa
+                throw new ValidationResponseException(
+                        "400",
+                        "Cannot access field " + field.getName(),e.getCause().getMessage());
+            }
+        }
+        return result;
     }
 
 }

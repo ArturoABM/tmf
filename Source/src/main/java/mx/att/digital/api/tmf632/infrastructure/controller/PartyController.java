@@ -2,6 +2,9 @@ package mx.att.digital.api.tmf632.infrastructure.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import mx.att.digital.api.tmf632.application.port.in.PartyCreatePort;
+import mx.att.digital.api.tmf632.application.port.in.PartyDeletePort;
+import mx.att.digital.api.tmf632.application.port.in.PartyUpdatePort;
 import mx.att.digital.api.tmf632.application.usecase.util.PartyResponseAdapter;
 import mx.att.digital.api.tmf632.infrastructure.exception.ResourceNotFoundException;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
@@ -33,6 +36,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 public class PartyController {
 
   private final PartyQueryPort queryPort;
+  private final PartyCreatePort createPort;
+  private final PartyUpdatePort updatePort;
+  private final PartyDeletePort deletePort;
   private final PartyResponseAdapter responseAdapter;
 
     /**
@@ -105,7 +111,7 @@ public class PartyController {
     public ResponseEntity<IndividualTMF632> deleteIndividual(@PathVariable String id, @RequestParam String role) {
            log.info("[CONTROLLER] 🔍 DELETE /individual/{}", id);
 
-           IndividualTMF632 individual = queryPort.deleteUser(id);
+           IndividualTMF632 individual = deletePort.deleteUser(id);
 
            if (individual == null) {
               log.info("[CONTROLLER] ❌ Individual not deleted: {}", id);
@@ -128,7 +134,7 @@ public class PartyController {
                                                            @RequestParam String role) {
          log.info("[CONTROLLER] 🔍 CREATE /individual/{}", individual);
 
-         IndividualTMF632 individualDomain = queryPort.createUser(role, individual);
+         IndividualTMF632 individualDomain = createPort.createUser(role, individual);
 
          if (individualDomain == null) {
             log.info("[CONTROLLER] ❌ Individual not created: {}", individual);
@@ -152,7 +158,7 @@ public class PartyController {
                                             @RequestBody IndividualTMF632 individual) {
     log.info("[CONTROLLER] 🔍 UPDATE /individual/{}", id);
 
-    IndividualTMF632 individualDomain = queryPort.updateUser(id, individual);
+    IndividualTMF632 individualDomain = updatePort.updateUser(id, individual);
 
     if (individualDomain == null) {
           log.info("[CONTROLLER] ❌ Individual not updated: {}", id);

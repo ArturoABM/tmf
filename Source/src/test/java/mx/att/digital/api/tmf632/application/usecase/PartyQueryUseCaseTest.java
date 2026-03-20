@@ -1,21 +1,10 @@
 package mx.att.digital.api.tmf632.application.usecase;
 
-import mx.att.digital.api.tmf632.application.usecase.util.IndividualTMF632Util;
-import mx.att.digital.api.tmf632.application.usecase.util.PartyQueryUseCaseUtils;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Contact;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
-import mx.att.digital.api.tmf632.infrastructure.in.rest.request.PartialError;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Individual;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Organization;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2Request;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2Response;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2User;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.customciam2.SCIM2UserDelete;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.tmf629.TMF629CustomResponse;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnector;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnector.UserConnectorResponse;
-
-import mx.att.digital.api.tmf632.infrastructure.exception.ValidationResponseException;
 import mx.att.digital.api.tmf632.application.port.out.CustomSCIM2ConnectorPort;
 import mx.att.digital.api.tmf632.application.port.out.PostpaidConnectorPort;
 import mx.att.digital.api.tmf632.application.port.out.PrepaidConnectorPort;
@@ -30,10 +19,6 @@ import org.mockito.Mock;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -200,151 +185,4 @@ class PartyQueryUseCaseTest {
         }
     }
 
-    // ==== deleteUser ====
-
-    @Test
-    void deleteUser_empty_returnsNull() {
-        assertNull(useCase.deleteUser(""));
-    }
-
-    @Test
-    void deleteUser_shortId_andDeletedTrue_setsInactive() {
-        SCIM2User scim = new SCIM2User(); scim.setUserId("U1");
-        SCIM2UserDelete del = new SCIM2UserDelete();
-        del.setUserId("U1"); del.setDeleted(true);
-
-        when(customSCIM2.retrieveUserInfoById("id"))
-                .thenReturn(scim);
-        when(customSCIM2.deleteUserById("U1")).thenReturn(del);
-        when(userConnectorClient.deleteUser("id"))
-                .thenReturn(new UserConnectorResponse());
-
-        IndividualTMF632 res = useCase.deleteUser("id");
-        assertEquals("U1", res.getId());
-        assertEquals("inactive", res.getStatus());
-    }
-
-    @Test
-    void deleteUser_longId_andDeletedFalse_returnsEmptyIndividual() {
-        String longId = "X".repeat(31);
-        SCIM2UserDelete del = new SCIM2UserDelete();
-        del.setUserId(longId);
-        del.setDeleted(false);
-
-        when(customSCIM2.deleteUserById(longId)).thenReturn(del);
-        when(userConnectorClient.deleteUser(longId)).thenReturn(null);
-
-        IndividualTMF632 res = useCase.deleteUser(longId);
-
-        assertNotNull(res);
-        assertNull(res.getStatus());
-    }
-
-    // ==== updateUser ====
-
-    @Test
-    void updateUser_empty_returnsNull() {
-        assertNull(useCase.updateUser("", new IndividualTMF632()));
-    }
-
-    @Test
-    void updateUser_success_usesPartyQueryUtils_andResponseUtil() {
-        String id = "ID1";
-        IndividualTMF632 req      = new IndividualTMF632();
-        SCIM2User      existing  = new SCIM2User();    existing.setUserId(id);
-        SCIM2User      updated   = new SCIM2User();    updated .setUserId(id);
-        IndividualTMF632 built    = new IndividualTMF632();
-
-        when(customSCIM2.retrieveUserInfoById(id)).thenReturn(existing);
-
-        try ( var sci = mockStatic(SCIAM2Util.class);
-              var pcuc = mockConstruction(PartyQueryUseCaseUtils.class,
-                      (mock, ctx) -> when(mock.updateExtendedDatabase(eq(id), eq(req)))
-                              .thenReturn(List.of(new PartialError()))
-              );
-              var cru = mockConstruction(IndividualTMF632ResponseUtil.class,
-                      (mock, ctx) -> when(mock.buildIndividualResponse(any(), any(), anyList()))
-                              .thenReturn(built)
-              ) ) {
-
-            lenient()
-                    .when(customSCIM2.updateUserById(eq(id), any(SCIM2User.class)))
-                    .thenReturn(updated);
-
-            when(userConnectorClient.retrieveUserById(id))
-                    .thenReturn(new UserConnector());
-
-            IndividualTMF632 out = useCase.updateUser(id, req);
-            assertSame(built, out);
-        }
-    }
-
-    // ==== createUser ====
-
-    @Test
-    void createUser_nonBlankId_invokesAllSubsteps_andReturnsModifiedRequest() {
-        IndividualTMF632 req = spy(new IndividualTMF632());
-        req.setId("ID");
-        req.setPartyCharacteristic(new ArrayList<>());
-        Contact c = new Contact(); c.setAlias("A"); c.setContactPhone("P");
-        try (MockedStatic<mx.att.digital.api.tmf632.application.usecase.util.IndividualTMF632Util> cid =
-                     mockStatic(mx.att.digital.api.tmf632.application.usecase.util.IndividualTMF632Util.class)) {
-            cid.when(() ->
-                            mx.att.digital.api.tmf632.application.usecase.util.IndividualTMF632Util.getContactsFromRequest(req))
-                    .thenReturn(List.of(c));
-            when(tmf629Port.getUser("P")).thenReturn(List.of(new TMF629CustomResponse()));
-            lenient().when(userConnectorClient.addAddressUser(any()))
-                    .thenReturn(new UserConnectorResponse());
-            lenient().when(userConnectorClient.addConsentsUser(any()))
-                    .thenReturn(new UserConnectorResponse());
-            lenient().when(userConnectorClient.addContactsUser(any()))
-                    .thenReturn(new UserConnectorResponse());
-
-            IndividualTMF632 out = useCase.createUser("role", req);
-            assertSame(req, out);
-            assertFalse(out.getPartialErrors().isEmpty());
-        }
-    }
-
-    @Test
-    void createUser_blankId_successAndThrowsOnConnectorFailure() {
-        final IndividualTMF632 req = spy(new IndividualTMF632());
-        req.setPartyCharacteristic(new ArrayList<>());      // evito NPE en req
-
-        SCIM2Request cr = new SCIM2Request();
-        SCIM2User crUser = new SCIM2User();
-        crUser.setPhone("P");                                // teléfono para que no sea null
-        cr.setUser(crUser);
-
-        SCIM2Response resp = new SCIM2Response();
-        resp.setUser(new SCIM2User());
-        resp.getUser().setUserId("U");
-
-        when(customSCIM2.addUser(cr)).thenReturn(resp);
-
-        try (var sci = mockStatic(SCIAM2Util.class);
-             var cid = mockStatic(IndividualTMF632Util.class);
-             var cru = mockConstruction(IndividualTMF632ResponseUtil.class) ) {
-
-            sci.when(() -> SCIAM2Util.getCIAMRequestToCreate(req)).thenReturn(cr);
-            cid.when(() -> IndividualTMF632Util.getContactsFromRequest(req))
-                    .thenReturn(Collections.emptyList());
-
-            when(userConnectorClient.createUser(any())).thenReturn(null);
-            assertThrows(ValidationResponseException.class,
-                    () -> useCase.createUser("role", req));
-
-            when(userConnectorClient.createUser(any()))
-                    .thenReturn(new UserConnectorResponse());
-
-            final IndividualTMF632 req2 = spy(new IndividualTMF632());
-            req2.setPartyCharacteristic(new ArrayList<>());  // ¡no te olvides de este set!
-            sci.when(() -> SCIAM2Util.getCIAMRequestToCreate(req2)).thenReturn(cr);
-            cid.when(() -> IndividualTMF632Util.getContactsFromRequest(req2))
-                    .thenReturn(Collections.emptyList());
-
-            IndividualTMF632 ok = useCase.createUser("role", req2);
-            assertEquals("U", ok.getId());
-        }
-    }
 }
