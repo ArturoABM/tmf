@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 
 import lombok.extern.slf4j.Slf4j;
-import mx.att.digital.api.tmf632.infrastructure.exception.ValidationResponseException;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.AbstractPartyCharacteristic;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Consent;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Contact;
@@ -40,7 +39,7 @@ public class IndividualTMF632ResponseUtil {
      * @return the individual tmf 632
      */
     public IndividualTMF632 buildIndividualResponse(SCIM2User userSCIM2, UserConnector userConnector,
-                                                    List<PartialError> lstErrors){
+                                                    List<PartialError> lstErrors) throws IllegalAccessException {
             IndividualTMF632 individual = new IndividualTMF632();
 
             individual.setHref("/partyManagement/v5/individual/"+ userSCIM2.getUserId());
@@ -82,7 +81,7 @@ public class IndividualTMF632ResponseUtil {
           return individual;
   }
   
-  private List<AbstractPartyCharacteristic> buildPartyCharacteristic(UserConnector userConnector, SCIM2User userSCIM2){
+  private List<AbstractPartyCharacteristic> buildPartyCharacteristic(UserConnector userConnector, SCIM2User userSCIM2) throws IllegalAccessException {
           List<AbstractPartyCharacteristic> partyCharacteristics = new ArrayList<>();
 
           if(userSCIM2.getUrlPhoto() != null && !userSCIM2.getUrlPhoto().isBlank()){
@@ -121,14 +120,15 @@ public class IndividualTMF632ResponseUtil {
               strCh.setValue(userConnector.getInterestedTAGs());
               partyCharacteristics.add(strCh);
             }
-            
+
+
             this.buildConsents(partyCharacteristics, userConnector);
             this.buildContacts(partyCharacteristics, userConnector);
         }
         return partyCharacteristics;
     }
 
-    private void buildConsents(List<AbstractPartyCharacteristic> partyCharacteristics, UserConnector userConnector){
+    private void buildConsents(List<AbstractPartyCharacteristic> partyCharacteristics, UserConnector userConnector) throws IllegalAccessException {
             if(userConnector.getConsents() != null && !userConnector.getConsents().isEmpty() ){
                 Consent consent;
                 ObjectArrayCharacteristic consentCh = new ObjectArrayCharacteristic();
@@ -150,8 +150,8 @@ public class IndividualTMF632ResponseUtil {
             }
     }
 
-    private void buildContacts(List<AbstractPartyCharacteristic> partyCharacteristics, UserConnector userConnector){
-            
+    private void buildContacts(List<AbstractPartyCharacteristic> partyCharacteristics, UserConnector userConnector) throws IllegalAccessException {
+
             if(userConnector.getContacts() != null && !userConnector.getContacts().isEmpty()){
                 Contact contact;
                 ObjectArrayCharacteristic contactCh = new ObjectArrayCharacteristic();
@@ -174,7 +174,7 @@ public class IndividualTMF632ResponseUtil {
             }         
     }
 
-    private Map<String, Object> toMap(Object object, Class<?> clazz) {
+    private Map<String, Object> toMap(Object object, Class<?> clazz) throws IllegalAccessException {
         Map<String, Object> result = new LinkedHashMap<>();
         if (object == null) {
             return result;
@@ -182,14 +182,7 @@ public class IndividualTMF632ResponseUtil {
 
         for (Field field : clazz.getDeclaredFields()) {
             field.setAccessible(true);
-            try {
                 result.put(field.getName(), field.get(object));
-            } catch (IllegalAccessException e) {
-                log.error("Cannot access field", e.getCause());
-                throw new ValidationResponseException(
-                        "400",
-                        "Cannot access field " + field.getName(),e.getCause().getMessage());
-            }
         }
         return result;
     }
