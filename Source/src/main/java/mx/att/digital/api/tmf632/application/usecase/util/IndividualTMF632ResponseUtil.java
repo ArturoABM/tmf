@@ -39,7 +39,7 @@ public class IndividualTMF632ResponseUtil {
      * @return the individual tmf 632
      */
     public IndividualTMF632 buildIndividualResponse(SCIM2User userSCIM2, UserConnector userConnector,
-                                                    List<PartialError> lstErrors) throws IllegalAccessException {
+                                                    List<PartialError> lstErrors){
             IndividualTMF632 individual = new IndividualTMF632();
 
             individual.setHref("/partyManagement/v5/individual/"+ userSCIM2.getUserId());
@@ -81,7 +81,7 @@ public class IndividualTMF632ResponseUtil {
           return individual;
   }
   
-  private List<AbstractPartyCharacteristic> buildPartyCharacteristic(UserConnector userConnector, SCIM2User userSCIM2) throws IllegalAccessException {
+  private List<AbstractPartyCharacteristic> buildPartyCharacteristic(UserConnector userConnector, SCIM2User userSCIM2){
           List<AbstractPartyCharacteristic> partyCharacteristics = new ArrayList<>();
 
           if(userSCIM2.getUrlPhoto() != null && !userSCIM2.getUrlPhoto().isBlank()){
@@ -128,7 +128,7 @@ public class IndividualTMF632ResponseUtil {
         return partyCharacteristics;
     }
 
-    private void buildConsents(List<AbstractPartyCharacteristic> partyCharacteristics, UserConnector userConnector) throws IllegalAccessException {
+    private void buildConsents(List<AbstractPartyCharacteristic> partyCharacteristics, UserConnector userConnector){
             if(userConnector.getConsents() != null && !userConnector.getConsents().isEmpty() ){
                 Consent consent;
                 ObjectArrayCharacteristic consentCh = new ObjectArrayCharacteristic();
@@ -150,7 +150,7 @@ public class IndividualTMF632ResponseUtil {
             }
     }
 
-    private void buildContacts(List<AbstractPartyCharacteristic> partyCharacteristics, UserConnector userConnector) throws IllegalAccessException {
+    private void buildContacts(List<AbstractPartyCharacteristic> partyCharacteristics, UserConnector userConnector){
 
             if(userConnector.getContacts() != null && !userConnector.getContacts().isEmpty()){
                 Contact contact;
@@ -174,7 +174,7 @@ public class IndividualTMF632ResponseUtil {
             }         
     }
 
-    private Map<String, Object> toMap(Object object, Class<?> clazz) throws IllegalAccessException {
+    private Map<String, Object> toMap(Object object, Class<?> clazz){
         Map<String, Object> result = new LinkedHashMap<>();
         if (object == null) {
             return result;
@@ -182,7 +182,11 @@ public class IndividualTMF632ResponseUtil {
 
         for (Field field : clazz.getDeclaredFields()) {
             field.setAccessible(true);
+            try {
                 result.put(field.getName(), field.get(object));
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
+            }
         }
         return result;
     }

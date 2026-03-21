@@ -168,12 +168,8 @@ public class PartyQueryUseCase implements PartyQueryPort {
           }      
           
           IndividualTMF632ResponseUtil util = new IndividualTMF632ResponseUtil();
-      try {
           return util.buildIndividualResponse(userSCIM2, userConnector, null);
-      } catch (IllegalAccessException e) {
-           log.error("[USE CASE] retrieveUser error", e);
-          throw new RuntimeException(e);
-      }
+
   }
 
 }    
