@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import lombok.extern.slf4j.Slf4j;
+import mx.att.digital.api.tmf632.infrastructure.exception.FieldMappingException;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.AbstractPartyCharacteristic;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Consent;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.Contact;
@@ -185,7 +186,8 @@ public class IndividualTMF632ResponseUtil {
             try {
                 result.put(field.getName(), field.get(object));
             } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
+                throw new FieldMappingException("Not access to field '" +
+                               field.getName() + "' of class " + clazz.getSimpleName(), e);
             }
         }
         return result;
