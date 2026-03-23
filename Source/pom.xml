@@ -93,7 +93,6 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
     <build>
         <directory>${project.basedir}/boot/target</directory>
         <finalName>ms-api-tmf632-party-mgt</finalName>
