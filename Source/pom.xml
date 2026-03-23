@@ -82,7 +82,6 @@
 		  <artifactId>httpclient5</artifactId>
 		</dependency>
     </dependencies>
-
     <dependencyManagement>
         <dependencies>
             <dependency>
