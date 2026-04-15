@@ -1,70 +1,57 @@
 package mx.att.digital.api.tmf632.infrastructure.out.config;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.client.RestTemplate;
-
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.security.KeyStore;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.lang.reflect.Field;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.web.client.RestTemplate;
+
 class RestTemplateConfig632Test {
 
-    private RestTemplateConfig632 config;
+    @Test
+     void testRestTemplate632Success() throws Exception {
+        RestTemplateConfig632 config = new RestTemplateConfig632();
+        RestTemplate restTemplate = config.restTemplate632();
 
-    @BeforeEach
-    void setUp() {
-        config = new RestTemplateConfig632();
+        assertNotNull(restTemplate);
+        assertTrue(restTemplate.getRequestFactory() 
+                   instanceof HttpComponentsClientHttpRequestFactory);
+
+        HttpComponentsClientHttpRequestFactory factory =
+            (HttpComponentsClientHttpRequestFactory) restTemplate.getRequestFactory();
+
+        // Reflexión sobre el campo 'connectTimeout'
+        Field ctField = factory.getClass().getDeclaredField("connectTimeout");
+        ctField.setAccessible(true);
+        long connectTimeout = ctField.getLong(factory);
+        assertEquals(5000, connectTimeout, "ConnectTimeout debe ser 5000ms");
+
+        // Reflexión sobre el campo 'connectionRequestTimeout'
+        Field crtField = factory.getClass().getDeclaredField("connectionRequestTimeout");
+        crtField.setAccessible(true);
+        long connectionRequestTimeout = crtField.getLong(factory);
+        assertEquals(5000, connectionRequestTimeout, 
+                     "ConnectionRequestTimeout debe ser 5000ms");
     }
 
     @Test
-    void restTemplate632_success() throws Exception {
-        // 1) Generate an in-memory empty JKS truststore
-        char[] pwd = "pass".toCharArray();
-        KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
-        ks.load(null, pwd);
+    void testRestTemplate632ExceptionPath() {
+        try (MockedStatic<HttpClients> mocked = mockStatic(HttpClients.class)) {
+            mocked.when(HttpClients::custom)
+                  .thenThrow(new RuntimeException("simulated failure"));
 
-        File tsFile = File.createTempFile("truststore", ".jks");
-        tsFile.deleteOnExit();
-        try (OutputStream out = new FileOutputStream(tsFile)) {
-            ks.store(out, pwd);
+            RestTemplateConfig632 config = new RestTemplateConfig632();
+            IllegalStateException ex = assertThrows(
+                    IllegalStateException.class,
+                    config::restTemplate632,
+                    "Debe lanzar IllegalStateException en caso de fallo interno"
+            );
+            assertTrue(ex.getMessage().contains("Error configurando SSL para TMF632"));
+            assertEquals("simulated failure", ex.getCause().getMessage());
         }
-
-        // 2) Inject fields via ReflectionTestUtils
-        Resource trustStoreRes = new FileSystemResource(tsFile);
-        ReflectionTestUtils.setField(config, "trustStore", trustStoreRes);
-        ReflectionTestUtils.setField(config, "trustStorePassword", "pass");
-
-        // 3) Call and verify
-        RestTemplate tpl = config.restTemplate632();
-        assertNotNull(tpl, "RestTemplate must not be null");
-        assertTrue(tpl.getRequestFactory() instanceof HttpComponentsClientHttpRequestFactory);
-
-    }
-
-    @Test
-    void restTemplate632_throwsOnResourceError() throws Exception {
-        // 1) Mock Resource.getURL() to throw
-        Resource badRes = mock(Resource.class);
-        when(badRes.getURL()).thenThrow(new IOException("broken"));
-        ReflectionTestUtils.setField(config, "trustStore", badRes);
-        ReflectionTestUtils.setField(config, "trustStorePassword", "pw");
-
-        // 2) Expect IllegalStateException wrapping the IOException
-        IllegalStateException ex =
-            assertThrows(IllegalStateException.class, () -> config.restTemplate632());
-        assertTrue(ex.getMessage().contains("Error configurando SSL para TMF632"));
-        assertNotNull(ex.getCause());
-        assertEquals(IOException.class, ex.getCause().getClass());
-        assertEquals("broken", ex.getCause().getMessage());
     }
 }
