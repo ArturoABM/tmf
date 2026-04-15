@@ -2,7 +2,6 @@ package mx.att.digital.api.tmf632.infrastructure.out.adapter;
 
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.application.port.out.Tmf632OAuth2ServiceAdapterPort;
-import mx.att.digital.api.tmf632.domain.constants.Constants;
 import mx.att.digital.api.tmf632.domain.enums.BuilderErrorEnum;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.oauth.CachedOAuthToken;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.oauth.OAuthTokenRestClientResponse;
