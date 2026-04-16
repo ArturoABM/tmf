@@ -5,7 +5,7 @@ on:
     types:
       [closed]
     branches:
-      [E, A, F, PRODUCCION, HOT-FIX]
+      [E, A, F, PRODUCCION, master]
     paths-ignore:
       - '.github/workflows/**/*'
       - '**/Readme.txt'
@@ -13,8 +13,11 @@ on:
 jobs:
 #==========================Validations
   Validations:
-    runs-on: ATTDP12-OCI
+    runs-on: MXDP01-OCI
     steps:
+      - name: Clean workspace
+        run: sudo rm -rf $GITHUB_WORKSPACE/* || true
+
       - name: Checkout Branch
         uses: actions/checkout@v4 
         with:
@@ -31,11 +34,11 @@ jobs:
           import smtplib
           from email.mime.text import MIMEText
           from email.mime.multipart import MIMEMultipart
-          TO_LIST = ['${{vars.CMIT_EMAIL}}', '${{vars.CV_EMAIL}}', '${{vars.MEX_IT_DEV_EMAIL}}']
-          subject = "GitHub | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | Inicio"
+          TO_LIST = ['${{vars.EMAIL_CMIT}}', '${{vars.EMAIL_CV}}', '${{vars.EMAIL_MEX_IT_DEV}}']
+          subject = "MX-DP01 | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | Inicio"
           msg = MIMEMultipart('alternative')
           msg['Subject'] = subject 
-          msg['From'] = "${{vars.CMIT_EMAIL}}"
+          msg['From'] = "${{vars.EMAIL_GITHUB}}"
           msg['To'] = ', '.join(TO_LIST)
           html = """\
           <html>
@@ -76,8 +79,8 @@ jobs:
           <p>Detalles de la ejecución:<br>
           ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
           Para más información contactar a los equipos de:<br>
-          ${{vars.CMIT_EMAIL}}<br>
-          ${{vars.CV_EMAIL}}</p>
+          ${{vars.EMAIL_CMIT}}<br>
+          ${{vars.EMAIL_CV}}</p>
           </body>
           </html>
           """
@@ -85,7 +88,7 @@ jobs:
           msg.attach(part2)
           with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
               server.starttls()
-              server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
+              server.sendmail("${{vars.EMAIL_GITHUB}}", TO_LIST, msg.as_string())
           EOF
 
       - name: PullRequest Validation
@@ -93,7 +96,12 @@ jobs:
           if [[ ( "${{github.head_ref}}" == "feature/"* && "${{github.ref_name}}" == "E" ) || 
                ( "${{github.head_ref}}" == "E" && "${{github.ref_name}}" == "A" ) ||
                ( "${{github.head_ref}}" == "A" && "${{github.ref_name}}" == "F" ) ||
-               ( "${{github.head_ref}}" == "F" && "${{github.ref_name}}" == "PRODUCCION" ) ]]; then
+               ( "${{github.head_ref}}" == "F" && "${{github.ref_name}}" == "PRODUCCION" ) ||
+               ( "${{github.head_ref}}" == "PRODUCCION" && "${{github.ref_name}}" == "master" ) ||
+               ( "${{github.head_ref}}" == "emergente/CHG"* && "${{github.ref_name}}" == "PRODUCCION" ) ||
+               ( "${{github.head_ref}}" == "PRODUCCION" && "${{github.ref_name}}" == "A" ) ||
+               ( "${{github.head_ref}}" == "PRODUCCION" && "${{github.ref_name}}" == "E" ) ||
+               ( "${{github.head_ref}}" == "PRODUCCION" && "${{github.ref_name}}" == "F" ) ]]; then
             echo "Pull Request Permitido:  ${{github.head_ref}} --> ${{github.ref_name}}" 
             echo ":white_check_mark: Pull Request Permitido:  ${{github.head_ref}} --> ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
           else
@@ -103,15 +111,27 @@ jobs:
           fi
 
       - name: Validate Golden Image
-        working-directory: SRC/${{vars.POM_PATH}}
+        working-directory: ${{vars.SRC_PATH}}
         run: |
-          if [[ $(grep "${{vars.AWS_177890020059}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}/goldenimages" Dockerfile) ]]
-          then
+          if [[ $(grep "${{vars.AWS_RECURSOS_COMPARTIDOS_PREPROD}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}/goldenimages" Dockerfile) ]]; then
             echo "Uso de Golden Image"
             echo ":white_check_mark: Uso de Golden Image" >> $GITHUB_STEP_SUMMARY
           else
             echo "Se requiere el uso de Golden Image"
             echo ":x: Se requiere el uso de Golden Image" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+      
+      - name: Valida existencia yml deployment
+        if: github.ref_name != 'master'
+        working-directory: ${{vars.SRC_PATH}}
+        run: |
+          if [ -f "${{env.REPO_NAME_SHORT}}-deployment.yaml" ]; then
+            echo "Existe el yaml deployment que será usado provisionalmente para la instalación en PRODUCCIÓN"
+            echo ":white_check_mark: Existe el yaml deployment que será usado provisionalmente para la instalación en PRODUCCIÓN" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No existe el yaml deployment que será usado provisionalmente para la instalación en PRODUCCIÓN"
+            echo ":x: No existe el yaml deployment que será usado provisionalmente para la instalación en PRODUCCIÓN" >> $GITHUB_STEP_SUMMARY
             exit 1
           fi
 
@@ -121,18 +141,18 @@ jobs:
   Build:
     needs: [Validations]
     if: always() && contains(needs.Validations.result, 'success')
-    runs-on: ATTDP12-OCI
+    runs-on: MXDP01-OCI
     environment: ${{github.ref_name}}
     container:
-      image: ${{vars.DOCKER_IMAGE_JDK21_MVN39}}
+      image: ${{vars.PIPELINE_IMAGE_JDK21_MVN39}}
       options: --user root
       credentials:
         username: ${{vars.CONTAINER_REGISTRY_USR_M53686}}
-        password: ${{secrets.CONTAINER_REGISTRY_TOKEN_M53686}}
+        password: ${{secrets.M53686_OCR_TOKEN}}
     outputs:
       jarName: ${{steps.sendVars.outputs.jarName}}
       version: ${{steps.sendVars.outputs.version}}
-
+      md5Value: ${{steps.sendVars.outputs.md5Value}}
     steps:
       - name: Checkout Branch
         uses: actions/checkout@v4 
@@ -149,31 +169,16 @@ jobs:
                   <mirror>
                       <id>jfrog</id>
                       <mirrorOf>*</mirrorOf>
-                      <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_ATT_PUBLIC_GROUP}}</url>
+                      <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}-${{vars.MVN_ATT_PUBLIC_GROUP}}</url>
                   </mirror>
               </mirrors>
-                <proxies>
-                  <proxy>
-                    <active>true</active>
-                    <protocol>http</protocol>
-                    <host>${{vars.PROXY_PROD_IP}}</host>
-                    <port>${{vars.PROXY_PROD_PORT}}</port>
-                  </proxy>
-                  <proxy>
-                    <active>true</active>
-                    <protocol>https</protocol>
-                    <host>${{vars.PROXY_PROD_IP}}</host>
-                    <port>${{vars.PROXY_PROD_PORT}}</port>
-                  </proxy>
-                </proxies>
-
               <profiles>
                   <profile>
                       <id>jfrog</id>
                       <repositories>
                           <repository>
                               <id>jfrog</id>
-                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_ATT_PUBLIC_GROUP}}</url>
+                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}-${{vars.MVN_ATT_PUBLIC_GROUP}}</url>
                               <releases>
                                   <enabled>true</enabled>
                                   <updatePolicy>never</updatePolicy>
@@ -185,7 +190,7 @@ jobs:
                           </repository>
                           <repository>
                               <id>jfrog</id>
-                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_ATT_PUBLIC_GROUP}}</url>
+                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}-${{vars.MVN_ATT_PUBLIC_GROUP}}</url>
                               <releases>
                                   <enabled>true</enabled>
                                   <updatePolicy>never</updatePolicy>
@@ -199,7 +204,7 @@ jobs:
                       <pluginRepositories>
                           <pluginRepository>
                               <id>jfrog</id>
-                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_RELEASES}}</url>
+                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}-${{vars.MVN_RELEASES}}</url>
                               <releases>
                                   <enabled>true</enabled>
                               </releases>
@@ -209,7 +214,7 @@ jobs:
                           </pluginRepository>
                           <pluginRepository>
                               <id>jfrog</id>
-                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}${{vars.MVN_SNAPSHOTS}}</url>
+                              <url>${{vars.JF_URL_ARTIFACTORY}}/${{vars.MXAPM}}-${{vars.MVN_SNAPSHOTS}}</url>
                               <releases>
                                   <enabled>true</enabled>
                               </releases>
@@ -230,8 +235,8 @@ jobs:
               <servers>
                   <server>
                       <id>jfrog</id>
-                          <username>${{vars.M59701_MAIL}}</username>
-                          <password>${{secrets.JF_TOKEN_M59701}}</password>
+                          <username>${{vars.EMAIL_M59701}}</username>
+                          <password>${{secrets.M59701_JF_TOKEN}}</password>
                   </server>
               </servers>
           </settings>
@@ -244,41 +249,53 @@ jobs:
           cp settings.xml /opt/apps/middleware/mvn3.9.10/conf/settings.xml
 
       - name: Build with Maven
-        working-directory: SRC/${{vars.POM_PATH}}
+        working-directory: ${{vars.SRC_PATH}}
         run: |
           mvn clean verify
       
       - name: Artifacts
-        working-directory: SRC/${{vars.POM_PATH}}/boot/target
+        working-directory: ${{vars.SRC_PATH}}/boot/target
         run: |
           pwd
           ls -la
+      
+      - name: get JAR Name
+        working-directory: ${{vars.SRC_PATH}}/boot/target
+        run: |
+          echo "$(md5sum *.jar| awk '{print $2}')"
+          echo "JAR_NAME=$(md5sum *.jar| awk '{print $2}')" >> $GITHUB_ENV
+
+      - name: MD5 Artifact
+        working-directory: ${{vars.SRC_PATH}}/boot/target
+        run: |
+          echo "MD5 Build ${{env.JAR_NAME}} : $(md5sum ${{env.JAR_NAME}}| awk '{print $1}')"
+          echo "MD5 Build ${{env.JAR_NAME}} : $(md5sum ${{env.JAR_NAME}}| awk '{print $1}')" >> $GITHUB_STEP_SUMMARY
+          echo "MD5_VALUE=$(md5sum ${{env.JAR_NAME}}| awk '{print $1}')" >> $GITHUB_ENV
 
       - name: SonarQube Scan
         if: github.ref_name == 'E'
         uses: SonarSource/sonarqube-scan-action@v6.0.0
         env:
-          SONAR_TOKEN: ${{secrets.SONAR_TOKEN_M59701}}
+          SONAR_TOKEN: ${{secrets.M59701_SONAR_TOKEN}}
           SONAR_HOST_URL: ${{vars.SONAR_HOST_URL}}
           LC_ALL: "C.UTF-8"
           LANG: "C.UTF-8"
         with:
-            projectBaseDir: SRC/${{vars.POM_PATH}}
-            args: >
-              -Dsonar.projectKey=${{vars.SONAR_PROJECT_KEY}}
-              -Dsonar.att.motsid=${{vars.MXAPM}}
-              -Dsonar.sources=.
-              -Dsonar.java.binaries=.
-              -Dsonar.att.view.type=dev
-              -Dsonar.qualitygate.wait=true
-              -Dsonar.scanner.proxyHost=${{vars.PROXY_PROD_IP}}
-              -Dsonar.scanner.proxyPort=${{vars.PROXY_PROD_PORT}}
-              -Dsonar.coverage.jacoco.xmlReportPaths=**/target/site/jacoco/jacoco.xml
-              -Dsonar.exclusions=Dockerfile,**/*.xml,**/*.yml,**/*.yaml,**/*.html,**/*.js,**/*.css,**/*.json,**/resources/**,**/test/**,**/contracts/**,**/sql/**,**/**/*.sql,**/static/**,**/templates/**,**/target/**
-              -Dsonar.coverage.exclusions=**/target/**
+          projectBaseDir: ${{vars.SRC_PATH}}
+          args: >
+            -Dsonar.projectKey=${{vars.SONAR_PROJECT_KEY}}
+            -Dsonar.att.motsid=${{vars.MXAPM}}
+            -Dsonar.sources=.
+            -Dsonar.java.binaries=.
+            -Dsonar.att.view.type=dev
+            -Dsonar.ws.timeout=600
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.coverage.jacoco.xmlReportPaths=**/target/site/jacoco/jacoco.xml
+            -Dsonar.exclusions=Dockerfile,**/*.xml,**/*.yml,**/*.yaml,**/*.html,**/*.js,**/*.css,**/*.json,**/resources/**,**/test/**,**/contracts/**,**/sql/**,**/**/*.sql,**/static/**,**/templates/**,**/target/**
+            -Dsonar.coverage.exclusions=**/target/**
       
       - name: Print Sonar Qube URL
-        if: always()
+        if: always() && github.ref_name != 'master'
         run: |
           echo "SonarQube: ${{vars.SONAR_PROJECT_KEY}}"
           echo "${{vars.SONAR_HOST_URL}}/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=E"
@@ -289,8 +306,8 @@ jobs:
         if: github.ref_name == 'E'
         uses: veracode/veracode-sandboxes-helper@v1.0.0
         env:
-          VERACODE_API_ID: ${{secrets.VERACODE_VID_M59701}}
-          VERACODE_API_SECRET: ${{secrets.VERACODE_VKEY_M59701}}
+          VERACODE_API_ID: ${{secrets.M59701_VERACODE_VID}}
+          VERACODE_API_SECRET: ${{secrets.M59701_VERACODE_VKEY}}
           LC_ALL: "C.UTF-8"
           LANG: "C.UTF-8"
         with:
@@ -304,39 +321,31 @@ jobs:
         if: github.ref_name == 'E'
         uses: veracode/veracode-uploadandscan-action@0.2.11
         env:
-          VERACODE_API_ID: ${{secrets.VERACODE_VID_M59701}}
-          VERACODE_API_SECRET: ${{secrets.VERACODE_VKEY_M59701}}
+          VERACODE_API_ID: ${{secrets.M59701_VERACODE_VID}}
+          VERACODE_API_SECRET: ${{secrets.M59701_VERACODE_VKEY}}
           LC_ALL: "C.UTF-8"
           LANG: "C.UTF-8"
         with:
           appname: ${{vars.VERACODE_APPNAME}}
           createprofile: false
-          filepath: SRC/${{vars.POM_PATH}}/boot/target/*.jar
-          vid: ${{secrets.VERACODE_VID_M59701}}
-          vkey: ${{secrets.VERACODE_VKEY_M59701}}
+          filepath: ${{vars.SRC_PATH}}/boot/target/${{env.JAR_NAME}}
+          vid: ${{secrets.M59701_VERACODE_VID}}
+          vkey: ${{secrets.M59701_VERACODE_VKEY}}
           createsandbox: true
           sandboxname: ${{github.ref_name}}
-          include: '*.jar'
+          include: ${{env.JAR_NAME}}
           criticality: VeryHigh
 
       - name: Print Veracode URL
-        if: always()
+        if: always() && github.ref_name != 'master'
         run: |
           echo "Veracode: ${{vars.VERACODE_APPNAME}}"
           echo "${{vars.VERACODE_URL}}"
           echo "Veracode: ${{vars.VERACODE_APPNAME}}" >> $GITHUB_STEP_SUMMARY
           echo "${{vars.VERACODE_URL}}" >> $GITHUB_STEP_SUMMARY
-     
-      - name: Get Repo Name
-        run: |
-          echo "REPO_NAME=${GITHUB_REPOSITORY#*/}" >> $GITHUB_ENV
-
-      - name: get JAR Name
-        run: |
-          echo "JAR_NAME=$(echo "${{env.REPO_NAME}}" | cut -d '-' -f 3-).jar" >> $GITHUB_ENV
       
       - name: Get version from pom.xml
-        working-directory: SRC/${{vars.POM_PATH}}
+        working-directory: ${{vars.SRC_PATH}}
         run: |
           echo "VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
 
@@ -344,14 +353,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{env.JAR_NAME}}
-          path: SRC/${{vars.POM_PATH}}/boot/target/*.jar
+          path: ${{vars.SRC_PATH}}/boot/target/${{env.JAR_NAME}}
       
       - name: Send Vars
-        if: always()
         id: sendVars
         run: |
           echo "jarName=${{env.JAR_NAME}}" >> $GITHUB_OUTPUT
           echo "version=${{env.VERSION}}" >> $GITHUB_OUTPUT
+          echo "md5Value=$MD5_VALUE" >> $GITHUB_OUTPUT
 
 
 
@@ -359,19 +368,27 @@ jobs:
   PushImage:
     needs: [ Build ]
     if: always() && contains(needs.Build.result, 'success')
-    runs-on: ATTDP12-OCI
+    runs-on: MXDP01-OCI
     environment: ${{github.ref_name}}
     outputs:
       version: ${{steps.sendVars.outputs.version}}
+      md5Yaml: ${{steps.sendVars.outputs.md5Yaml}}
     steps:
+      - name: Clean workspace
+        run: sudo rm -rf $GITHUB_WORKSPACE/* || true
+
       - env:
           jarName: ${{needs.Build.outputs.jarName}}
           version: ${{needs.Build.outputs.version}}
+          md5value: ${{needs.Build.outputs.md5value}}
         run: |
           echo "######VARS RECEIVED######"
           echo "Componente compilado: $jarName"
           echo "JAR_NAME=$jarName" >> $GITHUB_ENV
           echo "VERSION=$version" >> $GITHUB_ENV
+          echo "MD5 Build : $md5value"
+          echo "MD5 Build : $md5value" >> $GITHUB_STEP_SUMMARY
+          echo "md5Value=$md5value" >> $GITHUB_ENV
 
       - name: Checkout Branch
         uses: actions/checkout@v4
@@ -383,7 +400,26 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: ${{env.JAR_NAME}}
-          path: SRC/${{vars.POM_PATH}}/boot/target
+          path: ${{vars.SRC_PATH}}/boot/target
+
+      - name: MD5 Artifact Downloaded
+        working-directory: ${{vars.SRC_PATH}}/boot/target
+        run: |
+          echo "MD5 Downloaded : $(md5sum *.jar| awk '{print $1}')"
+          echo "MD5 Downloaded : $(md5sum *.jar| awk '{print $1}')" >> $GITHUB_STEP_SUMMARY
+          echo "MD5_VALUE_DOWNLOADED=$(md5sum *.jar| awk '{print $1}')" >> $GITHUB_ENV
+      
+      - name: Validate Artifacts (Build vs Downloaded)
+        if: github.ref_name != 'PRODUCCION' || github.ref_name != 'HOT-FIX'
+        run: |
+          if [ $md5Value == $MD5_VALUE_DOWNLOADED ]; then
+            echo "Las firmas son iguales" 
+            echo "Las firmas son iguales"  >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Las firmas NO son iguales" 
+            echo "Las firmas NO son iguales" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
 
       - name: Get Repo Name
         run: |
@@ -398,10 +434,14 @@ jobs:
 
       - name: Create REGISTRY, REPO & TAG
         run: |
-          echo "REGISTRY_ECR=${{vars.AWS_CUENTA_RECURSOS_COMPARTIDOS}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}" >> $GITHUB_ENV
+          if [ ${{github.ref_name}} == 'PRODUCCION' ]; then
+            echo "REGISTRY_ECR=${{vars.AWS_RECURSOS_COMPARTIDOS_PROD}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}" >> $GITHUB_ENV
+          else
+            echo "REGISTRY_ECR=${{vars.AWS_RECURSOS_COMPARTIDOS_PREPROD}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}" >> $GITHUB_ENV
+          fi
           echo "REPO_ECR=${{env.ENV_NAME_LOWER}}/${{env.REPO_NAME}}" >> $GITHUB_ENV
           echo "TAG=$VERSION-$SHORT_SHA.${{github.run_number}}" >> $GITHUB_ENV
-          
+
       - name: Print REGISTRY, REPO & TAG
         run: |
           echo "$REGISTRY_ECR/$REPO_ECR:$TAG"
@@ -417,14 +457,14 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Docker Build & Tag
-        working-directory: SRC/${{vars.POM_PATH}}
+        working-directory: ${{vars.SRC_PATH}}
         run: |
           docker build -t $REGISTRY_ECR/$REPO_ECR:$TAG .
           echo "Imagen Creada:"
           echo "$REGISTRY_ECR/$REPO_ECR:$TAG"
 
       - name: Configure AWS credentials PRODUCCION
-        if: github.ref_name == 'PRODUCCION'
+        if: github.ref_name == 'PRODUCCION' 
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{secrets.M59702_AWS_AK_980470869934}}
@@ -432,7 +472,7 @@ jobs:
           aws-region: ${{vars.AWS_REGION_MX_CENTRAL_1}}
       
       - name: Configure AWS credentials PREPRODUCTIVO
-        if: github.ref_name != 'PRODUCCION'
+        if: github.ref_name != 'PRODUCCION' && github.ref_name != 'master'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{secrets.M59702_AWS_AK_177890020059}}
@@ -440,9 +480,21 @@ jobs:
           aws-region: ${{vars.AWS_REGION_MX_CENTRAL_1}}
 
       - name: Login to Amazon ECR
+        if: github.ref_name != 'master'
         uses: aws-actions/amazon-ecr-login@v2
+      
+      - name: Create Repo ECR
+        if: github.ref_name != 'master'
+        run: |
+          aws ecr describe-repositories \
+          --repository-names $REPO_ECR || aws ecr create-repository \
+          --repository-name $REPO_ECR \
+          --image-tag-mutability IMMUTABLE \
+          --encryption-configuration '{"encryptionType": "AES256"}' \
+          --region ${{vars.AWS_REGION_MX_CENTRAL_1}}
 
       - name: Docker Push
+        if: github.ref_name != 'master'
         run: |
           docker push $REGISTRY_ECR/$REPO_ECR:$TAG
           echo ":white_check_mark: Imagen Versionada en ECR" >> $GITHUB_STEP_SUMMARY
@@ -452,12 +504,204 @@ jobs:
         if: always()
         run: |
           docker rmi $REGISTRY_ECR/$REPO_ECR:$TAG
+      
+      - name: Get Repo Name
+        run: |
+          echo "REPO_NAME_SHORT=$(echo "${GITHUB_REPOSITORY#*/}" | cut -d '-' -f 3-)" >> $GITHUB_ENV
+      
+      - name: Update ${{env.REPO_NAME_SHORT}}-deployment.yaml
+        if: github.ref_name == 'PRODUCCION'
+        working-directory: ${{vars.SRC_PATH}}
+        run: |
+          echo "============${{env.REPO_NAME_SHORT}}-deployment.yaml ORIGINAL============"
+          cat ${{env.REPO_NAME_SHORT}}-deployment.yaml
+          sed -i 's/image:.*/image:\ ${{env.REGISTRY_ECR}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}\:${{env.TAG}}/g' "${{env.REPO_NAME_SHORT}}-deployment.yaml"
+          echo -e "\n============${{env.REPO_NAME_SHORT}}-deployment.yaml ACTUALIZADO============"
+          cat ${{env.REPO_NAME_SHORT}}-deployment.yaml
+      
+      - name: MD5 YAML
+        if: github.ref_name == 'PRODUCCION'
+        working-directory: ${{vars.SRC_PATH}}
+        run: |
+          echo "MD5 ${{env.REPO_NAME_SHORT}}-deployment.yaml : $(md5sum ${{env.REPO_NAME_SHORT}}-deployment.yaml| awk '{print $1}')"
+          echo "MD5 ${{env.REPO_NAME_SHORT}}-deployment.yaml : $(md5sum ${{env.REPO_NAME_SHORT}}-deployment.yaml| awk '{print $1}')" >> $GITHUB_STEP_SUMMARY
+          echo "MD5YAML=$(md5sum ${{env.REPO_NAME_SHORT}}-deployment.yaml| awk '{print $1}')" >> $GITHUB_ENV
+      
+      - name: Upload ${{env.REPO_NAME_SHORT}}-deployment.yaml to JFrog
+        if: github.ref_name == 'PRODUCCION'
+        working-directory: ${{vars.SRC_PATH}}
+        run: |
+          echo "Uploading Artifact..."
+          curl -u ${{vars.EMAIL_M59701}}:${{secrets.M59701_JF_TOKEN}} \
+          -X PUT "${{vars.JF_URL}}/artifactory/${{vars.MXAPM}}-${{vars.JF_RAW_STAGE}}/${{github.ref_name}}/$REPO_NAME_SHORT/$VERSION-$SHORT_SHA-${{github.run_number}}/${{env.REPO_NAME_SHORT}}-deployment.yaml" \
+          -T ${{env.REPO_NAME_SHORT}}-deployment.yaml
+
+          echo "JFrog URL ${{env.REPO_NAME_SHORT}}-deployment.yaml"
+          echo "${{vars.JF_URL}}/ui/repos/tree/General/${{vars.MXAPM}}-${{vars.JF_RAW_STAGE}}/${{github.ref_name}}/$REPO_NAME_SHORT/$VERSION-$SHORT_SHA-${{github.run_number}}/${{env.REPO_NAME_SHORT}}-deployment.yaml"
+          echo "JFrog URL ${{env.REPO_NAME_SHORT}}-deployment.yaml" >> $GITHUB_STEP_SUMMARY
+          echo "${{vars.JF_URL}}/ui/repos/tree/General/${{vars.MXAPM}}-${{vars.JF_RAW_STAGE}}/${{github.ref_name}}/$REPO_NAME_SHORT/$VERSION-$SHORT_SHA-${{github.run_number}}/${{env.REPO_NAME_SHORT}}-deployment.yaml" >> $GITHUB_STEP_SUMMARY
 
       - name: Send Vars
-        if: always()
         id: sendVars
         run: |
           echo "version=${{env.VERSION}}" >> $GITHUB_OUTPUT
+          echo "md5Yaml=${{env.MD5YAML}}" >> $GITHUB_OUTPUT
+      
+      - name: Send Email for REQ
+        if: github.ref_name == 'A' || github.ref_name == 'F'
+        run: |
+          python3 - <<EOF
+          import smtplib
+          from email.mime.text import MIMEText
+          from email.mime.multipart import MIMEMultipart
+          TO_LIST = ['${{vars.EMAIL_CMIT}}', '${{vars.EMAIL_ATTMXDEV_SERVICENOW}}', '${{vars.EMAIL_CV}}']
+          subject = "MX-DP01 | REQ Instalación | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | ${{github.actor}}"
+          msg = MIMEMultipart('alternative')
+          msg['Subject'] = subject 
+          msg['From'] = "${{vars.EMAIL_GITHUB}}"
+          msg['To'] = ', '.join(TO_LIST)
+          html = """\
+          <html>
+          <style>
+          h1 {
+            font-size: 20px;
+            color: Black;
+          }
+          table, td {
+            border:1px solid black;
+          }
+          </style>
+          <body>
+          <h1>Se requiere un despliegue en ambiente ${{github.ref_name}}</h1>
+          <table style="width:100%">      
+            <tr>
+              <td>Repositorio</td>
+              <td>${{github.server_url}}/${{github.repository}} </td>
+            </tr>
+            <tr>
+              <td>Ambiente</td>
+              <td>${{github.ref_name}}</td>
+            </tr>
+            <tr>
+              <td>Imagen</td>
+              <td>${{env.REGISTRY_ECR}}/${{env.REPO_ECR}}:${{env.TAG}}</td>
+            </tr>
+            <tr>
+              <td>Ejecutor</td>
+              <td>${{github.actor}} ${{github.event.pusher.email}}</td>
+            </tr>
+            <tr>
+              <td>ID Ejecución GitHub</td>
+              <td>${{github.run_number}}</td>
+            </tr>
+            <tr>
+              <td>Logs de Ejecución</td>
+              <td>${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}</td>
+            </tr>
+            <tr>
+              <td>Fecha y Hora</td>
+              <td>$(date +'%d/%m/%Y   %H:%M:%S')</td>
+            </tr>
+          </table>
+          """
+          part2 = MIMEText(html, 'html')
+          msg.attach(part2)
+          with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
+              server.starttls()
+              server.sendmail("${{vars.EMAIL_GITHUB}}", TO_LIST, msg.as_string())
+          EOF
+
+      - name: Send Finish Email
+        if: always() && github.ref_name == 'PRODUCCION'
+        run: |
+          python3 - <<EOF
+          import smtplib
+          from email.mime.text import MIMEText
+          from email.mime.multipart import MIMEMultipart
+          TO_LIST = ['${{vars.EMAIL_CMIT}}', '${{vars.EMAIL_CV}}', '${{vars.EMAIL_MEX_IT_DEV}}']
+          ShowInfoForProd = True
+          ShowInforNoProd = False
+          ShowInfoForMaster = True
+          if '${{github.ref_name}}' == 'PRODUCCION':
+            ShowInfoForProd = False
+            ShowInforNoProd = True
+            subject = "MX-DP01 | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | Actualización Exitosa deployment.yaml"
+          elif '${{github.ref_name}}' == 'master':
+            ShowInfoForProd = False
+            ShowInfoForMaster = False
+            subject = "MX-DP01 | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | Integración master"
+          else :
+            subject = "MX-DP01 | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | Actualización Exitosa GitOps"
+          msg = MIMEMultipart('alternative')
+          msg['Subject'] = subject 
+          msg['From'] = "${{vars.EMAIL_GITHUB}}"
+          msg['To'] = ', '.join(TO_LIST)
+          html = """\
+          <html>
+          <style>
+          h1 {
+            font-size: 20px;
+            color: Black;
+          }
+          table, td {
+            border:1px solid black;
+          }
+          </style>
+          <body>
+          <h1>El flujo de trabajo concluyó con la siguiente información:</h1>
+          <table style="width:100%">      
+            <tr>
+              <td>Repositorio</td>
+              <td>${{github.server_url}}/${{github.repository}}</td>
+            </tr>
+            <tr>
+              <td>Pull Request</td>
+              <td>${{github.head_ref}} --> ${{github.ref_name}}</td>
+            </tr>
+            <tr>
+              <td>${{env.REPO_NAME_SHORT}}-deployment.yaml</td>
+              <td>${{env.MD5YAML}}</td>
+            </tr>
+            <tr>
+              <td>URL JFrog ${{env.REPO_NAME_SHORT}}-deployment.yaml</td>
+              <td>${{vars.JF_URL}}/ui/repos/tree/General/${{vars.MXAPM}}-${{vars.JF_RAW_STAGE}}/${{github.ref_name}}/$REPO_NAME_SHORT/$VERSION-$SHORT_SHA-${{github.run_number}}/${{env.REPO_NAME_SHORT}}-deployment.yaml</td>
+            </tr>
+            <tr>
+              <td>Imagen</td>
+              <td>${{env.REGISTRY_ECR}}/${{env.REPO_ECR}}:${{env.TAG}}</td>
+            </tr>
+            <tr>
+              <td>SonarQube ${{vars.SONAR_PROJECT_KEY}}</td>
+              <td>https://sonar.it.att.com/dashboard?id=${{vars.SONAR_PROJECT_KEY}}&branch=E</td>
+            </tr>
+            <tr>
+              <td>Veracode ${{vars.VERACODE_APPNAME}}</td>
+              <td>${{vars.VERACODE_URL}}</td>
+            </tr>
+            <tr>
+              <td>Ejecutor</td>
+              <td>${{github.actor}} ${{github.event.pusher.email}}</td>
+            </tr>
+            <tr>
+              <td>Fecha y Hora</td>
+              <td>$(date +'%d/%m/%Y   %H:%M:%S')</td>
+            </tr>
+          </table>
+          <p style="background-color:yellow">Tomar la información de este correo para llenar la pestaña Software FDC en https://attmxprod.service-now.com/ y fluir el CHG para su Validación Liberación a CC.<br><br></p>  
+          <p>Detalles de la ejecución:<br>
+          ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
+          Para más información contactar a los equipos de: <br>
+          ${{vars.EMAIL_CMIT}}<br>
+          ${{vars.EMAIL_CV}}</p>
+          </body>
+          </html>
+          """
+          part2 = MIMEText(html, 'html')
+          msg.attach(part2)
+          with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
+              server.starttls()
+              server.sendmail("${{vars.EMAIL_GITHUB}}", TO_LIST, msg.as_string())
+          EOF
 
 
 
@@ -465,7 +709,7 @@ jobs:
   OperationsApproval:
     needs: [PushImage]
     if: always() && ( contains(needs.PushImage.result, 'success') && (github.ref_name == 'A' || github.ref_name == 'F') )
-    runs-on: ATTDP12-OCI
+    runs-on: MXDP01-OCI
     environment: OPERACIONES
     steps:
       - name: Aprobación Operaciones
@@ -474,25 +718,41 @@ jobs:
 
 
 
+#==========================OperacionesFlujoServiceNow 
+  OperacionesFlujoServiceNow:
+    needs: [ PushImage, OperationsApproval ]
+    if: always() && contains(needs.PushImage.result, 'success') && github.ref_name == 'PRODUCCION'
+    runs-on: MXDP01-OCI
+    environment: OPERACIONES
+    steps:
+      - name: Validación Liberación a CC
+        run: |
+          echo "Operaciones Pre-Productivo valida componentes para su despliegue en ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
+
+
+
 #==========================Update GitOps
   UpdateGitOps:
-    needs: [ PushImage, OperationsApproval ]
-    if: always() && contains(needs.PushImage.result, 'success')
-    runs-on: ATTDP12-OCI
+    needs: [ PushImage, OperationsApproval, OperacionesFlujoServiceNow]
+    if: always() && contains(needs.PushImage.result, 'success') && !contains(needs.OperationsApproval.result, 'failure') && !contains(needs.OperacionesFlujoServiceNow.result, 'failure')
+    runs-on: MXDP01-OCI
     environment: ${{github.ref_name}}
     container:
-      image: ${{vars.DOCKER_IMAGE_JDK21_MVN39}}
+      image: ${{vars.PIPELINE_IMAGE_JDK21_MVN39}}
       options: --user root
       credentials:
         username: ${{vars.CONTAINER_REGISTRY_USR_M53686}}
-        password: ${{secrets.CONTAINER_REGISTRY_TOKEN_M53686}}
+        password: ${{secrets.M53686_OCR_TOKEN}}
     steps:
       - env:
           version: ${{needs.PushImage.outputs.version}}
+          md5Yaml: ${{needs.PushImage.outputs.md5Yaml}}
         run: |
           echo "######VARS RECEIVED######"
           echo "VERSION=$version"
+          echo "MD5YAML=$md5Yaml"
           echo "VERSION=$version" >> $GITHUB_ENV
+          echo "MD5YAML=$md5Yaml" >> $GITHUB_ENV
 
       - name: Checkout Branch
         uses: actions/checkout@v4
@@ -514,9 +774,17 @@ jobs:
       
       - name: Create REGISTRY, REPO & TAG
         run: |
-          echo "REGISTRY_ECR=${{vars.AWS_CUENTA_RECURSOS_COMPARTIDOS}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}" >> $GITHUB_ENV
+          if [ ${{github.ref_name}} == 'PRODUCCION' ]; then
+            echo "REGISTRY_ECR=${{vars.AWS_RECURSOS_COMPARTIDOS_PROD}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}" >> $GITHUB_ENV
+          else
+            echo "REGISTRY_ECR=${{vars.AWS_RECURSOS_COMPARTIDOS_PREPROD}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}" >> $GITHUB_ENV
+          fi
           echo "REPO_ECR=${{env.ENV_NAME_LOWER}}/${{env.REPO_NAME}}" >> $GITHUB_ENV
           echo "TAG=$VERSION-$SHORT_SHA.${{github.run_number}}" >> $GITHUB_ENV
+      
+      - name: Print REGISTRY, REPO & TAG
+        run: |
+          echo "$REGISTRY_ECR/$REPO_ECR:$TAG"
 
       - name: Clone Repo gitOps PRODUCCION
         if: github.ref_name == 'PRODUCCION'
@@ -525,45 +793,54 @@ jobs:
           repository: ${{vars.GH_REPO_GITOPS_PROD}}
           path: GITOPS
           ref: refs/heads/gitops
-          token: ${{secrets.GH_TOKEN_M59701}}
+          token: ${{secrets.M59701_GH_TOKEN}}
           fetch-depth: 1
       
       - name: Clone Repo gitOps PREPRODUCTIVO
-        if: github.ref_name != 'PRODUCCION'
+        if: github.ref_name != 'PRODUCCION' && github.ref_name != 'master'
         uses: actions/checkout@v4
         with:
-          repository: ${{vars.GH_REPO_GITOPS}}
+          repository: ${{vars.GH_REPO_GITOPS_PREPROD}}
           path: GITOPS
           ref: refs/heads/gitops
-          token: ${{secrets.GH_TOKEN_M59701}}
+          token: ${{secrets.M59701_GH_TOKEN}}
           fetch-depth: 1
 
       - name: Update values-${{github.ref_name}}.yaml
+        if: github.ref_name != 'master'
         working-directory: GITOPS/projects-src/${{vars.MXAPM}}/services/${{env.REPO_NAME}}
         run: |
           echo "============values-${{github.ref_name}}.yaml ORIGINAL============"
           cat values-${{github.ref_name}}.yaml
-          sed -i 's/repository:.*/repository:\ ${{vars.AWS_CUENTA_RECURSOS_COMPARTIDOS}}.${{vars.DKR_ECR}}.${{vars.AWS_REGION_MX_CENTRAL_1}}.${{vars.AMAZON_AWS_COM}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
+          sed -i 's/repository:.*/repository:\ ${{env.REGISTRY_ECR}}\/${{env.ENV_NAME_LOWER}}\/${{env.REPO_NAME}}/g' "values-${{github.ref_name}}.yaml"
           sed -i 's/tag:.*/tag:\ \"${{env.TAG}}\"/g' "values-${{github.ref_name}}.yaml"
           echo -e "\n============values-${{github.ref_name}}.yaml ACTUALIZADO============"
           cat values-${{github.ref_name}}.yaml
 
       - name: Upload values.yaml to GitHub
+        if: github.ref_name != 'master'
         working-directory: GITOPS/projects-src/${{vars.MXAPM}}/services/${{env.REPO_NAME}}
         run: |
-          git config user.name "${{vars.M59701_USR}}"
-          git config user.email "${{vars.M59701_MAIL}}"
+          git config user.name "${{vars.USR_M59701}}"
+          git config user.email "${{vars.EMAIL_M59701}}"
           git add "values-${{github.ref_name}}.yaml"
-          git commit -m "${{vars.AWS_CUENTA_RECURSOS_COMPARTIDOS}} | $REPO_ECR:$TAG"
+          if [ ${{github.ref_name}} == 'PRODUCCION' ]; then
+            git commit -m "${{vars.AWS_RECURSOS_COMPARTIDOS_PROD}} | $REPO_ECR:$TAG"
+          else
+            git commit -m "${{vars.AWS_RECURSOS_COMPARTIDOS_PREPROD}} | $REPO_ECR:$TAG"
+          fi
           git push origin HEAD
       
       - name: URL ArgoCD
+        if: github.ref_name != 'master'
         run: |
           if [[ ${{github.ref_name}} == "PRODUCCION" ]]; then
-            echo "Continua en ArgoCD Productivo para revisar el estado del despliegue en ambiente ${{github.ref_name}}"
-            echo "https://aws-argocd.web.mx.att.com/"
-            echo "Continua en ArgoCD Productivo para revisar el estado del despliegue en ambiente ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
-            echo "https://aws-argocd.web.mx.att.com/" >> $GITHUB_STEP_SUMMARY
+            echo "Por el momento el despliegue en ${{github.ref_name}} lo realizará el equipo de Middleware PRODUCCION"
+            echo "Por el momento el despliegue en ${{github.ref_name}} lo realizará el equipo de Middleware PRODUCCION" >> $GITHUB_STEP_SUMMARY
+            # echo "Continua en ArgoCD Productivo para revisar el estado del despliegue en ambiente ${{github.ref_name}}"
+            # echo "https://aws-argocd.web.mx.att.com/"
+            # echo "Continua en ArgoCD Productivo para revisar el estado del despliegue en ambiente ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
+            # echo "https://aws-argocd.web.mx.att.com/" >> $GITHUB_STEP_SUMMARY
           else
             echo "Continua en ArgoCD para revisar el estado del despliegue en ambiente ${{github.ref_name}}"
             echo "https://aws-argocd.pre-prod.mx.att.com/"
@@ -572,21 +849,29 @@ jobs:
           fi
       
       - name: Send Finish Email
+        if: github.ref_name != 'PRODUCCION'
         run: |
           python3 - <<EOF
           import smtplib
           from email.mime.text import MIMEText
           from email.mime.multipart import MIMEMultipart
-          TO_LIST = ['${{vars.CMIT_EMAIL}}', '${{vars.CV_EMAIL}}', '${{vars.MEX_IT_DEV_EMAIL}}']
-          showInfoNoProd = True
-          if '${{github.ref_name}}' == 'PRODUCCION' or '${{github.ref_name}}' == 'HOT-FIX':
-            subject = "GitHub | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | Actualización Exitosa Manifest para PRODUCCIÓN"
-            showInfoNoProd = False
+          TO_LIST = ['${{vars.EMAIL_CMIT}}', '${{vars.EMAIL_CV}}', '${{vars.EMAIL_MEX_IT_DEV}}']
+          ShowInfoForProd = True
+          ShowInforNoProd = False
+          ShowInfoForMaster = True
+          if '${{github.ref_name}}' == 'PRODUCCION':
+            ShowInfoForProd = False
+            ShowInforNoProd = True
+            subject = "MX-DP01 | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | Actualización Exitosa deployment.yaml"
+          elif '${{github.ref_name}}' == 'master':
+            ShowInfoForProd = False
+            ShowInfoForMaster = False
+            subject = "MX-DP01 | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | Integración master"
           else :
-            subject = "GitHub | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | Actualización Exitosa Manifest"
+            subject = "MX-DP01 | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | Actualización Exitosa GitOps"
           msg = MIMEMultipart('alternative')
           msg['Subject'] = subject 
-          msg['From'] = "${{vars.CMIT_EMAIL}}"
+          msg['From'] = "${{vars.EMAIL_GITHUB}}"
           msg['To'] = ', '.join(TO_LIST)
           html = """\
           <html>
@@ -611,18 +896,34 @@ jobs:
               <td>${{github.head_ref}} --> ${{github.ref_name}}</td>
             </tr>
             """
-          if showInfoNoProd:
+          if ShowInfoForProd:
             html += """\
             <tr>
               <td>Ambiente</td>
               <td>${{github.ref_name}}</td>
             </tr>
-            """
-          html += """\
             <tr>
               <td>Resultado</td>
-              <td>Actualización Exitosa Manifest</td>
+              <td>Actualización Exitosa GitOps</td>
             </tr>
+            """
+          html += """\
+            """
+          if ShowInforNoProd:
+            html += """\
+            <tr>
+              <td>${{env.REPO_NAME_SHORT}}-deployment.yaml</td>
+              <td>${{env.MD5YAML}}</td>
+            </tr>
+            <tr>
+              <td>URL JFrog ${{env.REPO_NAME_SHORT}}-deployment.yaml</td>
+              <td>${{vars.JF_URL}}/ui/repos/tree/General/${{vars.MXAPM}}-${{vars.JF_RAW_STAGE}}/${{github.ref_name}}/$REPO_NAME_SHORT/$VERSION-$SHORT_SHA-${{github.run_number}}/${{env.REPO_NAME_SHORT}}-deployment.yaml</td>
+            </tr>
+            """
+          html += """\
+            """
+          if ShowInfoForMaster:
+            html += """\
             <tr>
               <td>Imagen</td>
               <td>${{env.REGISTRY_ECR}}/${{env.REPO_ECR}}:${{env.TAG}}</td>
@@ -635,6 +936,8 @@ jobs:
               <td>Veracode ${{vars.VERACODE_APPNAME}}</td>
               <td>${{vars.VERACODE_URL}}</td>
             </tr>
+            """
+          html += """\
             <tr>
               <td>Ejecutor</td>
               <td>${{github.actor}} ${{github.event.pusher.email}}</td>
@@ -647,22 +950,27 @@ jobs:
            """
           html += """\
           """
-          if '${{github.ref_name}}' == 'PRODUCCION' or '${{github.ref_name}}' == 'HOT-FIX':
+          if '${{github.ref_name}}' == 'PRODUCCION':
             html += """\
             <p style="background-color:yellow">Tomar la información de este correo para llenar la pestaña Software FDC en https://attmxprod.service-now.com/ y fluir el CHG para su Validación Liberación a CC.<br><br></p>
             """         
-          else :
+          elif '${{github.ref_name}}' != 'master' :
             html += """\
             <p>Continua en ArgoCD para revisar el estado del despliegue en ambiente ${{github.ref_name}}<br>
             https://aws-argocd.pre-prod.mx.att.com/
+            <br><br></p>
+            """
+          else :
+            html += """\
+            <p>Se realizó la integración a la rama ${{github.ref_name}}<br>
             <br><br></p>
             """
           html += """\
           <p>Detalles de la ejecución:<br>
           ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
           Para más información contactar a los equipos de: <br>
-          ${{vars.CMIT_EMAIL}}<br>
-          ${{vars.CV_EMAIL}}</p>
+          ${{vars.EMAIL_CMIT}}<br>
+          ${{vars.EMAIL_CV}}</p>
           </body>
           </html>
           """
@@ -670,35 +978,23 @@ jobs:
           msg.attach(part2)
           with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
               server.starttls()
-              server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
+              server.sendmail("${{vars.EMAIL_GITHUB}}", TO_LIST, msg.as_string())
           EOF
 
 
 
-#==========================OperationsApproval 
-  OperationsLiberacionCC:
-    needs: [ UpdateGitOps ]
-    if: always() && contains(needs.UpdateGitOps.result, 'success') && github.ref_name == 'PRODUCCION'
-    runs-on: ATTDP12-OCI
-    environment: OPERACIONES
-    steps:
-      - name: Validación Liberación a CC
-        run: |
-          echo "Operaciones Pre-Productivo valida componentes para su despliegue en ${{github.ref_name}}" >> $GITHUB_STEP_SUMMARY
-
-
 #========================Failure Mail
   FailureMail:
-    needs: [ OperationsLiberacionCC ]
-    if: always() && ( contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') )
-    runs-on: ATTDP12-OCI
+    needs: [ UpdateGitOps ]
+    if: always() && contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+    runs-on: MXDP01-OCI
     environment: ${{github.ref_name}}
     container:
-      image: ${{vars.DOCKER_IMAGE_JDK21_MVN39}}
+      image: ${{vars.PIPELINE_IMAGE_JDK21_MVN39}}
       options: --user root
       credentials:
         username: ${{vars.CONTAINER_REGISTRY_USR_M53686}}
-        password: ${{secrets.CONTAINER_REGISTRY_TOKEN_M53686}}
+        password: ${{secrets.M53686_OCR_TOKEN}}
     steps:
       - name: Get Repo Name
         run: |
@@ -710,16 +1006,14 @@ jobs:
           import smtplib
           from email.mime.text import MIMEText
           from email.mime.multipart import MIMEMultipart
-          TO_LIST = ['${{vars.CMIT_EMAIL}}', '${{vars.CV_EMAIL}}', '${{vars.MEX_IT_DEV_EMAIL}}']
+          TO_LIST = ['${{vars.EMAIL_CMIT}}', '${{vars.EMAIL_CV}}', '${{vars.EMAIL_MEX_IT_DEV}}']
           showInfoNoProd = True
-          if '${{github.ref_name}}' == 'PRODUCCION' or '${{github.ref_name}}' == 'HOT-FIX':
-            subject = "GitHub | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | Error"
+          subject = "MX-DP01 | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | Error"
+          if '${{github.ref_name}}' == 'PRODUCCION':
             showInfoNoProd = False
-          else :
-            subject = "GitHub | ${{github.run_number}} | ${{env.REPO_NAME_SHORT}} | ${{github.ref_name}} | Error"
           msg = MIMEMultipart('alternative')
           msg['Subject'] = subject
-          msg['From'] = "${{vars.CMIT_EMAIL}}"
+          msg['From'] = "${{vars.EMAIL_GITHUB}}"
           msg['To'] = ', '.join(TO_LIST)
           html = """\
           <html>
@@ -776,8 +1070,8 @@ jobs:
           <p>Detalles del Error:<br>
           ${{github.server_url}}/${{github.repository}}/actions/runs/${{github.run_id}}<br><br>
           Para más información contactar a los equipos de:<br>
-          ${{vars.CMIT_EMAIL}}<br>
-          ${{vars.CV_EMAIL}}</p>
+          ${{vars.EMAIL_CMIT}}<br>
+          ${{vars.EMAIL_CV}}</p>
           </body>
           </html>
           """
@@ -785,5 +1079,5 @@ jobs:
           msg.attach(part2)
           with smtplib.SMTP("${{vars.SMTP_HOST_OCIRUNNER01}}", "${{vars.SMTP_PORT_OCIRUNNER01}}") as server:
               server.starttls()
-              server.sendmail("${{vars.CMIT_EMAIL}}", TO_LIST, msg.as_string())
+              server.sendmail("${{vars.EMAIL_GITHUB}}", TO_LIST, msg.as_string())
           EOF
