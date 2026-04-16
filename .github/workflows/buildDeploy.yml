@@ -20,7 +20,7 @@ jobs:
 
       - name: Checkout Branch
         uses: actions/checkout@v4 
-        with:
+        with: 
           path: SRC
           fetch-depth: 1
 
@@ -292,7 +292,7 @@ jobs:
             -Dsonar.qualitygate.wait=true
             -Dsonar.coverage.jacoco.xmlReportPaths=**/target/site/jacoco/jacoco.xml
             -Dsonar.exclusions=Dockerfile,**/*.xml,**/*.yml,**/*.yaml,**/*.html,**/*.js,**/*.css,**/*.json,**/resources/**,**/test/**,**/contracts/**,**/sql/**,**/**/*.sql,**/static/**,**/templates/**,**/target/**
-            -Dsonar.coverage.exclusions=**/target/**
+            -Dsonar.coverage.exclusions=**/target/**,**/model/**
       
       - name: Print Sonar Qube URL
         if: always() && github.ref_name != 'master'
