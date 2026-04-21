@@ -3,19 +3,20 @@ package mx.att.digital.api.tmf632.infrastructure.out.adapter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-
 import mx.att.digital.api.tmf632.application.port.out.PrepaidConnectorPort;
+import mx.att.digital.api.tmf632.infrastructure.exception.ConnectorRequestException;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Individual;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Organization;
-import mx.att.digital.api.tmf632.infrastructure.exception.ConnectorRequestException;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import org.owasp.encoder.Encode;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Iterator;
 
 /**
@@ -26,7 +27,7 @@ import java.util.Iterator;
 public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
 
   private final RestTemplate restTemplate;
-  
+
   @Value("${tmf632.customer-prepaid.base-url}")
   private String baseUrl;
 
@@ -56,33 +57,41 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
    * @param baseUrl the base url
    */
 // Setters para tests
-  public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
+  public void setBaseUrl(String baseUrl) {
+    this.baseUrl = baseUrl;
+  }
 
   /**
    * Sets path.
    *
    * @param path the path
    */
-  public void setPath(String path) { this.path = path; }
+  public void setPath(String path) {
+    this.path = path;
+  }
 
   /**
    * Sets username.
    *
    * @param username the username
    */
-  public void setUsername(String username) { this.username = username; }
+  public void setUsername(String username) {
+    this.username = username;
+  }
 
   /**
    * Sets password.
    *
    * @param password the password
    */
-  public void setPassword(String password) { this.password = password; }
+  public void setPassword(String password) {
+    this.password = password;
+  }
 
   @Override
   public Individual retrieveIndividual(String id) {
     log.info("[PREPAID] Calling real prepaid connector for individual: {}", id);
-    
+
     Individual out = new Individual();
     trySet(out, "setId", String.class, id);
 
@@ -97,7 +106,8 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
 
     ResponseEntity<String> resp;
     try {
-      resp = restTemplate.getForEntity(url, String.class);
+      HttpEntity<String> entity = addHeaders();
+      resp = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
     } catch (Exception e) {
       log.error("[PREPAID] HTTP call failed for ID: {}", id, e);
       throw new ConnectorRequestException("CONNECTOR_ERROR", "Prepaid connector call failed", e);
@@ -118,11 +128,11 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
       ObjectMapper mapper = new ObjectMapper();
       JsonNode root = mapper.readTree(body);
       JsonNode node = root.path(CUSTOMER).isMissingNode() ? root : root.path(CUSTOMER);
-      
+
       String name = pickNameByOrder(node);
       if (!isBlank(name)) {
         trySet(out, "setName", String.class, name);
-        log.info("[PREPAID] Found name: {}", name);
+        log.info("[PREPAID] Found name: {}", Encode.forJava(name));
       }
       return out;
 
@@ -139,7 +149,8 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
     // Según las pruebas unitarias, el comportamiento esperado es devolver un
     // OrganizationDomain con el id proporcionado, sin depender del conector
     // remoto (no se stubbea RestTemplate en los tests de organización).
-    log.info("[PREPAID] retrieveOrganization called for id={}, returning id-only OrganizationResponse", id);
+    log.info("[PREPAID] retrieveOrganization called for id={}, returning id-only OrganizationResponse",
+        Encode.forJava(id));
     Organization out = new Organization();
     trySet(out, "setId", String.class, id);
     return out;
@@ -147,15 +158,20 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
 
   @Override
   public Individual retrieveIndividualByMdn(String mdn) {
-    log.info("[PREPAID] Calling prepaid connector for individual by mdn: {}", mdn);
+    log.info("[PREPAID] Calling prepaid connector for individual by mdn: {}", Encode.forJava(mdn));
 
     if (isBlank(baseUrl) || isBlank(path)) {
       log.warn("[PREPAID] Missing configuration - baseUrl: {}, path: {}", baseUrl, path);
       return null;
     }
 
-    String url = baseUrl + path + "?mdn=" + mdn;
-    log.info("[PREPAID] Calling URL: {}", url);
+    String url = UriComponentsBuilder
+        .fromUriString(baseUrl)
+        .path(path)
+        .queryParam("mdn", mdn)
+        .encode()
+        .toUriString();
+    log.info("[PREPAID] Calling URL: {}", Encode.forJava(url));
 
     ResponseEntity<String> resp = executeHttpGetForMdn(url, mdn);
     String body = validateAndExtractBody(resp, mdn);
@@ -167,11 +183,25 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
     return parseCustomerFromJson(body, mdn);
   }
 
+  private HttpEntity<String> addHeaders() {
+    String auth = username + ":" + password;
+    byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
+    String authHeader = "Basic " + new String(encodedAuth);
+
+    HttpHeaders headers = new HttpHeaders();
+    headers.setContentType(MediaType.APPLICATION_JSON);
+    headers.set("Authorization", authHeader);
+
+    return new HttpEntity<>(headers);
+  }
+
   private ResponseEntity<String> executeHttpGetForMdn(String url, String mdn) {
     try {
-      return restTemplate.getForEntity(url, String.class);
+      HttpEntity<String> entity = addHeaders();
+
+      return restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
     } catch (Exception e) {
-      log.error("[PREPAID] HTTP call failed for mdn: {}", mdn, e);
+      log.error("[PREPAID] HTTP call failed for mdn: {}", Encode.forJava(mdn), e);
       throw new ConnectorRequestException("CONNECTOR_ERROR", "Prepaid connector call failed", e);
     }
   }
@@ -184,7 +214,7 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
 
     String body = resp.getBody();
     if (body == null || body.isBlank()) {
-      log.info("[PREPAID] Empty response body for mdn: {}", mdn);
+      log.info("[PREPAID] Empty response body for mdn: {}", Encode.forJava(mdn));
       return null;
     }
     return body;
@@ -204,7 +234,7 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
       return buildIndividualFromCustomerNode(customer);
 
     } catch (Exception ex) {
-      log.warn("[PREPAID] JSON parsing error for mdn={}", mdn, ex);
+      log.warn("[PREPAID] JSON parsing error for mdn={}", Encode.forJava(mdn), ex);
       return null;
     }
   }
@@ -215,13 +245,13 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
     String customerId = customer.path("customerId").asText(null);
     if (customerId != null) {
       out.setId(customerId);
-      log.info("[PREPAID] Found customerId: {}", customerId);
+      log.info("[PREPAID] Found customerId: {}", Encode.forJava(customerId));
     }
 
     String name = pickNameByOrder(customer);
     if (!isBlank(name)) {
       out.setName(name);
-      log.info("[PREPAID] Found name: {}", name);
+      log.info("[PREPAID] Found name: {}", Encode.forJava(name));
     }
 
     return out;
@@ -262,7 +292,7 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
 
   private boolean isValidNameField(String key, JsonNode val) {
     return key != null && key.toLowerCase().contains("name") &&
-           val != null && val.isTextual() && !val.asText().isBlank();
+        val != null && val.isTextual() && !val.asText().isBlank();
   }
 
 
@@ -322,14 +352,18 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
     return id.replace(':', '-');
   }
 
-  private static boolean isBlank(String s) { return s == null || s.trim().isEmpty(); }
+  private static boolean isBlank(String s) {
+    return s == null || s.trim().isEmpty();
+  }
 
   private static void trySet(Object target, String method, Class<?> type, Object value) {
     try {
       var m = target.getClass().getMethod(method, type);
       m.invoke(target, value);
     } catch (Exception e) {
-      log.debug("[PREPAID] Could not set property {}={} on {}", method, value, target.getClass().getSimpleName(), e);
+      log.debug("[PREPAID] Could not set property {}={} on {}",
+          Encode.forJava(method), Encode.forJava(value.toString()),
+          Encode.forJava(target.getClass().getSimpleName()), e);
     }
   }
 }

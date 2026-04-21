@@ -30,7 +30,7 @@
             **/infrastructure/out/dynamodb/dto/**,
             **/infrastructure/out/dynamodb/entity/**,
             **/infrastructure/out/response/**
-        </sonar.coverage.exclusions>        
+        </sonar.coverage.exclusions>
     </properties>
     <dependencies>
         <dependency>
@@ -67,20 +67,26 @@
             <version>2.8.14</version>
         </dependency>
         <!-- AWS for DynamoDB  -->
-		<dependency>
-			<groupId>io.awspring.cloud</groupId>
-			<artifactId>spring-cloud-aws-starter-dynamodb</artifactId>
-			<version>3.3.1</version>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-params</artifactId>
-			<scope>test</scope>
-		</dependency>
         <dependency>
-		  <groupId>org.apache.httpcomponents.client5</groupId>
-		  <artifactId>httpclient5</artifactId>
-		</dependency>
+            <groupId>io.awspring.cloud</groupId>
+            <artifactId>spring-cloud-aws-starter-dynamodb</artifactId>
+            <version>3.3.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-params</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents.client5</groupId>
+            <artifactId>httpclient5</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.owasp.encoder</groupId>
+            <artifactId>encoder</artifactId>
+            <version>1.3.1</version>
+        </dependency>
     </dependencies>
     <dependencyManagement>
         <dependencies>
@@ -146,24 +152,26 @@
                             <goal>report</goal>
                         </goals>
                         <configuration>
-                        <excludes>
-                            <exclude>**/MSApiTMF632PartyMgtServicesApplication.class</exclude>
-                            <exclude>**/application/port/in/**</exclude>
-                            <exclude>**/application/port/out/**</exclude>
-                            <exclude>**/domain/constants/**</exclude>
-                            <exclude>**/domain.enums/**</exclude>
-                            <exclude>**/infrastructure/in/rest/request/**</exclude>
-                            <exclude>**/infrastructure/out/config/client/dto/**</exclude>
-                            <exclude>**/infrastructure/out/dynamodb/dto/**</exclude>
-                            <exclude>**/infrastructure/out/dynamodb/entity/**</exclude>
-                            <exclude>**/infrastructure/out/response/**</exclude>
-                        </excludes>
+                            <excludes>
+                                <exclude>**/MSApiTMF632PartyMgtServicesApplication.class</exclude>
+                                <exclude>**/application/port/in/**</exclude>
+                                <exclude>**/application/port/out/**</exclude>
+                                <exclude>**/domain/constants/**</exclude>
+                                <exclude>**/domain.enums/**</exclude>
+                                <exclude>**/infrastructure/in/rest/request/**</exclude>
+                                <exclude>**/infrastructure/out/config/client/dto/**</exclude>
+                                <exclude>**/infrastructure/out/dynamodb/dto/**</exclude>
+                                <exclude>**/infrastructure/out/dynamodb/entity/**</exclude>
+                                <exclude>**/infrastructure/out/response/**</exclude>
+                            </excludes>
                         </configuration>
                     </execution>
                     <execution>
                         <id>check</id>
                         <phase>verify</phase>
-                        <goals><goal>check</goal></goals>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
                         <configuration>
                             <rules>
                                 <rule>
@@ -172,13 +180,21 @@
                                         <include>mx/att/digital/api/tmf632/domain/util/**</include>
                                         <include>mx/att/digital/api/tmf632/infrastructure/controller/**</include>
                                         <include>mx/att/digital/api/tmf632/infrastructure/exception/**</include>
-                                        <include>mx/att/digital/api/tmf632/infrastructure/in/rest/request/util/**</include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/in/rest/request/util/**
+                                        </include>
                                         <include>mx/att/digital/api/tmf632/infrastructure/out/adapter/**</include>
-                                        <include>mx/att/digital/api/tmf632/infrastructure/out/config/RestTemplateConfig632.class</include>
-                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/config/**</include>
-                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/health/**</include>
-                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/mapper/**</include>
-                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/TokenValidatorDynamoDb.class</include>
+                                        <include>
+                                            mx/att/digital/api/tmf632/infrastructure/out/config/RestTemplateConfig632.class
+                                        </include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/config/**
+                                        </include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/health/**
+                                        </include>
+                                        <include>mx/att/digital/api/tmf632/infrastructure/out/dynamodb/mapper/**
+                                        </include>
+                                        <include>
+                                            mx/att/digital/api/tmf632/infrastructure/out/dynamodb/TokenValidatorDynamoDb.class
+                                        </include>
                                     </includes>
                                     <excludes>
                                         <exclude>*$*</exclude>
