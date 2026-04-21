@@ -1,0 +1,97 @@
+replicaCount: 1
+nameOverride: ""
+fullnameOverride: "ms-api-tmf632-party-mgt"
+
+# Security contexts - secure defaults
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  port: "16600"
+  targetPort: 16600
+
+container:
+  ports:
+    - name: backend
+      containerPort: 16600
+
+resources:
+  requests:
+    memory: "350M"
+    cpu: "200m"
+  limits:
+    memory: "450M"
+    cpu: "250m"
+    
+config:
+  TSTORE_PATH: classpath:coremgmt-truststore.jks
+  CUSTOMER_BASE_URL: https://cp-dev.pre-prod.mx.att.com/oauth2/token
+  PREPAID_BASE_URL: https://coremgmtdev.pre-prod.mx.att.com/customer-prepaid-connector
+  POSTPAID_BASE_URL: https://coremgmtdev.pre-prod.mx.att.com/customer-pospaid-connector  
+  SCIM2_BASE_URL: https://gateway-dev-ext.pre-prod.mx.att.com/customscim2/1.0.0/Users
+  USER_BASE_URL: https://connector-dev.pre-prod.mx.att.com/user-connector/users
+  TMF629_BASE_URL: https://coremgmtdev.pre-prod.mx.att.com/ms-api-tmf629-cust-mgt/v5/customer
+  AWS_REGION: "mx-central-1"
+  AWS_DYNAMODB_NAME: "shared_auth_tokens_dev"
+
+secret:
+  create: true
+  name: "ms-api-tmf632-party-mgt-sc"
+  
+  
+envFromConfig:
+  - name: TSTORE_PATH
+    key: TSTORE_PATH
+  - name: PREPAID_BASE_URL
+    key: PREPAID_BASE_URL
+  - name: POSTPAID_BASE_URL
+    key: POSTPAID_BASE_URL
+  - name: CUSTOMER_BASE_URL
+    key: CUSTOMER_BASE_URL
+  - name: SCIM2_BASE_URL
+    key: SCIM2_BASE_URL
+  - name: USER_BASE_URL
+    key: USER_BASE_URL
+  - name: TMF629_BASE_URL
+    key: TMF629_BASE_URL
+  - name: AWS_REGION
+    key: AWS_REGION
+  - name: AWS_DYNAMODB_NAME
+    key: AWS_DYNAMODB_NAME
+
+envFromSecret:
+  - name: TSTORE_PWD
+    key: TSTORE_PWD
+  - name: CUSTOMER_USR
+    key: CUSTOMER_USR
+  - name: CUSTOMER_PWD
+    key: CUSTOMER_PWD
+  - name: PREPAID_USR
+    key: PREPAID_USR
+  - name: PREPAID_PWD
+    key: PREPAID_PWD
+  - name: POSTPAID_USR
+    key: POSTPAID_USR
+  - name: POSTPAID_PWD
+    key: POSTPAID_PWD
+  - name: USER_USER
+    key: USER_USER
+  - name: USER_PWD
+    key: USER_PWD
+
+externalSecret:
+  enabled: true
+  dataFrom:
+    - key: "secret/E/mxapm0002480-source-ms-api-tmf632-party-mgt/config"
+
+env:
+  SRM_JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=40"
