@@ -8,8 +8,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The type Tmf 629 util.
- */
+* The type Tmf 629 util.
+*/
 public class Tmf629Util {
 
     private Tmf629Util(){}
@@ -36,7 +36,10 @@ public class Tmf629Util {
                 .map(TMF629CustomResponse.TMF629Characteristic::valueType)
                 .filter(Objects::nonNull)
                 .map(String::toLowerCase)
-                .anyMatch(ALLOWED_PAYMENT_CATEGORIES::contains);
-    }
+                .anyMatch(value ->
+                        ALLOWED_PAYMENT_CATEGORIES.stream().anyMatch(value::contains)
+                );
+        }     
 
 }
+ 
