@@ -147,11 +147,11 @@ public class PartyController {
   }
 
     /**
-   * Gets individual new.
+   * Gets individual by userName.
    *
-   * @param id   the id
+   * @param userName   the userName
    * @param role the role
-   * @return the individual new
+   * @return the individual 
    */
   @GetMapping("/individual")
   public ResponseEntity<List<IndividualTMF632>> getIndividualByUserName(@RequestParam String userName, 
