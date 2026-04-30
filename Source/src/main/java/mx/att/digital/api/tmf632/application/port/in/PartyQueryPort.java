@@ -39,7 +39,7 @@ public interface PartyQueryPort {
     /**
      * Retrieve user individual tmf 632.
      *
-     * @param id the id
+     * @param userName the userName
      * @return the individual tmf 632
      */
     IndividualTMF632 retrieveUserByName(String userName);

@@ -62,7 +62,8 @@ public class PartyController {
    * @return the individual new
    */
   @GetMapping("/individual/{id}")
-  public ResponseEntity<IndividualTMF632> getIndividualNew(@PathVariable String id, @RequestParam String role) {
+  public ResponseEntity<IndividualTMF632> getIndividualNew(@PathVariable String id, 
+                                                           @RequestParam String role) {
     log.info("[CONTROLLER] 🔍 GET /individual/{}", Encode.forJava(id));
     IndividualTMF632 individual = queryPort.retrieveUser(id);
 
@@ -83,7 +84,8 @@ public class PartyController {
    * @return the response entity
    */
   @DeleteMapping("/individual/{id}")
-  public ResponseEntity<IndividualTMF632> deleteIndividual(@PathVariable String id, @RequestParam String role) {
+  public ResponseEntity<IndividualTMF632> deleteIndividual(@PathVariable String id, 
+                                                       @RequestParam String role) {
     log.info("[CONTROLLER] 🔍 DELETE /individual/{}", Encode.forJava(id));
 
     IndividualTMF632 individual = deletePort.deleteUser(id);
@@ -129,8 +131,9 @@ public class PartyController {
    * @return the response entity
    */
   @PatchMapping("/individual/{id}")
-  public ResponseEntity<IndividualTMF632> updateIndividual(@PathVariable String id, @RequestParam String role,
-                                                           @RequestBody IndividualTMF632 individual) {
+  public ResponseEntity<IndividualTMF632> updateIndividual(@PathVariable String id,
+                                           @RequestParam String role,
+                                           @RequestBody IndividualTMF632 individual) {
     log.info("[CONTROLLER] 🔍 UPDATE /individual/{}", Encode.forJava(id));
 
     IndividualTMF632 individualDomain = updatePort.updateUser(id, individual);
@@ -151,7 +154,8 @@ public class PartyController {
    * @return the individual new
    */
   @GetMapping("/individual")
-  public ResponseEntity<List<IndividualTMF632>> getIndividualByUserName(@RequestParam String userName, @RequestParam String role) {
+  public ResponseEntity<List<IndividualTMF632>> getIndividualByUserName(@RequestParam String userName, 
+                                                                         @RequestParam String role) {
     log.info("[CONTROLLER] 🔍 GET /individual?userName={}", Encode.forJava(userName));
     IndividualTMF632 individual = queryPort.retrieveUserByName(userName);
 
