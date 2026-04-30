@@ -10,13 +10,11 @@ import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Org
 import org.owasp.encoder.Encode;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.Iterator;
 
 /**
@@ -106,8 +104,7 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
 
     ResponseEntity<String> resp;
     try {
-      HttpEntity<String> entity = addHeaders();
-      resp = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+      resp = restTemplate.getForEntity(url, String.class);
     } catch (Exception e) {
       log.error("[PREPAID] HTTP call failed for ID: {}", id, e);
       throw new ConnectorRequestException("CONNECTOR_ERROR", "Prepaid connector call failed", e);
@@ -183,23 +180,9 @@ public class CustomerPrepaidConnectorClient implements PrepaidConnectorPort {
     return parseCustomerFromJson(body, mdn);
   }
 
-  private HttpEntity<String> addHeaders() {
-    String auth = username + ":" + password;
-    byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
-    String authHeader = "Basic " + new String(encodedAuth);
-
-    HttpHeaders headers = new HttpHeaders();
-    headers.setContentType(MediaType.APPLICATION_JSON);
-    headers.set("Authorization", authHeader);
-
-    return new HttpEntity<>(headers);
-  }
-
   private ResponseEntity<String> executeHttpGetForMdn(String url, String mdn) {
     try {
-      HttpEntity<String> entity = addHeaders();
-
-      return restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+      return restTemplate.getForEntity(url, String.class);
     } catch (Exception e) {
       log.error("[PREPAID] HTTP call failed for mdn: {}", Encode.forJava(mdn), e);
       throw new ConnectorRequestException("CONNECTOR_ERROR", "Prepaid connector call failed", e);

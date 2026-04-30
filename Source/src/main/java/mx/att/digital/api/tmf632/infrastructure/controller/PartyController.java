@@ -9,10 +9,11 @@ import mx.att.digital.api.tmf632.application.port.in.PartyUpdatePort;
 import mx.att.digital.api.tmf632.application.usecase.util.PartyResponseAdapter;
 import mx.att.digital.api.tmf632.infrastructure.exception.ResourceNotFoundException;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Individual;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Organization;
-import mx.att.digital.api.tmf632.infrastructure.out.response.IndividualResponse;
 import mx.att.digital.api.tmf632.infrastructure.out.response.OrganizationResponse;
+
+import java.util.List;
+
 import org.owasp.encoder.Encode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,25 +34,6 @@ public class PartyController {
   private final PartyDeletePort deletePort;
   private final PartyResponseAdapter responseAdapter;
 
-  /**
-   * Gets individual by msisdn.
-   *
-   * @param msisdn the msisdn
-   * @return the individual by msisdn
-   */
-  @GetMapping("individual/customer")
-  public ResponseEntity<IndividualResponse> getIndividualByMsisdn(@RequestParam String msisdn) {
-    log.info("[CONTROLLER] 🔍 GET /individual/customer?msisdn={}", Encode.forJava(msisdn));
-    Individual out = queryPort.retrieveIndividualByMsisdn(msisdn, null);
-    if (out == null) {
-      log.info("[CONTROLLER] ❌ Individual not found for msisdn: {}", Encode.forJava(msisdn));
-      throw new ResourceNotFoundException("Individual not found for msisdn: " + msisdn);
-    }
-    log.info("[CONTROLLER] ✅ Individual found for msisdn: {}, customerId: {}",
-        Encode.forJava(msisdn), Encode.forJava(out.getId()));
-    IndividualResponse dto = responseAdapter.toIndividualDto(out, null, true);
-    return ResponseEntity.ok(dto);
-  }
 
   /**
    * Gets organization.
@@ -159,6 +141,28 @@ public class PartyController {
 
     log.info("[CONTROLLER] ✅ IndividualCIM2 updated: {}", individualDomain);
     return ResponseEntity.ok(individualDomain);
+  }
+
+    /**
+   * Gets individual new.
+   *
+   * @param id   the id
+   * @param role the role
+   * @return the individual new
+   */
+  @GetMapping("/individual")
+  public ResponseEntity<List<IndividualTMF632>> getIndividualByUserName(@RequestParam String userName, @RequestParam String role) {
+    log.info("[CONTROLLER] 🔍 GET /individual?userName={}", Encode.forJava(userName));
+    IndividualTMF632 individual = queryPort.retrieveUserByName(userName);
+
+    if (individual == null) {
+      log.info("[CONTROLLER] ❌ Individual (userName) not found: {}", Encode.forJava(userName));
+      return ResponseEntity.ok(null);
+    }
+
+    log.info("[CONTROLLER] ✅ IndividualCIM2 found: {}", Encode.forJava(userName));
+
+    return ResponseEntity.ok(List.of(individual));
   }
 
 }

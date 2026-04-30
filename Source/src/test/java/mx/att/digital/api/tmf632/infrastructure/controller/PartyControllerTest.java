@@ -3,15 +3,15 @@ package mx.att.digital.api.tmf632.infrastructure.controller;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.util.List;
+
 import mx.att.digital.api.tmf632.application.port.in.PartyCreatePort;
 import mx.att.digital.api.tmf632.application.port.in.PartyDeletePort;
 import mx.att.digital.api.tmf632.application.port.in.PartyUpdatePort;
 import mx.att.digital.api.tmf632.application.usecase.util.PartyResponseAdapter;
 import mx.att.digital.api.tmf632.infrastructure.exception.ResourceNotFoundException;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.IndividualTMF632;
-import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Individual;
 import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.custom.Organization;
-import mx.att.digital.api.tmf632.infrastructure.out.response.IndividualResponse;
 import mx.att.digital.api.tmf632.infrastructure.out.response.OrganizationResponse;
 import mx.att.digital.api.tmf632.application.port.in.PartyQueryPort;
 
@@ -39,31 +39,6 @@ class PartyControllerTest {
     @InjectMocks
     private PartyController controller;
 
-    // --- getIndividualByMsisdn ---
-    @Test
-    void getIndividualByMsisdn_notFound_throws() {
-        String msisdn = "1234";
-        when(queryPort.retrieveIndividualByMsisdn(msisdn, null)).thenReturn(null);
-
-        var ex = assertThrows(ResourceNotFoundException.class, () ->
-                controller.getIndividualByMsisdn(msisdn)
-        );
-        assertTrue(ex.getMessage().contains("Individual not found for msisdn: " + msisdn));
-    }
-
-    @Test
-    void getIndividualByMsisdn_found_returnsDto() {
-        String msisdn = "5678";
-        Individual indiv = new Individual(); indiv.setId("ID1");
-        IndividualResponse dto = new IndividualResponse(); dto.setId("ID1");
-
-        when(queryPort.retrieveIndividualByMsisdn(msisdn, null)).thenReturn(indiv);
-        when(responseAdapter.toIndividualDto(indiv, null, true)).thenReturn(dto);
-
-        ResponseEntity<IndividualResponse> resp = controller.getIndividualByMsisdn(msisdn);
-        assertEquals(200, resp.getStatusCodeValue());
-        assertSame(dto, resp.getBody());
-    }
 
     // --- getOrganization ---
 
@@ -194,5 +169,30 @@ class PartyControllerTest {
         ResponseEntity<IndividualTMF632> resp = controller.updateIndividual(id, "role", req);
         assertEquals(200, resp.getStatusCodeValue());
         assertNull(resp.getBody());
+    }
+
+     // --- getIndividuaByName ---
+
+    @Test
+    void getIndividualByUserName_notFound_returnsNullBody() {
+        String userName = "u1";
+        when(queryPort.retrieveUserByName(userName)).thenReturn(null);
+
+        ResponseEntity<List<IndividualTMF632>> resp = controller.getIndividualByUserName(userName, "role");
+        assertEquals(200, resp.getStatusCodeValue());
+        assertNull(resp.getBody());
+    }
+
+    @Test
+    void getIndividualByUserName_found_returnsEntity() {
+        String userName = "u2";
+        IndividualTMF632 ind = new IndividualTMF632();
+        ind.setName(userName);
+
+        when(queryPort.retrieveUserByName(userName)).thenReturn(ind);
+
+        ResponseEntity<List<IndividualTMF632>> resp = controller.getIndividualByUserName(userName, "role");
+        assertEquals(200, resp.getStatusCodeValue());
+        assertEquals(List.of(ind), resp.getBody());
     }
 }

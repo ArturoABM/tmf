@@ -27,15 +27,6 @@ public interface PartyQueryPort {
      */
     Organization retrieveOrganization(String id, String segment);
 
-    /**
-     * Retrieve individual by msisdn individual.
-     *
-     * @param msisdn  the msisdn
-     * @param segment the segment
-     * @return the individual
-     */
-    Individual retrieveIndividualByMsisdn(String msisdn, String segment);
-
 
     /**
      * Retrieve user individual tmf 632.
@@ -44,5 +35,13 @@ public interface PartyQueryPort {
      * @return the individual tmf 632
      */
     IndividualTMF632 retrieveUser(String id);
+
+    /**
+     * Retrieve user individual tmf 632.
+     *
+     * @param id the id
+     * @return the individual tmf 632
+     */
+    IndividualTMF632 retrieveUserByName(String userName);
 
 }

@@ -14,6 +14,9 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+
 import java.util.List;
 
 /**
@@ -48,7 +51,7 @@ public class PartyUpdateUseCase implements PartyUpdatePort {
         UserConnector userConnActual = userConnectorClient.retrieveUserById(id);
         List<PartialError> lstErrors = null;
         if (userConnActual != null) {
-            lstErrors = utils.updateExtendedDatabase(id, request);
+                lstErrors = utils.updateExtendedDatabase(id, request);
         }
 
         return new IndividualTMF632ResponseUtil().buildIndividualResponse(userCIM2response,

@@ -115,41 +115,6 @@ class PartyQueryUseCaseTest {
         assertNull(useCase.retrieveOrganization("ID","other"));
     }
 
-    // ==== retrieveIndividualByMsisdn ====
-
-    @Test
-    void retrieveIndividualByMsisdn_empty_returnsNull() {
-        assertNull(useCase.retrieveIndividualByMsisdn("","x"));
-    }
-    @Test
-    void retrieveIndividualByMsisdn_prepaid() {
-        Individual i = new Individual();
-        when(prepaid.retrieveIndividualByMdn("ms")).thenReturn(i);
-        assertSame(i, useCase.retrieveIndividualByMsisdn("ms","PREPAID"));
-    }
-    @Test
-    void retrieveIndividualByMsisdn_postpaid() {
-        Individual i2 = new Individual();
-        when(postpaid.retrieveIndividualByCustomerdn("ms")).thenReturn(i2);
-        assertSame(i2, useCase.retrieveIndividualByMsisdn("ms","postpaid"));
-    }
-    @Test
-    void retrieveIndividualByMsisdn_bothLogic() {
-        Individual a = new Individual(), b = new Individual();
-        when(prepaid.retrieveIndividualByMdn("ms")).thenReturn(a);
-        when(postpaid.retrieveIndividualByCustomerdn("ms")).thenReturn(null);
-        assertSame(a, useCase.retrieveIndividualByMsisdn("ms","x"));
-        when(prepaid.retrieveIndividualByMdn("ms")).thenReturn(null);
-        when(postpaid.retrieveIndividualByCustomerdn("ms")).thenReturn(b);
-        assertSame(b, useCase.retrieveIndividualByMsisdn("ms","x"));
-        when(prepaid.retrieveIndividualByMdn("ms")).thenReturn(a);
-        when(postpaid.retrieveIndividualByCustomerdn("ms")).thenReturn(b);
-        assertSame(a, useCase.retrieveIndividualByMsisdn("ms","x"));
-        when(prepaid.retrieveIndividualByMdn("ms")).thenReturn(null);
-        when(postpaid.retrieveIndividualByCustomerdn("ms")).thenReturn(null);
-        assertNull(useCase.retrieveIndividualByMsisdn("ms","x"));
-    }
-
     // ==== retrieveUser ====
 
     @Test

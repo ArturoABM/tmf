@@ -8,8 +8,8 @@ import lombok.Data;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.ValidFor;
 
 /**
-* The type Tmf 629 custom response.
-*/
+ * The type Tmf 629 custom response.
+ */
 @Data
 public class TMF629CustomResponse {
 
@@ -51,17 +51,17 @@ public class TMF629CustomResponse {
      * The type Tmf 629 characteristic.
      */
     public record TMF629Characteristic(
-         @JsonProperty("@type")
-         String type,
-         @JsonProperty("@baseType")
-         String baseType,
-         @JsonProperty("@schemaLocation")
-         String schemaLocation,
-         String id,
-         String name,
-         String valueType,
-         List<String> characteristicRelationship
-    ){}
+    @JsonProperty("@type")
+    String type,
+    @JsonProperty("@baseType")
+    String baseType,
+    @JsonProperty("@schemaLocation")
+    String schemaLocation,
+    String id,
+    String name,
+    String valueType,
+    List<String> characteristicRelationship
+    ) {}
 
     /**
      * The type Tmf 629 contact medium.
@@ -78,4 +78,3 @@ public class TMF629CustomResponse {
     ){}
 
 }
- 

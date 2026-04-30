@@ -96,34 +96,6 @@ public class PartyQueryUseCase implements PartyQueryPort {
     return null;
   }
 
-  @Override
-  public Individual retrieveIndividualByMsisdn(String msisdn, String segment) {
-    if (!StringUtils.hasText(msisdn)) {
-      log.warn("[USE CASE] Invalid msisdn");
-      return null;
-    }
-
-    if (STR_PREPAID.equalsIgnoreCase(segment)) {
-      return safeGet(() -> prepaid.retrieveIndividualByMdn(msisdn));
-    }
-    if (STR_POSTPAID.equalsIgnoreCase(segment)) {
-      return safeGet(() -> postpaid.retrieveIndividualByCustomerdn(msisdn));
-    }
-
-    Individual pre = safeGet(() -> prepaid.retrieveIndividualByMdn(msisdn));
-    Individual pos = safeGet(() -> postpaid.retrieveIndividualByCustomerdn(msisdn));
-
-    if (pre != null && pos == null) {
-      return pre;
-    }
-    if (pre == null && pos != null) {
-      return pos;
-    }
-    if (pre != null && pos != null) {
-      return pre; // prepaid wins
-    }
-    return null;
-  }
 
   private <T> T safeGet(SupplierWithException<T> supplier) {
     try {
@@ -164,6 +136,29 @@ public class PartyQueryUseCase implements PartyQueryPort {
              userConnector = userConnectorClient.retrieveUserById(userSCIM2.getUserId());
           } else{
             log.warn("[USE CASE - retrieveUser] Invalid individual id");
+            return null;
+          }      
+          
+          IndividualTMF632ResponseUtil util = new IndividualTMF632ResponseUtil();
+          return util.buildIndividualResponse(userSCIM2, userConnector, null);
+
+  }
+
+  @Override
+  public  IndividualTMF632 retrieveUserByName(String userName){
+          if (!StringUtils.hasText(userName)) {
+            log.warn("[USE CASE - retrieveUserByName] Invalid individual userName");
+            return null;
+          }
+
+          UserConnector userConnector = null;
+          
+          SCIM2User userSCIM2 = customSCIM2Client.retrieveUserInfoByName(userName);
+          
+          if(userSCIM2 != null){
+             userConnector = userConnectorClient.retrieveUserById(userSCIM2.getUserId());
+          } else{
+            log.warn("[USE CASE - retrieveUserByName] Invalid individual userName");
             return null;
           }      
           

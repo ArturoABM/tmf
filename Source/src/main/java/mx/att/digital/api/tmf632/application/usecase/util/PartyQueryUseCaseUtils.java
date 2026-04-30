@@ -9,6 +9,9 @@ import mx.att.digital.api.tmf632.infrastructure.out.config.client.dto.userconnec
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+
 /**
  * The type Party query use case utils.
  */
@@ -39,8 +42,10 @@ public class PartyQueryUseCaseUtils {
      * @param id                the id
      * @param individualRequest the individual request
      * @return the list
+     * @throws JsonProcessingException 
+     * @throws JsonMappingException 
      */
-    public List<PartialError> updateExtendedDatabase(String id, IndividualTMF632 individualRequest) {
+    public List<PartialError> updateExtendedDatabase(String id, IndividualTMF632 individualRequest){
 
         
 

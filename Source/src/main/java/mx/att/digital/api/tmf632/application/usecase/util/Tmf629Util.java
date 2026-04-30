@@ -8,8 +8,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
-* The type Tmf 629 util.
-*/
+ * The type Tmf 629 util.
+ */
 public class Tmf629Util {
 
     private Tmf629Util(){}
@@ -26,7 +26,7 @@ public class Tmf629Util {
      * @return the boolean
      */
     public static boolean isValidPaymentCategory(List<TMF629CustomResponse> response) {
-        return Optional.ofNullable(response)
+                return Optional.ofNullable(response)
                 .orElse(List.of()).stream()
                 .flatMap(pr -> Optional.ofNullable(pr.getCharacteristic())
                         .orElse(List.of())
@@ -37,9 +37,9 @@ public class Tmf629Util {
                 .filter(Objects::nonNull)
                 .map(String::toLowerCase)
                 .anyMatch(value ->
-                        ALLOWED_PAYMENT_CATEGORIES.stream().anyMatch(value::contains)
+                        ALLOWED_PAYMENT_CATEGORIES.stream()
+                        .anyMatch(value::contains)
                 );
-        }     
+}
 
 }
- 

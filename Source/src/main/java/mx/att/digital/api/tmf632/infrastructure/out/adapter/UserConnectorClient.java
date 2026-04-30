@@ -187,8 +187,7 @@ public class UserConnectorClient implements UserConnectorPort {
       String urlUserConnector = UriComponentsBuilder
           .fromUriString(baseUrl)
           .pathSegment(id, typeResource, idResource)
-          .encode()
-          .toUriString();
+          .toUriString().replace("%20", " ");
 
       ResponseEntity<String> respEntity = restTemplate632.exchange(urlUserConnector,
           HttpMethod.DELETE, this.buildEntity(), String.class);

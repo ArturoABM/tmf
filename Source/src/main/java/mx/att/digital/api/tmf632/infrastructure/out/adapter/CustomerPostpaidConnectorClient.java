@@ -177,7 +177,7 @@ public class CustomerPostpaidConnectorClient implements PostpaidConnectorPort {
   private String buildUrl(String customerId) {
     return UriComponentsBuilder
         .fromUriString(baseUrl)
-        .path(path)
+        .pathSegment(path)
         .queryParam("customerid", customerId)
         .encode()
         .toUriString();

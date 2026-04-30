@@ -62,25 +62,6 @@ class ProcessPartyCharacteristicsUtilsTest {
     }
 
     @Test
-    void consentsRemoval_collectsIdsForRemoveOnly() {
-        RemoveItem item = new RemoveItem();
-        item.setConsentId("C1");
-        Remove removeBlock = new Remove();
-        removeBlock.setItems(List.of(item));
-        RemoveCharacteristic ch = new RemoveCharacteristic();
-        ch.setName("consents");
-        ch.setValue(List.of(removeBlock));
-        req.setPartyCharacteristic(List.of(ch));
-
-        var result = utils.processPartyCharacteristics(req, user);
-
-        assertEquals(1, result.lstIdsForRemove().size());
-        assertEquals("C1", result.lstIdsForRemove().get(0).get("consents"));
-        assertTrue(result.lstAllConsents().isEmpty());
-        assertTrue(result.lstRequestConsent().isEmpty());
-    }
-
-    @Test
     void consentsAddition_buildsConsentAndRequest() {
         // crear un map con los campos de Consent
         Map<String,Object> m = new HashMap<>();
@@ -108,25 +89,6 @@ class ProcessPartyCharacteristicsUtilsTest {
         // request contiene ese mismo consent
         UserConnectorRequest reqC = result.lstRequestConsent().get(0);
         assertEquals(uc, reqC.getUser().getConsents().get(0));
-    }
-
-    @Test
-    void contactsRemoval_collectsIdsForRemoveOnly() {
-        RemoveItem item = new RemoveItem();
-        item.setContactId("X1");
-        Remove removeBlock = new Remove();
-        removeBlock.setItems(List.of(item));
-        RemoveCharacteristic ch = new RemoveCharacteristic();
-        ch.setName("contacts");
-        ch.setValue(List.of(removeBlock));
-        req.setPartyCharacteristic(List.of(ch));
-
-        var result = utils.processPartyCharacteristics(req, user);
-
-        assertEquals(1, result.lstIdsForRemove().size());
-        assertEquals("X1", result.lstIdsForRemove().get(0).get("contacts"));
-        assertTrue(result.lstAllContacts().isEmpty());
-        assertTrue(result.lstRequestContact().isEmpty());
     }
 
     @Test

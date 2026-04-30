@@ -1,12 +1,13 @@
 package mx.att.digital.api.tmf632.application.usecase.util;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-
+import com.fasterxml.jackson.databind.jsontype.NamedType;
 
 import lombok.extern.slf4j.Slf4j;
 import mx.att.digital.api.tmf632.infrastructure.in.rest.request.AbstractPartyCharacteristic;
@@ -81,20 +82,29 @@ public class ProcessPartyCharacteristicsUtils {
                                             List<UserConnectorRequest> lstRequests,
                                             List<UserConnectorConsent> lstAllConsents,
                                             List<Map<String, String>> lstIdsForRemove) {
-          if (ch.getClass().equals(RemoveCharacteristic.class)) {
-            collectRemovals((RemoveCharacteristic) ch, "consents",
-                item -> item.getConsentId(), lstIdsForRemove);
-            return;
-          }
 
           Consent consent;
+          RemoveCharacteristic removeCh;
           mapper = new ObjectMapper();
 
           for (Map<String, Object> map : ((ObjectArrayCharacteristic) ch).getValue()){
-              consent = mapper.convertValue(map, Consent.class);
-              UserConnectorConsent consentUserConnector = buildConsent(consent);
-              lstAllConsents.add(consentUserConnector);
-              lstRequests.add(buildRequestWithConsent(consentUserConnector));
+              if(map.containsKey("@op")){
+                  Remove remove = mapper.convertValue(map, Remove.class);
+                  removeCh = new RemoveCharacteristic();
+                  removeCh.setType("RemoveCharacteristic");
+                  removeCh.setName(ch.getName());
+                  removeCh.setValue(Collections.singletonList(remove));
+
+                  collectRemovals(removeCh, "consents",
+                        item -> item.getConsentId(), lstIdsForRemove);
+                  return;
+             }
+             else{  
+                  consent = mapper.convertValue(map, Consent.class);
+                  UserConnectorConsent consentUserConnector = buildConsent(consent);
+                  lstAllConsents.add(consentUserConnector);
+                  lstRequests.add(buildRequestWithConsent(consentUserConnector));
+             }
           }
   }
 
@@ -103,20 +113,31 @@ public class ProcessPartyCharacteristicsUtils {
                                             List<UserConnectorRequest> lstRequests,
                                             List<UserConnectorContact> lstAllContacts,
                                             List<Map<String, String>> lstIdsForRemove) {
-    if (ch.getClass().equals(RemoveCharacteristic.class)) {
-       collectRemovals((RemoveCharacteristic) ch, "contacts",
-                           item -> item.getContactId(), lstIdsForRemove);
-      return;
-    }
+
     Contact contact;
+    RemoveCharacteristic removeCh;
     mapper = new ObjectMapper();
 
     for (Map<String, Object> map : ((ObjectArrayCharacteristic) ch).getValue()){
-        contact = mapper.convertValue(map, Contact.class);
-        UserConnectorContact contactUserConnector = buildContact(contact);
-        lstAllContacts.add(contactUserConnector);
-        lstRequests.add(buildRequestWithContact(contactUserConnector));
-    }
+        if(map.containsKey("@op")){
+           Remove remove = mapper.convertValue(map, Remove.class);
+           removeCh = new RemoveCharacteristic();
+           removeCh.setType("RemoveCharacteristic");
+           removeCh.setName(ch.getName());
+           removeCh.setValue(Collections.singletonList(remove));
+
+           collectRemovals(removeCh, "contacts",
+                   item -> item.getContactId(), lstIdsForRemove);
+          return;
+        }
+        else{
+          contact = mapper.convertValue(map, Contact.class);
+          UserConnectorContact contactUserConnector = buildContact(contact);
+          lstAllContacts.add(contactUserConnector);
+          lstRequests.add(buildRequestWithContact(contactUserConnector));
+        }
+      }
+
   }
 
   private void collectRemovals(RemoveCharacteristic ch, String resourceType,
