@@ -146,7 +146,7 @@ public class PartyCreateUseCase implements PartyCreatePort {
         for (Contact aContact : lstContacts) {
             List<TMF629CustomResponse> tmf629CustomResponses = tmf629Port.getUser(aContact.getContactPhone());
             boolean tmf629IsEmpty=true;
-            if(tmf629CustomResponses != null){
+            if(tmf629CustomResponses != null && !tmf629CustomResponses.isEmpty()){
                 tmf629IsEmpty = tmf629CustomResponses.getFirst().getCharacteristic() == null;
             }
 
